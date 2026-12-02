@@ -102,7 +102,16 @@ class _BayPlanViewState extends ConsumerState<BayPlanView> {
     final loading = porCarga && widget.voyage.portOfCall != null
         ? ref.watch(loadingOperationProvider(widget.voyage)).value
         : null;
-    final displayedVoyage = loading?.loading ?? widget.voyage;
+    // T-147, entrega 3 (Piloto 5; 10.176, D1): si el plan de carga adjunto
+    // trae posiciones fuera del perfil publicado (ej. nivel 90 en bahía 30),
+    // ampliamos la geometría efectiva solo en la proyección para dibujarlas
+    // sin alterar el perfil guardado ni ocultar celdas.
+    final rawDisplayed = loading?.loading ?? widget.voyage;
+    final displayedVoyage = loading != null && rawDisplayed.geometry != null
+        ? rawDisplayed.withGeometry(
+            rawDisplayed.geometry!.expandToCover(rawDisplayed.stowagePositions),
+          )
+        : rawDisplayed;
     final sortedBayNumbers = displayedVoyage.bays.keys.toList()..sort();
     final highlightedContainerId = ref.watch(highlightedContainerProvider);
     final activeTypeFilter = ref.watch(selectedTypeFilterProvider);

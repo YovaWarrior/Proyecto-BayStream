@@ -613,8 +613,13 @@ Future<String?> openOperationSource(
   }
   if (result.needsGeometry) {
     final draft = notifier.currentProfile;
+    final baseGeometry = (profile ?? draft!).geometry;
+    final pendingPositions = notifier.pendingVoyage?.stowagePositions;
+    final effectiveGeometry = pendingPositions == null
+        ? baseGeometry
+        : baseGeometry.expandToCover(pendingPositions);
     return notifier.confirmGeometry(
-      (profile ?? draft!).geometry,
+      effectiveGeometry,
       portOfCall: operation.portOfCall,
       sourceKind: kind,
       reeferSlots: profile?.reeferSlots,

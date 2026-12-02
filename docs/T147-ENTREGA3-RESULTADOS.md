@@ -185,3 +185,106 @@ En `SPRINT-4.md:5065` (decisión `10.165`), Yov anotó exactamente dos detalles 
   - **Recomendación:** **Sí.** Son 6 líneas sin riesgo y mantienen acotada la `1.0.4+13`.
 
 **ALTO: Carlos decide**
+
+---
+
+## Fase 2 · Implementación y resultados
+
+### Punto de partida
+- **Rama y `<BASE>`:** `sprint-4` en `14334fb` (decisión `10.176`).
+- **`pubspec.yaml` y `pubspec.lock`:** sin cambios (`version: 1.0.3+12`).
+- **Reglas de Firestore:** sin cambios (siguen las vigentes de T-130).
+
+### Qué cambió por decisión (D1–D4) y cumplimiento de guardias
+
+1. **D1 · Piloto 5 (Opción A — ampliación efectiva sin tocar reglas de Firestore):**
+   - `lib/features/vessel/domain/entities/vessel_geometry.dart`: nuevo método puro `VesselGeometry expandToCover(Iterable<IsoCoordinate> positions)`. Devuelve `this` si `coversAll(positions)` ya es `true`; si no, retorna la unión monotónica de `portRows`, `starboardRows`, `holdTiers`, `deckTiers` y `centerRowOnDeck`/`centerRowInHold` preservando `stackWeightLimitKg`, `deckTierFloor`, `firstHoldTier` y `firstDeckTier`.
+   - `lib/features/vessel/presentation/widgets/bay_plan_view.dart`: cuando se proyecta el plan de carga adjunto (`loading != null`), `displayedVoyage` aplica `expandToCover(rawDisplayed.stowagePositions)` para dibujar niveles nuevos (ej. nivel `90` en bahía `30`) sin aviso de fuera de rejilla ni alterar el perfil guardado.
+   - `lib/features/vessel/presentation/pages/cloud_page.dart`: en `openOperationSource`, si `result.needsGeometry` es `true`, amplía `baseGeometry` con `expandToCover(pendingPositions)` antes de `confirmGeometry`, eliminando el bucle de previo en el muelle.
+   - **Guardia D1 verificada:** parámetros declarados intactos; el previo normal de oficina (`parseBaplieContent`) sigue detectando `PreviewReason.fueraDelPerfil` («El perfil guardado no cubre esta carga: revisa la ampliación.»).
+
+2. **D2 · O-147-13 y O-143-1 (operación cerrada en modo solo consulta):**
+   - `lib/features/vessel/presentation/formatters/operation_text.dart`: expone `isOperationClosed(Operation? operation, SyncStatus? status)` y `closedOperationReadOnlyMessage` (*«La operación está cerrada y es solo de consulta: no se pueden registrar ni deshacer movimientos.»*).
+   - `lib/features/vessel/presentation/providers/discharge_provider.dart`: `appendMovement` (que respalda también `annulMovement` y los callbacks «Deshacer» de `SnackBar` ya visibles) verifica `repository.getOperation(draft.operationId)` y bloquea con `closedOperationReadOnlyMessage` si la operación ya está cerrada en la bitácora local.
+   - Bloqueo alineado con `isOperationClosed(operation, syncStatus)` en los seis puntos: `discharge_controls.dart`, `loading_controls.dart`, `hatch_operation_controls.dart`, `office_plan_controls.dart`, `change_requests_page.dart` y `plan_drag_confirmation.dart`.
+   - **Guardias D2 verificadas:** callback «Deshacer» en aviso visible blindado; consulta de detalle, Avance, Estadísticas, Lista/búsqueda y exportación del BAPLIE de salida intactos; flujo offline de T-143 preservado (operación abierta en local sigue anexando). **Ninguna prueba existente de T-143 tuvo que ser modificada.**
+
+3. **D3 · O-147-12 (diálogo legible por rol + regla de 10 s para avisos largos):**
+   - `lib/features/vessel/domain/services/operation_sources.dart`: nueva constante `closedOperationCode = 'closed_operation'` en los `ValidationFailure` de operación cerrada, conservando `OperationSources.closedMessage` intacto.
+   - `lib/features/vessel/presentation/providers/vessel_providers.dart`: `LoadFileResult.closedOperation` y `VoyageNotifier.lastErrorWasClosedOperation` propagan el código estructurado sin comparar texto en español.
+   - `lib/features/vessel/presentation/pages/vessel_overview_page.dart`: nuevo `mostrarDialogoOperacionCerrada` (`AlertDialog` sin límite de tiempo, diferenciado para oficina vs muelle y con botón «Ir a Nube y cuenta»).
+   - `lib/features/vessel/presentation/widgets/avisos_del_viaje.dart`: `avisoDelViaje` aplica `10 s` por omisión cuando `duracion == null` y `texto.length > 120` (mantiene `4 s` en textos cortos y respeta `duracion` explícita).
+   - **Guardia D3 verificada:** cero `SnackBar(` hechos a mano fuera de `avisoDelViaje`; `test/t114_candidata_correccion2_test.dart`, `test/t114_candidata_correccion3_test.dart` y `test/t147e2b_otra_operacion_test.dart` pasaron intactas (`46/46`).
+
+4. **D4 · Detalles menores de la 10.165 y `DESIGN.md` 17.8:**
+   - `tool/t147_web.py`: `programa_cargado` inspecciona únicamente `respuestas[0]` y deja `cargado = None` si no puede leer su cuerpo.
+   - `test/t147e2b_otra_operacion_test.dart`: comentario de cabecera actualizado (`v1.0.2` / `f71675c` / `528ea3b`).
+   - `DESIGN.md`: agregada subsección `17.8` sin tocar `17.7` ni `14.9`. `O-147-11` queda fuera de alcance.
+
+### Pruebas nuevas, rojas contra `<BASE>` y suite completa
+- **Pruebas nuevas (`test/t147e3_piloto5_y_cierre_test.dart`):** **15 pruebas** (todas sintéticas `TSTU…`) cubriendo D1 (6), D2 (6) y D3 (3). **15/15 en verde.**
+- **Pruebas existentes ajustadas:** ninguna (solo el comentario de cabecera de D4 en `test/t147e2b_otra_operacion_test.dart`).
+- **Pruebas rojas contra `<BASE>` (`14334fb`) en copia limpia:** las 2 pruebas de comportamiento que compilan directamente contra `14334fb` (`appendMovement` en cerrada y `avisoDelViaje` 10 s en texto `> 120`) fallaron por comportamiento (`+0 -2: Some tests failed.`). Las demás pruebas nuevas dependen de símbolos introducidos en esta entrega (`expandToCover`, `isOperationClosed`, `closedOperationCode`, `mostrarDialogoOperacionCerrada`).
+- **Validaciones en la carpeta de trabajo:**
+  - `flutter analyze --no-pub`: **No issues found!** (9.6 s, cero `// ignore:`).
+  - `flutter test --no-pub`: **`+2601: All tests passed!`** (piso 2586 + 15 nuevas, 0 omitidas, 0 fallidas).
+- **Validaciones en copia limpia (`/tmp/t147-e3-limpia`, desde `14334fb` + 19 archivos de la entrega + entrada T-124, `flutter pub get --offline --enforce-lockfile`):**
+  - `flutter analyze --no-pub`: **No issues found!** (3.1 s).
+  - `flutter test --no-pub`: **`+2601: All tests passed!`** (02:15, 0 omitidas, 0 fallidas). Carpeta temporal eliminada al finalizar.
+
+### Verificación visual en pantalla (`build/t147/e3/capturas/`, fuera de Git)
+Se generaron y revisaron 8 capturas sintéticas (`TSTU…`):
+- `01_bahia30_nivel90.png` (`1366×690`, día): bahía 30 dibujando las 5 filas de cubierta (`90, 88, 86, 84, 82`) con la celda reservada del nivel 90 visible y cero aviso de fuera de rejilla encima.
+- `02_cerrada_solo_consulta.png` (`360×800`, día): aviso de solo consulta flotante abajo sin recortes ni desbordes.
+- `03_dialogo_oficina_360x800_dia.png`, `04_dialogo_oficina_360x800_noche.png`, `05_dialogo_muelle_360x800_dia.png`, `06_dialogo_muelle_360x800_noche.png`, `07_dialogo_oficina_1366x690_dia.png`, `08_dialogo_muelle_1366x690_noche.png`: diálogo «Operación ya cerrada» centrado, legible y sin recortes ni desbordes en ambos roles, tamaños y temas.
+
+### Lista exacta de archivos modificados y nuevos (20 rutas)
+1. `lib/features/vessel/domain/entities/vessel_geometry.dart`
+2. `lib/features/vessel/domain/services/operation_sources.dart`
+3. `lib/features/vessel/presentation/formatters/operation_text.dart`
+4. `lib/features/vessel/presentation/providers/discharge_provider.dart`
+5. `lib/features/vessel/presentation/providers/vessel_providers.dart`
+6. `lib/features/vessel/presentation/pages/change_requests_page.dart`
+7. `lib/features/vessel/presentation/pages/cloud_page.dart`
+8. `lib/features/vessel/presentation/pages/vessel_overview_page.dart`
+9. `lib/features/vessel/presentation/widgets/avisos_del_viaje.dart`
+10. `lib/features/vessel/presentation/widgets/bay_plan_view.dart`
+11. `lib/features/vessel/presentation/widgets/discharge_controls.dart`
+12. `lib/features/vessel/presentation/widgets/hatch_operation_controls.dart`
+13. `lib/features/vessel/presentation/widgets/loading_controls.dart`
+14. `lib/features/vessel/presentation/widgets/office_plan_controls.dart`
+15. `lib/features/vessel/presentation/widgets/plan_drag_confirmation.dart`
+16. `tool/t147_web.py`
+17. `test/t147e2b_otra_operacion_test.dart`
+18. `test/t147e3_piloto5_y_cierre_test.dart` *(nuevo)*
+19. `DESIGN.md`
+20. `docs/T147-ENTREGA3-RESULTADOS.md`
+
+### Bloque de Git para Carlos
+
+```bash
+git add -- lib/features/vessel/domain/entities/vessel_geometry.dart
+git add -- lib/features/vessel/domain/services/operation_sources.dart
+git add -- lib/features/vessel/presentation/formatters/operation_text.dart
+git add -- lib/features/vessel/presentation/providers/discharge_provider.dart
+git add -- lib/features/vessel/presentation/providers/vessel_providers.dart
+git add -- lib/features/vessel/presentation/pages/change_requests_page.dart
+git add -- lib/features/vessel/presentation/pages/cloud_page.dart
+git add -- lib/features/vessel/presentation/pages/vessel_overview_page.dart
+git add -- lib/features/vessel/presentation/widgets/avisos_del_viaje.dart
+git add -- lib/features/vessel/presentation/widgets/bay_plan_view.dart
+git add -- lib/features/vessel/presentation/widgets/discharge_controls.dart
+git add -- lib/features/vessel/presentation/widgets/hatch_operation_controls.dart
+git add -- lib/features/vessel/presentation/widgets/loading_controls.dart
+git add -- lib/features/vessel/presentation/widgets/office_plan_controls.dart
+git add -- lib/features/vessel/presentation/widgets/plan_drag_confirmation.dart
+git add -- tool/t147_web.py
+git add -- test/t147e2b_otra_operacion_test.dart
+git add -- test/t147e3_piloto5_y_cierre_test.dart
+git add -- DESIGN.md
+git add -- docs/T147-ENTREGA3-RESULTADOS.md
+git commit -m "Sprint 4: T-147 entrega 3, piloto 5, O-147-13, O-147-12 y detalles de 10.165"
+git push
+```
+
+**ALTO: Yov revisa y pasa a aceptación**

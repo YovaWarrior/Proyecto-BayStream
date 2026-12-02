@@ -6,6 +6,7 @@ import '../../domain/services/discharge_progress.dart';
 import '../../domain/services/operation_sources.dart';
 import '../../domain/services/operation_state_deriver.dart';
 import '../../domain/services/repeated_containers.dart';
+import '../formatters/operation_text.dart';
 import '../formatters/vessel_error_message.dart';
 import 'movement_log_provider.dart';
 import 'vessel_providers.dart';
@@ -83,6 +84,19 @@ Future<({MovementRecord? record, String? error})> appendMovement(
     MovementLogRepository repository, MovementDraft draft,
     MovementAuthor author) async {
   try {
+    // T-147, entrega 3 (O-147-13; 10.176, D2): si este equipo ya sabe que la
+    // operación está cerrada en la bitácora local, no se anexa ningún
+    // movimiento ni anulación (incluyendo el «Deshacer» de un SnackBar visible).
+    Operation? operation;
+    try {
+      operation = (await repository.getOperation(draft.operationId))
+          .fold((_) => null, (o) => o);
+    } catch (_) {
+      operation = null;
+    }
+    if (operation?.closed == true) {
+      return (record: null, error: closedOperationReadOnlyMessage);
+    }
     return (await repository.append(draft, author)).fold(
         (failure) => (record: null, error: failure.message),
         (record) => (record: record, error: null));

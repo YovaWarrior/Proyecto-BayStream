@@ -928,6 +928,13 @@ class _VesselOverviewPageState extends ConsumerState<VesselOverviewPage> {
     // En previo (también con homónimos) la banda dice qué falta.
     if (result.preview || result.needsIdentity) return;
 
+    // T-147, entrega 3 (O-147-12; 10.176, D3): rechazo por operación cerrada
+    // en diálogo legible diferenciado por rol, sin límite de tiempo.
+    if (!result.success && result.closedOperation) {
+      await _mostrarDialogoOperacionCerrada(context);
+      return;
+    }
+
     // Mostrar SnackBar según el resultado
     ScaffoldMessenger.of(context).showSnackBar(result.success
         ? avisoDelViaje(
@@ -939,6 +946,15 @@ class _VesselOverviewPageState extends ConsumerState<VesselOverviewPage> {
             corto: 'No se pudo cargar el archivo.',
             fondo: Theme.of(context).colorScheme.error,
           ));
+  }
+
+  Future<void> _mostrarDialogoOperacionCerrada(BuildContext context) async {
+    final role = ref.read(operatorProvider).value?.role;
+    await mostrarDialogoOperacionCerrada(
+      context,
+      enElMuelle: role == OperatorRole.dock,
+      onIrANube: () => openCloudPage(context),
+    );
   }
 
   /// «Confirmar» en la banda del previo: identidad si hay homónimos, plantilla
@@ -1232,6 +1248,10 @@ class _VesselOverviewPageState extends ConsumerState<VesselOverviewPage> {
           sync: attachSync);
       if (!context.mounted) return;
       if (error != null) {
+        if (notifier.lastErrorWasClosedOperation) {
+          await _mostrarDialogoOperacionCerrada(context);
+          return;
+        }
         ScaffoldMessenger.of(context).showSnackBar(avisoDelViaje(
           texto: error,
           corto: 'No se guardaron los parámetros.',
@@ -1697,6 +1717,45 @@ class _BandaDelMuelle extends ConsumerWidget {
               _TituloDelViaje.distintivo(context, rol, compacto),
     );
   }
+}
+
+/// T-147, entrega 3 (O-147-12; 10.176, D3) · Diálogo legible y sin límite de
+/// tiempo al rechazar otro BAPLIE de una escala ya cerrada, diferenciado por
+/// rol (oficina vs muelle) y con acceso directo a «Nube y cuenta».
+Future<void> mostrarDialogoOperacionCerrada(
+  BuildContext context, {
+  required bool enElMuelle,
+  VoidCallback? onIrANube,
+}) {
+  final cuerpo = enElMuelle
+      ? 'La operación de esta escala ya está cerrada y este archivo no se '
+          'guardó. En el muelle no se empieza otra: únete a la que publique la '
+          'oficina en «Operaciones abiertas en la nube».'
+      : 'La operación de esta escala ya está cerrada y sus BAPLIE no cambian: '
+          'este archivo no se guardó. Para trabajar la escala otra vez, '
+          'empieza una operación nueva en «Nube y cuenta» y ábrelo de nuevo.';
+  return showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      key: const ValueKey('dialogo-operacion-cerrada'),
+      title: const Text('Operación ya cerrada'),
+      content: SingleChildScrollView(child: Text(cuerpo)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: const Text('Cerrar'),
+        ),
+        FilledButton(
+          key: const ValueKey('dialogo-operacion-cerrada-ir-nube'),
+          onPressed: () {
+            Navigator.of(dialogContext).pop();
+            onIrANube?.call();
+          },
+          child: const Text('Ir a Nube y cuenta'),
+        ),
+      ],
+    ),
+  );
 }
 
 /// El panel lateral de la oficina (`DESIGN.md` 8, 13.8 y 14.3): el detalle de

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
+import '../../../../core/errors/failures.dart';
 import '../formatters/consulta_de_busqueda.dart' show CargaEspecial;
 import '../formatters/vessel_error_message.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,6 +81,10 @@ class LoadFileResult {
   /// el perfil sigue siendo el paso que publica.
   final bool preview;
 
+  /// T-147, entrega 3 (O-147-12; 10.176, D3) · Verdadero cuando el rechazo se
+  /// produjo porque la operación de la escala ya está cerrada.
+  final bool closedOperation;
+
   const LoadFileResult._({
     required this.success,
     this.fileName,
@@ -87,6 +92,7 @@ class LoadFileResult {
     this.needsGeometry = false,
     this.needsIdentity = false,
     this.preview = false,
+    this.closedOperation = false,
   });
 
   factory LoadFileResult.success(String fileName) =>
@@ -101,8 +107,11 @@ class LoadFileResult {
   factory LoadFileResult.needsIdentity(String fileName) =>
       LoadFileResult._(success: true, fileName: fileName, needsIdentity: true);
 
-  factory LoadFileResult.error(String message) =>
-      LoadFileResult._(success: false, errorMessage: message);
+  factory LoadFileResult.error(String message, {bool closedOperation = false}) =>
+      LoadFileResult._(
+          success: false,
+          errorMessage: message,
+          closedOperation: closedOperation);
 
   factory LoadFileResult.cancelled() => const LoadFileResult._(success: false);
 
@@ -119,6 +128,11 @@ class VoyageNotifier extends Notifier<AsyncValue<VesselVoyage?>> {
   VesselVoyage? _pendingVoyage;
   VesselProfile? _pendingProfile;
   VesselProfile? _publishedProfile;
+  bool _lastErrorWasClosedOperation = false;
+
+  /// T-147, entrega 3 (O-147-12; 10.176, D3) · Verdadero si el último error de
+  /// [confirmGeometry] se debió a una operación ya cerrada.
+  bool get lastErrorWasClosedOperation => _lastErrorWasClosedOperation;
   List<VesselProfile> _identityCandidates = const [];
   bool _nameMatchConfirmed = false;
   bool _newProfile = false;
@@ -305,8 +319,11 @@ class VoyageNotifier extends Notifier<AsyncValue<VesselVoyage?>> {
     } catch (error, stack) {
       _clearPending();
       state = previousState;
+      final closed = error is ValidationFailure &&
+          error.code == OperationSources.closedOperationCode;
       return LoadFileResult.error(
-          vesselErrorMessage(error, stack, 'leer el archivo «$fileName»'));
+          vesselErrorMessage(error, stack, 'leer el archivo «$fileName»'),
+          closedOperation: closed);
     } finally {
       _busy = false;
     }
@@ -561,6 +578,7 @@ class VoyageNotifier extends Notifier<AsyncValue<VesselVoyage?>> {
             updatedAt: DateTime.now());
     if (profile.hatchCoverError != null) return profile.hatchCoverError;
     _busy = true;
+    _lastErrorWasClosedOperation = false;
     try {
       final local = await ref.read(localVesselRepositoryProvider.future);
       final saved = await local.saveProfile(profile,
@@ -577,6 +595,8 @@ class VoyageNotifier extends Notifier<AsyncValue<VesselVoyage?>> {
           sync: sync);
       return null;
     } catch (error, stack) {
+      _lastErrorWasClosedOperation = error is ValidationFailure &&
+          error.code == OperationSources.closedOperationCode;
       return vesselErrorMessage(error, stack, 'confirmar la geometría del buque');
     } finally {
       _busy = false;

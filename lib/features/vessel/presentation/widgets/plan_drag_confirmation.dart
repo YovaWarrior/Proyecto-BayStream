@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/design/design.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/services/change_requests.dart';
+import '../formatters/operation_text.dart';
 import '../formatters/vessel_error_message.dart';
 import '../../domain/services/loading_operation.dart';
 import '../providers/loading_operation_provider.dart';
@@ -697,7 +698,7 @@ class PlanDragCell extends ConsumerWidget {
     final current = ref.read(loadingOperationProvider(voyage)).value;
     if (operation == null ||
         current == null ||
-        operation.closed ||
+        isOperationClosed(operation, ref.read(syncStatusProvider).value) ||
         !operation.published ||
         operation.id != drag.operationId ||
         current.operationId != drag.operationId) {
@@ -743,7 +744,7 @@ class PlanDragCell extends ConsumerWidget {
         source.plannedPosition == position &&
         const ChangeRequests().pending(data, source.key);
     final open = operation?.published == true &&
-        operation?.closed == false &&
+        !isOperationClosed(operation, ref.watch(syncStatusProvider).value) &&
         operation?.id == data.operationId;
     // T-106: la copia vive en el Overlay, fuera del zoom; se dibuja a su escala.
     final zoom = PlanZoomScope.of(context);
@@ -922,6 +923,9 @@ class _PlanDragConfirmationState extends ConsumerState<PlanDragConfirmation> {
           operation.id != widget.operationId ||
           data.operationId != widget.operationId) {
         throw StateError(operationUnavailable);
+      }
+      if (isOperationClosed(operation, ref.read(syncStatusProvider).value)) {
+        throw StateError(closedOperationReadOnlyMessage);
       }
       const service = ChangeRequests();
       final draft = actor?.role == OperatorRole.office

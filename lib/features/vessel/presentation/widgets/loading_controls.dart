@@ -8,6 +8,7 @@ import '../../domain/entities/entities.dart';
 import '../../domain/services/load_check.dart';
 import '../../domain/services/loading_operation.dart';
 import '../../domain/services/operation_state_deriver.dart';
+import '../formatters/operation_text.dart';
 import '../formatters/vessel_error_message.dart';
 import '../pages/change_requests_page.dart';
 import '../providers/discharge_provider.dart';
@@ -258,6 +259,16 @@ class _PlanSummaryLineState extends State<PlanSummaryLine> {
 Future<void> chooseLoadingRow(
     BuildContext context, WidgetRef ref, VesselVoyage voyage,
     {int? selectedBay, bool empties = false, ReservedSlot? slot}) async {
+  if ((empties || slot != null) &&
+      isOperationClosed(ref.read(activeOperationProvider).value,
+          ref.read(syncStatusProvider).value)) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(avisoDelViaje(
+          texto: closedOperationReadOnlyMessage,
+          corto: 'Operación cerrada: solo consulta.'));
+    return;
+  }
   final row = await showModalBottomSheet<ExportListRow>(
       context: context,
       isScrollControlled: true,
@@ -280,6 +291,15 @@ Future<void> openLoadingRow(
           : data.plan.loadingItemAt(slot.stowagePosition.toIsoCode())?.key);
   if (key != null && data.movementOf(key) != null) {
     await showLoadingDetails(context, voyage, key);
+    return;
+  }
+  if (isOperationClosed(ref.read(activeOperationProvider).value,
+      ref.read(syncStatusProvider).value)) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(avisoDelViaje(
+          texto: closedOperationReadOnlyMessage,
+          corto: 'Operación cerrada: solo consulta.'));
     return;
   }
   if (numbered != null) {
@@ -939,13 +959,19 @@ Future<void> showLoadingDetails(
                         ref.watch(operatorProvider).value?.role ==
                             OperatorRole.dock &&
                         ref.watch(activeOperationProvider).value?.published ==
-                            true)
+                            true &&
+                        !isOperationClosed(
+                            ref.watch(activeOperationProvider).value,
+                            ref.watch(syncStatusProvider).value))
                       TextButton(
                           key: const ValueKey('request-change-detail'),
                           onPressed: () =>
                               showChangeRequest(context, voyage, target: key),
                           child: const Text('Pedir cambio')),
-                    if (movement != null &&
+                    if (!isOperationClosed(
+                            ref.watch(activeOperationProvider).value,
+                            ref.watch(syncStatusProvider).value) &&
+                        movement != null &&
                         (movement.type == MovementType.loadFull ||
                             movement.type == MovementType.assignEmpty)) ...[
                       TextButton(

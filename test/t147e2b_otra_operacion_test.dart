@@ -8,8 +8,9 @@
 // nueva empezada, entra a ella (corrección de la 10.164: la 2b abría una
 // operación nueva sin preguntar).
 //
-// Compila también contra `v1.0.2`, para que la roja sea por comportamiento:
-// las pruebas usan `find` y `save`, que ya existían, y la pantalla.
+// Las rojas contra `v1.0.2` (9 de 11) corresponden a la versión de `f71675c`;
+// desde `528ea3b` (corrección de la 10.165) cubre además `startNew` y
+// `closedToRestart`, que no existían en `v1.0.2`.
 import 'package:baystream/core/errors/failures.dart';
 import 'package:baystream/features/vessel/data/repositories/local_only_operation_sync.dart';
 import 'package:baystream/features/vessel/domain/entities/entities.dart';

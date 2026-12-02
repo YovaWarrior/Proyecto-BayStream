@@ -110,6 +110,15 @@ Future<void> onDischargeTap(BuildContext context, WidgetRef ref,
     return;
   }
   final messenger = ScaffoldMessenger.of(context);
+  if (isOperationClosed(ref.read(activeOperationProvider).value,
+      ref.read(syncStatusProvider).value)) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(avisoDelViaje(
+          texto: closedOperationReadOnlyMessage,
+          corto: 'Operación cerrada: solo consulta.'));
+    return;
+  }
   if (!progress.canRegister) {
     messenger
       ..hideCurrentSnackBar()
@@ -312,7 +321,10 @@ class DischargeDetailSection extends ConsumerWidget {
     if (data == null || mark == null) return const SizedBox.shrink();
     final movement = data.movementOf(container.containerId);
     final status = data.statusOf(container.containerId);
-    final undoable = movement != null &&
+    final closed = isOperationClosed(ref.watch(activeOperationProvider).value,
+        ref.watch(syncStatusProvider).value);
+    final undoable = !closed &&
+        movement != null &&
         movement.type == MovementType.discharge &&
         (mark == DischargeMark.discharged ||
             mark == DischargeMark.restowed ||

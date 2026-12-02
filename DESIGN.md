@@ -2798,6 +2798,13 @@ Lo que cambia en pantalla con la entrega 2 de T-147, aceptada en sus dos partes 
 
 **El lector de BAPLIE.** Un grupo sin matrícula con la posición mal formada suma un aviso de posición: «Celda reservada sin matrícula: «…»».
 
+### 17.8 Entrega 3 de T-147 y hallazgo del Piloto 5 (10.176)
+
+- **Ampliación efectiva del plan de carga adjunto (D1 · Piloto 5).** Cuando la oficina agrega un plan de carga cuyas posiciones exceden el perfil publicado (por ejemplo, un nivel 90 en bahía 30 sobre un perfil de llegada hasta nivel 88), la rejilla proyectada en `BayPlanView` y la apertura desde `openOperationSource` amplían de forma efectiva las dimensiones con `VesselGeometry.expandToCover`, preservando `stackWeightLimitKg`, anclas, tomas refrigeradas y tapas declaradas. El previo normal de oficina mantiene intacto el aviso «El perfil guardado no cubre esta carga».
+- **Operación cerrada en modo solo consulta (D2 · O-147-13 / O-143-1).** Cuando el equipo ya conoce el cierre (`isOperationClosed(operation, syncStatus)`), se bloquean registros y «Deshacer» en Descarga, Carga, Tapas, Acciones de oficina, Solicitudes de cambio y Arrastre, y también en el callback de «Deshacer» de un aviso visible, mostrando: «La operación está cerrada y es solo de consulta: no se pueden registrar ni deshacer movimientos.» La consulta de detalle, Avance, Estadísticas, Lista/búsqueda y exportación del BAPLIE de salida siguen intactas; el flujo offline previo a conocer el cierre (T-143) no cambia.
+- **Diálogo legible al abrir otro BAPLIE de una escala cerrada (D3 · O-147-12).** En lugar del `SnackBar` efímero de 4 s, se muestra un `AlertDialog` «Operación ya cerrada» sin límite de tiempo, diferenciado por rol (oficina vs muelle) y con botón directo «Ir a Nube y cuenta».
+- **Regla de 10 s para avisos largos (D3 · O-147-12).** En `avisoDelViaje`, cualquier aviso cuyo texto supere 120 caracteres y no especifique `duracion` usa `10 s` por omisión en lugar de `4 s`.
+
 ## 18. La Lista y el buscador (T-120; 10.146 a 10.148)
 
 La propuesta y lo que Carlos decidió están en `docs/T120-RESULTADOS.md` (sección 1 y la 10.148);
