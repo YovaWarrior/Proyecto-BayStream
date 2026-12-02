@@ -5628,4 +5628,15 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **Lo que sigue:** GLM 5.4 (esfuerzo alto) implementa la fase 2 en `C:\Proyectos\baystream-rediseno` sobre el commit de esta decisión (piso 2586). Después: revisión de Yov y aceptación independiente en `C:\Proyectos\baystream-qa-r4`.
 
-La siguiente decisión es la **10.177**.
+### 10.177 · T-147, entrega 3 + hallazgo del piloto 5: entregada y revisada (1323cdc); pasa a aceptación independiente de GLM (1-dic)
+
+**GLM 5.4 entregó la fase 2** ($commitE3, sobre 14334fb, docs/T147-ENTREGA3-RESULTADOS.md) con 20 rutas exactas (19 modificadas y 	est/t147e3_piloto5_y_cierre_test.dart nueva). Se revisó el árbol, el diff completo de las piezas críticas y el cumplimiento de las cuatro guardias de la 10.176:
+- **D1 · Piloto 5:** VesselGeometry.expandToCover conserva stackWeightLimitKg y anclas declaradas; BayPlanView amplía solo la proyección en vista (loading != null) y cloud_page.dart amplía en openOperationSource antes de confirmGeometry, sin tocar reglas de Firestore ni alterar el previo normal de oficina.
+- **D2 · O-147-13 y O-143-1:** isOperationClosed(operation, syncStatus) en operation_text.dart, bloqueo en los seis controles y guarda en ppendMovement (que protege también «Deshacer» en avisos visibles). Flujo offline de T-143 preservado; ninguna prueba existente modificada.
+- **D3 · O-147-12:** código estructurado OperationSources.closedOperationCode en ValidationFailure, mostrarDialogoOperacionCerrada diferenciado por rol con acceso directo a «Nube y cuenta», y duración automática de 10 s en visoDelViaje para textos mayores a 120 caracteres. Cero SnackBar( fuera de visoDelViaje.
+- **D4 · Detalles de 10.165 y DESIGN.md:** 	ool/t147_web.py solo inspecciona espuestas[0], comentario de 	est/t147e2b_otra_operacion_test.dart actualizado y subsección 17.8 agregada en DESIGN.md. pubspec.yaml y pubspec.lock intactos; cero // ignore:.
+- **Cifras declaradas por la entrega:** 15 pruebas nuevas (+2601: All tests passed!, lutter analyze --no-pub en cero en carpeta y copia limpia; 2 rojas contra 14334fb de las que compilan sin símbolos nuevos; 8 capturas PNG en uild/t147/e3/capturas/). Nota de auditoría: uild/t147/e3/ no conservó los .txt de suite/analyze/rojas, así que la aceptación independiente los genera y archiva en uild/t147/glm-e3/.
+
+**Lo que sigue:** aceptación independiente con **GLM 5.4 Flash (esfuerzo alto)** en C:\Proyectos\baystream-qa-r4, poniendo foco adicional en: (a) centerRowOnDeck/centerRowInHold nulos vs falsos en expandToCover y la vista de bahía 30 nivel 90 en Carga, Orden y Contenido; (b) bloqueo de los 6 puntos + «Deshacer» + flujo offline de T-143; y (c) compatibilidad de 	ool/t147_conductor.dart y pruebas de T-147 2b con el nuevo AlertDialog. El piso de sprint-4 sigue en 2586 hasta cerrar la aceptación.
+
+La siguiente decisión es la **10.178**.
