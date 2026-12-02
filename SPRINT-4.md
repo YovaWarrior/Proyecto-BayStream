@@ -5616,4 +5616,16 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **Lo que sigue:** Carlos decide el alcance de la **`1.0.4+13`** antes de enviar el siguiente encargo de programación a GLM 5.4 (entrega 3 corta de T-147 con el hallazgo del piloto 5, arreglo de fondo de O-120-8, o publicar T-120 tal cual).
 
-La siguiente decisión es la **10.176**.
+### 10.176 · T-147, entrega 3 + hallazgo del piloto 5: propuesta revisada y aprobada (D1–D4); arranca la fase 2 con GLM 5.4 (1-dic)
+
+**GLM 5.4 entregó la fase 1** (`docs/T147-ENTREGA3-RESULTADOS.md`, sobre `967b5d3`, sin tocar código ni reglas). Se comprobó el árbol (`git diff --stat --ignore-cr-at-eol` sin cambios en `lib/`, `test/` ni `tool/`) y el diagnóstico contra el código y `docs/T130-firestore.rules.propuesta` (`validPlanAddition()` solo permite modificar `sources`).
+
+**Carlos aprueba D1 a D4 con cuatro precisiones:**
+- **D1 · Piloto 5 (Opción A):** `VesselGeometry.expandToCover` en `domain/` para ampliar la rejilla efectiva al proyectar un plan de carga adjunto (`bay_plan_view.dart`) y al abrir la fuente publicada (`openOperationSource` en `cloud_page.dart`), sin tocar reglas de Firestore y compatible con `1.0.3`. **Guardia:** conservar `stackWeightLimitKg`, tomas refrigeradas, tapas de escotilla y anclas declaradas, sin sobrescribir `declaredByUser` ni desactivar la detección de «El perfil guardado no cubre esta carga» en el previo normal de oficina.
+- **D2 · O-147-13 y O-143-1:** helper único `isOperationClosed(operation, syncStatus)` en `operation_text.dart` para bloquear registros y «Deshacer» en los seis puntos (`discharge_controls`, `loading_controls`, `hatch_operation_controls`, `office_plan_controls`, `change_requests_page`, `plan_drag_confirmation`) mostrando aviso de solo consulta, dejando intactos detalle, avance, estadísticas, búsqueda y BAPLIE de salida. **Guardia:** blindar también el callback de «Deshacer» en avisos visibles, preservar intacto el flujo offline de T-143 (registro antes de conocer el cierre → rechazo en nube) y declarar cualquier ajuste de pruebas existentes sin aflojar el caso offline.
+- **D3 · O-147-12:** sustituir el `SnackBar` de 4 s por un `AlertDialog` diferenciado por rol (oficina vs muelle) con botón directo «Ir a Nube y cuenta», más duración automática de `10 s` en `avisoDelViaje` para textos largos (`> 120` caracteres) sin `duracion` explícita. **Guardia:** identificar el rechazo por campo/código estructurado en `ValidationFailure` (conservando `OperationSources.closedMessage` para tests unitarios de T-147 2b) y confirmar que no se rompen la guarda de `SnackBar(` ni las pruebas de temporizadores de `t114_candidata_*`.
+- **D4 · Detalles de la 10.165 y alcance:** entran `tool/t147_web.py` (`programa_cargado` solo lee la primera respuesta) y la actualización del comentario en `test/t147e2b_otra_operacion_test.dart`. `O-147-11` queda fuera de alcance. **`pubspec.yaml` y `pubspec.lock` no cambian en esta entrega** (la subida a `1.0.4+13` se hace en el paso de candidata).
+
+**Lo que sigue:** GLM 5.4 (esfuerzo alto) implementa la fase 2 en `C:\Proyectos\baystream-rediseno` sobre el commit de esta decisión (piso 2586). Después: revisión de Yov y aceptación independiente en `C:\Proyectos\baystream-qa-r4`.
+
+La siguiente decisión es la **10.177**.
