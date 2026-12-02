@@ -5639,4 +5639,24 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **Lo que sigue:** aceptación independiente con **GLM 5.4 Flash (esfuerzo alto)** en C:\Proyectos\baystream-qa-r4, poniendo foco adicional en: (a) centerRowOnDeck/centerRowInHold nulos vs falsos en expandToCover y la vista de bahía 30 nivel 90 en Carga, Orden y Contenido; (b) bloqueo de los 6 puntos + «Deshacer» + flujo offline de T-143; y (c) compatibilidad de 	ool/t147_conductor.dart y pruebas de T-147 2b con el nuevo AlertDialog. El piso de sprint-4 sigue en 2586 hasta cerrar la aceptación.
 
-La siguiente decisión es la **10.178**.
+### 10.178 · T-147, entrega 3 + hallazgo del piloto 5: aceptada por GLM (PASA, 4 observaciones P3); piso 2601 (2-dic)
+
+**GLM (`GLM-5.4` en ZCode) aceptó la entrega 3** (`1323cdc`, sobre `14334fb`, punta `acc7be6`) entre las 23:33 del 1-dic y las 00:18 del 2-dic, con dictamen **PASA** (`docs/t147/entrega3/aceptacion-glm.md`, evidencia en `build/t147/glm-e3/` de `baystream-qa-r4`):
+- **Alcance y validaciones en copia limpia:** 20 rutas exactas, 6 archivos restringidos/congelados con SHA-256 idéntico, cero `// ignore:` nuevos; `flutter analyze --no-pub` en cero (`No issues found!`) y suite **2601 de 2601** en una sola corrida, sin omitidas ni fallidas.
+- **Rojas contra `14334fb`:** 3 de 5 pruebas verbatim compilables fallan por comportamiento, y 9 de 9 en sonda independiente (las mismas 9 en verde en HEAD). Vecinas de D3 (`t114_candidata_correccion2/3` y `t147e2b`): 46 de 46 intactas.
+- **D1 · Piloto 5:** `expandToCover` cubre fila `00` con `centerRow == null` (sin promover a declarado) y con `false` (activando solo la zona observada). Nivel `90` en bahía `30` visible sin aviso en **Carga** y en **Orden** (en Contenido no se proyecta, esperado porque muestra el viaje abierto). `openOperationSource` conserva `stackWeightLimitKg`, `reeferSlots` y `hatchCovers`, y el previo normal de oficina sigue detectando `fueraDelPerfil`.
+- **D2 · O-147-13 y O-143-1:** los 6 puntos bloquean con `SyncStatus.closed`, dejando intactos detalle, avance, estadísticas, búsqueda, BAPLIE de salida y el flujo offline de T-143.
+- **D3 · O-147-12:** textos diferenciados por rol, «Ir a Nube y cuenta» navega a `CloudPage`, regla de `10 s` en textos `> 120` caracteres verificada; `tool/t147_conductor.dart` no esperaba `SnackBar` donde ahora sale el `AlertDialog`.
+- **D4 · 10.165:** `programa_cargado` en Python pasa 5 de 5 (falso positivo de `14334fb` reproducido; en HEAD devuelve `None`/`False`). 8 capturas PNG con fuentes reales revisadas sin recortes ni desbordes.
+- **Cuatro observaciones P3 (ninguna escribe datos en el flujo normal ni bloquea publicación):**
+  - **T147-E3-01:** «Deshacer» en un `SnackBar` visible escribe la anulación si `SyncStatus.closed` llega antes de que el cierre se persista en la bitácora (caso de fallo de disco de T-143 c2).
+  - **T147-E3-02:** `lastErrorWasClosedOperation` queda pegajoso tras un retorno temprano de `confirmGeometry`.
+  - **T147-E3-03:** con buques homónimos (`resolveIdentity`), el rechazo por escala cerrada sale como `SnackBar` de `10 s` en vez del `AlertDialog`.
+  - **T147-E3-04:** «Deshacer conflicto» en tapas no se deshabilita visualmente (aunque al tocarlo no escribe).
+- **Alcance no probado en esta aceptación:** emulador/Firebase, bancos reales de Windows/Web/Android, MSIX y corpus real (solo datos sintéticos `TSTU…`).
+
+**Con esto quedan aceptados tanto T-120 completo como T-147 entrega 3.** El piso de `sprint-4` sube a **2601**.
+
+**Lo que sigue:** Carlos decide si los 4 P3 entran en una corrección corta antes de la candidata **`1.0.4+13`**, o pasan al backlog para sacar la **`1.0.4+13`** de inmediato (con T-120 + T-147 entrega 3).
+
+La siguiente decisión es la **10.179**.
