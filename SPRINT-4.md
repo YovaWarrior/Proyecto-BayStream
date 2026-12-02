@@ -5600,4 +5600,20 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 1. GLM 5.4 Flash (esfuerzo alto) en `C:\Proyectos\baystream-qa-r4` acepta la corrección 2 de la entrega 2 de T-120 (`52ec877`, 10.173).
 2. Con esa aceptación en verde, Carlos decide el corte de la `1.0.4+13`: si entra solo T-120 (más los dos monitores y el pellizco real si hay ventana) o también una entrega 3 corta de T-147 (O-147-12, O-147-13 y la ampliación de perfil del piloto 5).
 
-La siguiente decisión es la **10.175**.
+### 10.175 · T-120, corrección 2 de la entrega 2: aceptada por GLM (PASA); piso 2586, dos observaciones P3 nuevas y alcance de O-120-8 medido (1-dic)
+
+**GLM (identificado como `GLM-5.4` en ZCode) aceptó la corrección 2 el 23-nov** sobre `58c677f` (`52ec877`), con dictamen **PASA** (`docs/t120/entrega2/aceptacion-glm-c2.md`, evidencia en `build/t120/glm-e2c2/` de `baystream-qa-r4`). El informe había quedado sin commitear en `baystream-qa-r4` y se integró hoy a `sprint-4` tras verificar sus registros clave:
+- **Validaciones:** `flutter analyze --no-pub` en cero en copia limpia; suite **2586 de 2586** en una sola corrida sin omitidas; **19 de 48** pruebas rojas contra `f828860`; `pubspec.yaml` y `pubspec.lock` intactos.
+- **A · O-120-7, cerrada:** los 16 escenarios de la sonda original (dedo y mouse; cancelación por sistema y por foco) salen limpios sin hoja, sin aviso y con 0 registros; soltar de verdad sigue intacto (6 de 6) y las 120 pruebas vecinas en verde. En 10 casos adicionales para romper la marca de cancelado, no se rompió.
+- **B1 y B2, cerradas:** 16 casos del Plano sin `Duplicate keys found` en Contenido, Orden, Carga y Descarga (3 celdas, 2 niveles, 2 bahías y seguidos); en la Lista, 2 y 3 tarjetas idénticas contadas por elemento sin errores al filtrar y soltar. En Windows y en la Web (`main.dart.js` `155e65b7…`, idéntico al de Timonel), `buscador` y `capturas` terminan en «fin» sin errores.
+- **C · Causa y alcance de O-120-8:** confirmada (`DragScrollActivity` en la columna sobre celda vacía). Medido en pruebas de widgets: en el teléfono vertical (`360×800`, también con bahía chica de un contenedor) amplía a `3.000`; en **teléfono acostado (`915×412`) y tableta (`1280×800`)**, donde se arma el layout de oficina (ancho ≥ 600 dp), el pellizco que empieza en celda vacía deja la escala en `1.000`. Empezando sobre un contenedor amplía a `3.000` en todos los tamaños.
+- **Dos observaciones P3 nuevas (de antes de esta corrección):**
+  - **T120-E2-04:** en teléfono acostado (`800×360`, Android), el layout de oficina se arma sin errores pero al montar muestra 0 celdas (la silueta y la barra ocupan los 232 dp de alto).
+  - **T120-E2-05:** con un arrastre en curso, un segundo contacto que baja y sube sobre la celda de origen abre su detalle y corta el arrastre (0 registros).
+- **Notas de la sesión:** GLM reportó que su consola corrió como `GLM-5.4`, ejecutó `flutter --version` antes del primer `SEMÁFORO:` y avanzó por ventanas al no recibir respuesta inicial del semáforo (sin conflicto, con los demás agentes detenidos). **D** (dos monitores y pellizco real `mano`) sigue pendiente de Carlos.
+
+**Con esto queda aceptada la entrega 2 de T-120 (con sus dos correcciones).** El piso de `sprint-4` sube a **2586**.
+
+**Lo que sigue:** Carlos decide el alcance de la **`1.0.4+13`** antes de enviar el siguiente encargo de programación a GLM 5.4 (entrega 3 corta de T-147 con el hallazgo del piloto 5, arreglo de fondo de O-120-8, o publicar T-120 tal cual).
+
+La siguiente decisión es la **10.176**.
