@@ -5579,4 +5579,25 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **El disco de la laptop** sigue al 96 %, con 42 GB libres. `%TEMP%\t120-glm2\`, de 12 GB, se queda hasta que GLM acepte la corrección 2. De `%TEMP%\t120-e2\`, de unos 14 GB, se quedan `banco\` y `caso\`; lo demás, unos 3 GB según el informe, se borra cuando GLM acepte. Ya se puede borrar, desde el Explorador: lo de T-147, unos 16 GB, y lo de la entrega 1 de T-120, cerca de 5 GB.
 
-La siguiente decisión es la **10.174**.
+### 10.174 · La 1.0.3, publicada y probada en los tres clientes; relevo de coordinación a Gemini + GLM y arranque de la aceptación de la corrección 2 de T-120 (29-nov a 1-dic)
+
+**Carlos publicó la 1.0.3 el 29-nov** desde `C:\Proyectos\proyecto-baystream`, con `docs/piloto/PUBLICACION-1.0.3.md` (`528ea3b`, entrega 2 completa de T-147 aceptada por GLM en `8602770`):
+- **Git:** `master` en `0a843d2` con la etiqueta `v1.0.3`, y mezclada de vuelta en `sprint-4` el 1-dic (`91a9f42`, sin conflictos). La carpeta `build\` de la 1.0.2 quedó apartada en `C:\Proyectos\baystream-publicaciones\build-1.0.2`, con su MSIX y su Web.
+- **Android:** AAB `1.0.3` (`versionCode` 12), `54 214 064` bytes, SHA-256 `5A4DC7A4FB29E1C1422725AC93514BFDF0ABE226060A4F8AA48172726BAEC645`, subido a la prueba interna de Play y probado en Android sin complicaciones.
+- **Windows:** Release `1.0.3.12 (1.0.3+12)` con Firebase C++ `13.13.1`.
+  - MSIX `1.0.3.0`: `26 789 334` bytes, SHA-256 `F1F6941B1412F81671856973AED401751D3569D3230CB6ADAF2C2596F4D8BF98`, instalada encima de la `1.0.2.0` previo respaldo en `C:\Proyectos\respaldo-almacen-20261129-1234`.
+  - Asistente `1.0.3.12`: `18 495 545` bytes, SHA-256 `CE3F2D512C0A874C2B98F97B469BEDF60CD9AE991A3DB909BD22B15A6AD5DCDF` (24 archivos, 5 excluidos, 0 avisos), copiado a `C:\Users\Public\BayStream-1.0.3`. Queda pendiente de confirmar su paso por «BayStream Prueba» antes de repartirse.
+- **Web (Hosting):** `1.0.3` (`12`), publicada el 29-nov a las 12:37:11 con `--only hosting --project baystream-app`, cinco cabeceras de seguridad y un solo HSTS. Huellas en vivo cotejadas contra el registro: `version.json` `D47BAE48F47B17D7671AC3DF5BF291158B8B3AA8CD03910D8BFB58DB5BF2163D`, `main.dart.js` `8C0DC24AE15EA7888A2F0BF755CB178DC595E9952215116DA5BE41116E23D2B4`, `flutter_bootstrap.js` `C29FD47C4117F0E93182BF3CD51E9F2084A9510407E97DE92A27664A6C51619A`.
+- **Prueba corta:** completada sin complicaciones en los tres clientes.
+- **Reglas de Firestore:** sin cambios (siguen las de T-130).
+- **Siguiente versión desde `sprint-4`:** pasará a **`1.0.4+13`** (`msix_version: 1.0.4.0`), ya que `1.0.3+12` salió desde `t147-piloto4`.
+
+**Piloto 5 (22-nov, con la 1.0.2):** Carlos no lo concluyó porque al buscar vacíos la hoja seguía demorando en el teléfono (el ajuste del teclado de la parte 2b recién entró con la 1.0.3). Queda anotado como hallazgo leído en código a verificar o corregir después: cuando la oficina amplía el perfil del buque al agregar un plan de carga (por ejemplo un nivel nuevo, como el 90 en bahía 30), esa ampliación no viaja con el plan al muelle.
+
+**Relevo de trabajo:** a partir de aquí, la coordinación, auditoría, decisiones y redacción de prompts se llevan con Gemini en el papel de Yov, y las tareas de implementación y aceptación se delegan a **GLM** (5.4 / 5.4 Flash en ZCode).
+
+**Lo que sigue:**
+1. GLM 5.4 Flash (esfuerzo alto) en `C:\Proyectos\baystream-qa-r4` acepta la corrección 2 de la entrega 2 de T-120 (`52ec877`, 10.173).
+2. Con esa aceptación en verde, Carlos decide el corte de la `1.0.4+13`: si entra solo T-120 (más los dos monitores y el pellizco real si hay ventana) o también una entrega 3 corta de T-147 (O-147-12, O-147-13 y la ampliación de perfil del piloto 5).
+
+La siguiente decisión es la **10.175**.
