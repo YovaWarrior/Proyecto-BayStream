@@ -285,8 +285,9 @@ coinciden en pantalla. Desde 10.14 la ranura k pinta el tono
 Puertos de destino (15): JMKIN 0 · USHOU 1 · GTSTC 2 · JMKCT 3 · PAMIT 4 · COSPC 5 ·
 JMKWL 6 · PACCT 7 · GTPBR 8 · USPEF 9 · PAONX 10 · VEPBL 11 · VELAG 12 · COCTG 13 ·
 USMSY 14. `XXVSL` salió: no es un UN/LOCODE. **Las ranuras 15 a 23 de puertos quedan
-libres y las asigna la oficina** (T-115, fuera del rediseño: la asignación tiene que
-viajar al muelle por Firestore y su copia local); los 15 fijos no se reasignan.
+libres y las asigna la oficina** (T-115; decisiones 10.6 y 10.181): se sincronizan en
+`config/port_colors` con respaldo local en Hive (`_settings`, clave
+`portColorAssignments`) para trabajar sin conexión; los 15 fijos no se reasignan.
 
 Tipos ISO de vacío (13): 45G1 0 · 22G1 1 · 45G0 2 · L5G1 3 · 45R1 4 · 42G1 5 · 42U1 6 ·
 42P3 7 · L5G0 8 · 22K2 9 · 22U1 10 · 22T1 11 · 45R8 12.
@@ -297,8 +298,15 @@ prueba, y `tool/rediseno_contraste.py` lleva las mismas listas. Lo que no esté 
 ni en las ranuras de la oficina usa `ranuraCategorica`: FNV-1a de 32 bits del código en
 mayúsculas, módulo 24 (MXVER → 21, PABLB → 18, 22P1 → 10, los mismos valores en Dart y
 en el script). Si dos códigos de un viaje chocan, el código escrito en la celda y la
-leyenda los separan. T-115 junta la tabla fija con las asignaciones de la oficina en un
-provider; la Fase 3 no cambia por eso.
+leyenda los separan. En Parámetros, la sección **«Colores de puertos»**
+(`PortColorsSection`) muestra las 9 ranuras (`15..23`) con el nombre del tono y su muestra
+en claro y oscuro (`BsCajaDeCodigo` si tiene puerto, o pastilla AA «Libre»): la oficina
+autorizada asigna, cambia o libera códigos validados con `validarPuertoAsignable`
+(`^[A-Z]{2}[A-Z0-9]{3}$`, país ISO 3166-1, sin `XX…`, sin los 15 fijos y sin duplicados);
+el muelle las ve en solo lectura; sin cuenta se usa solo la tabla fija y FNV-1a. `app.dart`
+cachea el `ThemeData` por densidad y firma canónica de las asignaciones para que Plano,
+Leyenda, Lista y Estadísticas se actualicen al unísono sin disparar animaciones en rebuilds
+idénticos.
 
 ### 5.4 Las vistas y la vista por omisión
 

@@ -2,12 +2,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
+import '../../domain/repositories/local_vessel_repository.dart';
 import '../../domain/repositories/movement_log_repository.dart';
 import '../../domain/repositories/operation_sync_repository.dart';
+import '../../domain/repositories/port_colors_repository.dart';
 import '../../domain/repositories/session_repository.dart';
 import '../datasources/local_store_directory.dart';
 import 'firebase_session_repository.dart';
 import 'firestore_operation_sync.dart';
+import 'firestore_port_colors_repository.dart';
 import 'local_only_operation_sync.dart';
 
 /// T-79 · Elige el adaptador (T-79a 3.4). Desde 10.8 los tres clientes usan
@@ -32,3 +35,11 @@ OperationSyncRepository openOperationSync(
     cloudAvailable && session.supportsAccounts
         ? FirestoreOperationSync(FirebaseFirestore.instance, log, session)
         : const LocalOnlyOperationSync();
+
+/// T-115 · Repositorio de colores de puerto compartidos por la oficina.
+PortColorsRepository openPortColorsRepository(
+        SessionRepository session, LocalVesselRepository local) =>
+    cloudAvailable && session.supportsAccounts
+        ? FirestorePortColorsRepository(
+            FirebaseFirestore.instance, session, local)
+        : const LocalOnlyPortColorsRepository();

@@ -7,6 +7,7 @@ import '../providers/oficina_providers.dart';
 import '../providers/theme_preference_provider.dart';
 import '../widgets/avisos_del_viaje.dart';
 import '../widgets/navegacion_del_viaje.dart' show AnchosDeNavegacion;
+import '../widgets/port_colors_section.dart';
 import 'privacy_policy_page.dart';
 
 /// Ajustes del dispositivo, separados de la confirmación del perfil del buque.
@@ -109,6 +110,9 @@ class ParametersPage extends ConsumerWidget {
             onTap: onVesselParameters,
           ),
         ],
+        // T-115 (10.6 y 10.181): las 9 ranuras libres de colores de puerto.
+        const SizedBox(height: 24),
+        const PortColorsSection(),
       ]),
     );
   }

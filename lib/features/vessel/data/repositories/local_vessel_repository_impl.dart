@@ -82,6 +82,16 @@ class LocalVesselRepositoryImpl implements LocalVesselRepository {
       _guard(() => _source.saveCodeEquivalences(equivalences));
 
   @override
+  Future<Either<Failure, PortColorAssignments>> getPortColorAssignments() =>
+      _guard(_source.getPortColorAssignments);
+
+  @override
+  Future<Either<Failure, void>> savePortColorAssignments(
+    PortColorAssignments assignments,
+  ) =>
+      _guard(() => _source.savePortColorAssignments(assignments));
+
+  @override
   Future<Either<Failure, List<VesselProfile>>> getAllProfiles() =>
       _guard(_source.getAllProfiles);
 

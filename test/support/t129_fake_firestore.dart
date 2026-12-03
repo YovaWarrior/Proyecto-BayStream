@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' hide TransactionHandler;
 import 'package:cloud_firestore_platform_interface/cloud_firestore_platform_interface.dart'
     show
         CollectionReferencePlatform,
@@ -13,6 +13,8 @@ import 'package:cloud_firestore_platform_interface/cloud_firestore_platform_inte
         QueryPlatform,
         QuerySnapshotPlatform,
         SnapshotMetadataPlatform,
+        TransactionHandler,
+        TransactionPlatform,
         WriteBatchPlatform;
 import 'package:firebase_core/firebase_core.dart';
 
@@ -93,6 +95,28 @@ class T129FakeFirestore {
   /// misma acaba de subir.
   int queryGets = 0;
 
+  /// T-115 · Con `true`, la primera instantánea de un documento ausente sale
+  /// marcada `isFromCache: true` (sin red y sin caché previa de Firestore).
+  bool initialFromCache = false;
+
+  /// T-115 · Si se asigna un código de `FirebaseException`, la siguiente
+  /// transacción falla con ese código (y limpia el campo).
+  String? failNextTransactionCode;
+
+  Future<void> _txQueue = Future<void>.value();
+
+  Future<T> _serializeTransaction<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _txQueue = _txQueue.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (error, stack) {
+        completer.completeError(error, stack);
+      }
+    });
+    return completer.future;
+  }
+
   final _documents = <String, T129FakeDocument>{};
 
   /// T-130 · Los documentos del servidor que cuelgan de [collectionPath]
@@ -168,6 +192,65 @@ class _T129Platform extends FirebaseFirestorePlatform {
   /// T-130 · Un lote como el de `addSource` y `replaceSource`.
   @override
   WriteBatchPlatform batch() => _T129Batch(_ownCloud);
+
+  /// T-115 · Transacción atómica serializada sobre la nube falsa.
+  @override
+  Future<T?> runTransaction<T>(
+    TransactionHandler<T> transactionHandler, {
+    Duration timeout = const Duration(seconds: 30),
+    int maxAttempts = 5,
+  }) =>
+      _ownCloud._serializeTransaction(() async {
+        final failCode = _ownCloud.failNextTransactionCode;
+        if (failCode != null) {
+          _ownCloud.failNextTransactionCode = null;
+          throw FirebaseException(
+            plugin: 'cloud_firestore',
+            code: failCode,
+            message: 'Fallo simulado ($failCode)',
+          );
+        }
+        final tx = _T129Transaction(_ownCloud);
+        final result = await transactionHandler(tx);
+        tx.commit();
+        return result;
+      });
+}
+
+class _T129Transaction extends TransactionPlatform {
+  _T129Transaction(this._cloud);
+
+  final T129FakeFirestore _cloud;
+  final _pendingSets = <({String path, Map<String, Object?> applied})>[];
+
+  Object? _appliedValue(Object? value) =>
+      value is FieldValuePlatform ? Timestamp.fromDate(_cloud._clock()) : value;
+
+  @override
+  Future<DocumentSnapshotPlatform> get(String documentPath) async =>
+      _cloud.document(documentPath)._serverSnapshot();
+
+  @override
+  TransactionPlatform set(
+    String documentPath,
+    Map<String, dynamic> data, [
+    SetOptions? options,
+  ]) {
+    _pendingSets.add((
+      path: documentPath,
+      applied: <String, Object?>{
+        for (final e in data.entries) e.key: _appliedValue(e.value),
+      },
+    ));
+    return this;
+  }
+
+  void commit() {
+    for (final write in _pendingSets) {
+      _cloud.server[write.path] = write.applied;
+      _cloud.document(write.path).echo();
+    }
+  }
 }
 
 class _T129Collection extends CollectionReferencePlatform {
@@ -447,6 +530,17 @@ class T129FakeDocument extends DocumentReferencePlatform {
   }
 
   @override
+  Future<void> set(Map<String, dynamic> data, [SetOptions? options]) async {
+    _cloud.server[path] = <String, Object?>{
+      for (final e in data.entries)
+        e.key: e.value is FieldValuePlatform
+            ? Timestamp.fromDate(_cloud._clock())
+            : e.value,
+    };
+    _echo();
+  }
+
+  @override
   Future<void> update(Map<FieldPath, dynamic> data) async {
     final before = _serverData;
     if (before == null) {
@@ -519,7 +613,11 @@ class T129FakeDocument extends DocumentReferencePlatform {
         final pending = _pendingView;
         final current = _lastEmitted ??
             (pending == null
-                ? _serverSnapshot()
+                ? _snapshot(
+                    _serverData,
+                    hasPendingWrites: false,
+                    isFromCache: _serverData == null && _cloud.initialFromCache,
+                  )
                 : _snapshot(pending, hasPendingWrites: true));
         _lastEmitted = current;
         controller.add(current);

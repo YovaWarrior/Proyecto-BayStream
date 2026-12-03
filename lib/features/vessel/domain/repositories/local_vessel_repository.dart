@@ -59,6 +59,13 @@ abstract class LocalVesselRepository {
   Future<Either<Failure, CodeEquivalences>> getCodeEquivalences();
   Future<Either<Failure, void>> saveCodeEquivalences(CodeEquivalences equivalences);
 
+  /// T-115 · Copia local de las 9 ranuras de colores de puerto sincronizadas
+  /// desde la nube (`config/port_colors`), para arrancar sin red.
+  Future<Either<Failure, PortColorAssignments>> getPortColorAssignments();
+  Future<Either<Failure, void>> savePortColorAssignments(
+    PortColorAssignments assignments,
+  );
+
   Future<Either<Failure, VesselProfileLookup>> findProfileFor(Vessel vessel);
   /// Fuentes disponibles para edición o clonación. Leer no crea perfiles;
   /// un clon es un borrador hasta que el usuario confirma `saveProfile`.

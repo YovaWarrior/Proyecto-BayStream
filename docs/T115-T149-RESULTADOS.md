@@ -1,8 +1,8 @@
 # T-115 y T-149 (RF-035) · Colores de puerto de la oficina y rol de administrador
 
 **Rama:** `sprint-4` · **Carpeta:** `C:\Proyectos\baystream-rediseno`
-**Base verificada:** commit `e505528` (`v1.0.4` / `1.0.4+13` publicada en `master`; piso de pruebas `2601`; reglas vigentes `docs/T130-firestore.rules.propuesta`, huella `8B903949…`).
-**Estado:** Fase 1 entregada (solo diagnóstico y propuesta técnica; sin cambios en código, pruebas, herramientas ni reglas).
+**Base verificada:** commit `e505528` (Fase 1) → `8c483d2` (Fase 2 · Entrega 1, decisión `10.181`, piso `2601`).
+**Estado:** Fase 2 · Entrega 1 completada (Reglas unificadas + emulador + T-115; piso `2617`, `analyze` en cero en carpeta y copia limpia). Pendiente revisión de Yov y aceptación independiente.
 
 ---
 
@@ -559,3 +559,125 @@ Conviene dividir Fase 2 en **dos entregas** (cada una con su aceptación indepen
   - **Opción B:** Una sola entrega conjunta con T-115 y T-149.
 
 **ALTO: Carlos decide**
+
+---
+
+## Fase 2 · Entrega 1 (Reglas unificadas + T-115) — Resultados
+
+**Base (`<BASE>`):** `8c483d2` («Sprint 4: decision 10.181, propuesta de T-115 y T-149 aprobada (D1-D7) y arranca entrega 1 con GLM»).
+**Protegidos intactos:** `pubspec.yaml`, `pubspec.lock`, `lib/main.dart`, `lib/latency_test_screen.dart`, `lib/c3_reconciliation_screen.dart`, `firestore.rules` (H5), `docs/T130-firestore.rules.propuesta`, `SPRINT-4.md`, `AGENTS.md`, `CLAUDE.md`, `test/t114_tema_cache_test.dart`, `test/t114_candidata_correccion2_test.dart` y `test/t114_candidata_correccion3_test.dart`.
+
+### 1. Reglas unificadas (`docs/T149-firestore.rules.propuesta`) y baterías del emulador
+
+- **Huella SHA-256 (`build/t115/e1/reglas/t149-reglas-huella.json`):**
+  - Archivo: `docs/T149-firestore.rules.propuesta` (`29 406` bytes, `614` líneas).
+  - Cruda / LF / **Normalizada:** `4BBCBD282F43D4AA92F6156CE019CC17967E3C5E75A7CC471B7933EB93FD44A3`.
+  - La sección `operations/**` y el cierre por omisión `/{document=**}` permanecen idénticos a `docs/T130-firestore.rules.propuesta`.
+- **Ejecución de las 6 baterías + prueba roja contra T-130** (`powershell -NoProfile -File tool/t149_baterias.ps1`, proyecto local `demo-t149`, puerto aislado `8284`; logs UTF-8 en `build/t115/e1/reglas/`):
+
+| Batería | Reglas evaluadas | Resultado | Estado |
+|---|---|---:|---|
+| `tool/t80_reglas.mjs` | `docs/T149-firestore.rules.propuesta` | **69 / 69** | PASA |
+| `tool/t113_reglas_abuso.mjs` | `docs/T149-firestore.rules.propuesta` | **25 / 25** | PASA |
+| `tool/t127_reglas_revision.mjs` | `docs/T149-firestore.rules.propuesta` | **31 / 31** | PASA |
+| `tool/t130_reglas_plan.mjs` | `docs/T149-firestore.rules.propuesta` | **38 / 38** | PASA |
+| `tool/t141_reglas_abuso.mjs` | `docs/T149-firestore.rules.propuesta` | **18 / 18** | PASA |
+| `tool/t149_reglas.mjs` | `docs/T149-firestore.rules.propuesta` | **53 / 53** | PASA |
+| `tool/t149_reglas.mjs` (rojo) | `docs/T130-firestore.rules.propuesta` | **39 / 53** (14 fallos esperados) | PASA (rojo verificado) |
+
+- **Detalle de `tool/t149_reglas.mjs` (53 casos):** 23 casos sobre `config/port_colors` (incluyendo llenar las 9 ranuras `15..23` simultáneamente sin tocar el límite de 1000 expresiones ni el de accesos a documentos, rechazo de puertos fijos, duplicados, `XXVSL`, ranuras `14`/`24`, campos extra, suplantación de `updatedBy`, falta de `REQUEST_TIME` y borrado) + 30 casos sobre `authorized/{uid}` y compatibilidad operativa del administrador (list/get/create/update de 6 campos, migración de documento legacy de 3 campos, guardia anti-auto-bloqueo en los 3 ejes, rechazo de `dock + admin: true`, rechazo de borrado, rechazo de escalada por JWT `{admin: true}`, rechazo de PII `email`, y publicación/cambio/cierre de operación como admin).
+- **Detalle del rojo contra T-130:** fallaron en 403 `PERMISSION_DENIED` exactamente los **14** casos positivos nuevos (5 de `config/port_colors` + 9 de `authorized/`), mientras pasaron los 36 negativos y los **3** casos de operación como admin (`role: 'office'`), demostrando en vivo la compatibilidad total con `1.0.4` y T-130.
+- **Observación técnica anotada:** en una corrida previa se observó un fallo transitorio de reloj (< 1 ms en el emulador) en `opG` de `tool/t130_reglas_plan.mjs` (`createdG` y el siguiente `commit` recibieron el mismo `request.time`); tras fijar `[Console]::OutputEncoding = UTF-8` y re-ejecutar `tool/t149_baterias.ps1`, las 6 baterías dieron `234 / 234` (181 heredados + 53 nuevos) en una sola pasada limpia.
+
+### 2. Implementación de T-115 y cumplimiento de las guardias (`10.181`)
+
+- **Dominio puro (`domain/`):**
+  - `lib/features/vessel/domain/services/un_locode.dart`: agrega `validarPuertoAsignable(String entrada)` (normaliza `trim().toUpperCase()`, rechaza vacío/`*****`, valida `formaDeUnLocode`, rechaza códigos de convenio `XX…` y verifica país en `paisesIso3166`, devolviendo mensaje con causa y acción). `problemaDeUnLocode` queda intacto.
+  - `lib/features/vessel/domain/entities/port_color_assignments.dart`: entidad inmutable `PortColorAssignments extends Equatable` (`slots` en `15..23`, `fixedPorts`, `canonicalKey`, `toPortSlotMap()`, `validateAssignment`, `withSlot`, `withoutSlot`, `toJson`/`fromJson`/`tryFromJson`), exportada en `entities.dart`.
+  - `lib/features/vessel/domain/repositories/port_colors_repository.dart`: contrato `PortColorsRepository`.
+- **Datos (`data/`):**
+  - Caché local en `${namespace}_settings` (`hive_vessel_data_source.dart`, `local_vessel_repository.dart`, `local_vessel_repository_impl.dart`), clave `'portColorAssignments'` (se borra cuando vuelve a vacío).
+  - `lib/features/vessel/data/repositories/firestore_port_colors_repository.dart`: `FirestorePortColorsRepository` + `LocalOnlyPortColorsRepository`, conectados desde `operation_sync_factory.dart`:
+    - **Guardia (c) transacciones:** `assignSlot` y `clearSlot` ejecutan `runTransaction` con timeout de `45 s`, manejando explícitamente `!snap.exists` en la primera escritura (`schema: 1`, `slots`, `updatedAt: FieldValue.serverTimestamp()`, `updatedBy`).
+    - **Guardia de sesión y offline:** sin cuenta o sin autorización, cancela el listener y emite `PortColorAssignments.empty`; con cuenta autorizada, emite primero la caché local de Hive y escucha `config/port_colors` preservando la caché ante `!snapshot.exists && snapshot.metadata.isFromCache`.
+- **Tema y presentación:**
+  - `lib/features/vessel/presentation/providers/port_colors_providers.dart`: comprueba `cloudAvailable` y `session.supportsAccounts` antes de abrir Hive, evitando tocar el almacén local en tests sin Firebase.
+  - `lib/core/app.dart`: `bayStreamTemaClaro` y `bayStreamTemaOscuro` aceptan `Map<String, int>? asignacionesDePuertos`, devuelven la misma instancia cacheada base cuando está vacío y cachean una entrada activa por densidad + firma canónica cuando hay asignaciones. **Guardia (b):** `BayStreamApp` resuelve `portColorAssignmentsProvider` con `maybeWhen(data: ..., orElse: () => PortColorAssignments.empty)`, manteniendo `test/t114_tema_cache_test.dart` 100 % intacta y sin disparar `AnimatedTheme`.
+  - `lib/features/vessel/presentation/widgets/port_colors_section.dart` integrado en `parameters_page.dart` (debajo de los enlaces cortos para no desplazar `privacy-policy` en `800×600`): 9 ranuras (`15..23`) con nombre de tono y muestra AA en claro y oscuro (`BsCajaDeCodigo` cuando ocupada, `_MuestraLibre` con `BsRol` cuando libre), layout horizontal desde `480 dp` y apilado en móvil, diálogo con vista previa `BsCajaDeCodigo` y validación instantánea, modo solo lectura en muelle, nota informativa sin cuenta y `ExpansionTile` colapsado con los 15 puertos fijos.
+  - **Guardia (d):** cero `SnackBar(` manuales; todos los avisos usan `avisoDelViaje(...)`.
+- **`DESIGN.md`:** actualizada únicamente la sección `5.3` (`14.9`, `17.7` y `17.8` sin cambios).
+
+### 3. Pruebas, análisis y capturas (`build/t115/e1/`)
+
+- **`test/t115_port_colors_test.dart` (+16 pruebas nuevas):**
+  - Validación estricta de `validarPuertoAsignable` (2 pruebas).
+  - **Guardia (a) de paridad:** verifica igualdad exacta entre `PortColorAssignments.fixedPorts`, `tablaFijaDePuertos.keys` (`bs_categorico.dart`) y `fixedPorts()` leído de `docs/T149-firestore.rules.propuesta` (1 prueba).
+  - `PortColorAssignments` y serialización JSON (2 pruebas) + persistencia real en Hive `_settings` (1 prueba).
+  - `FirestorePortColorsRepository` sobre `test/support/t129_fake_firestore.dart` ampliado de forma aditiva con `runTransaction`, `set` e `initialFromCache` (sin añadir dependencias a `pubspec.yaml`): primera escritura `!snap.exists`, 2 escrituras concurrentes en ranuras distintas, duplicado en transacción, error `permission-denied`, liberación a `slots: {}`, rechazo de rol `dock`/sin sesión, arranque offline `!exists && isFromCache` conservando Hive y cancelación de listener + vuelta a vacío al desautorizar o cerrar sesión (3 pruebas).
+  - Caché de tema en `app.dart` y respaldo en `BayStreamApp` ante error/asignaciones (2 pruebas).
+  - Interfaz de `ParametersPage` / `PortColorsSection` (oficina asignar/validar/cambiar/liberar, muelle solo lectura, sin cuenta + 15 fijos, matriz `360×800` y `1366×690` claro/oscuro letra `1.0/1.45/2.0` con las 4 pautas `meetsGuideline`, y generación/verificación de las 8 capturas PNG) (5 pruebas).
+- **Validaciones en carpeta y en copia limpia en `%TEMP%`** (`git -c core.autocrlf=false archive 8c483d2` + archivos de esta entrega + entrada de T-124, `flutter pub get --offline --enforce-lockfile`; carpeta temporal borrada al cerrar):
+  - `flutter analyze --no-pub` (carpeta → `build/t115/e1/analyze-carpeta.txt`): **`No issues found!`** (0 `// ignore:`).
+  - `flutter analyze --no-pub` (copia limpia → `build/t115/e1/analyze-limpia.txt`): **`No issues found!`**.
+  - `flutter test --no-pub` (carpeta → `build/t115/e1/suite-carpeta.txt`): **`+2617: All tests passed!`** (`2601 + 16`, 0 omitidas, 0 fallidas).
+  - `flutter test --no-pub` (copia limpia → `build/t115/e1/suite-limpia.txt`): **`+2617: All tests passed!`** (`2601 + 16`, 0 omitidas, 0 fallidas).
+- **Capturas sintéticas revisadas visualmente (`build/t115/e1/capturas/`, 8 PNG, 0 recortes ni desbordes):**
+  - `oficina-360x800-dia.png`, `oficina-360x800-noche.png`
+  - `oficina-1366x690-dia.png`, `oficina-1366x690-noche.png`
+  - `muelle-360x800-dia.png`, `muelle-360x800-noche.png`
+  - `dialogo-asignar-360x800-dia.png`, `dialogo-asignar-360x800-noche.png`
+
+### 4. Lista exacta de archivos y bloque de Git para Carlos
+
+**Nuevos (9):**
+- `docs/T149-firestore.rules.propuesta`
+- `tool/t149_reglas.mjs`
+- `tool/t149_baterias.ps1`
+- `lib/features/vessel/domain/entities/port_color_assignments.dart`
+- `lib/features/vessel/domain/repositories/port_colors_repository.dart`
+- `lib/features/vessel/data/repositories/firestore_port_colors_repository.dart`
+- `lib/features/vessel/presentation/providers/port_colors_providers.dart`
+- `lib/features/vessel/presentation/widgets/port_colors_section.dart`
+- `test/t115_port_colors_test.dart`
+
+**Modificados (11):**
+- `DESIGN.md`
+- `docs/T115-T149-RESULTADOS.md`
+- `lib/core/app.dart`
+- `lib/features/vessel/domain/services/un_locode.dart`
+- `lib/features/vessel/domain/entities/entities.dart`
+- `lib/features/vessel/domain/repositories/local_vessel_repository.dart`
+- `lib/features/vessel/data/datasources/hive_vessel_data_source.dart`
+- `lib/features/vessel/data/repositories/local_vessel_repository_impl.dart`
+- `lib/features/vessel/data/repositories/operation_sync_factory.dart`
+- `lib/features/vessel/presentation/pages/parameters_page.dart`
+- `test/support/t129_fake_firestore.dart`
+
+*(No cambian `pubspec.yaml` ni `pubspec.lock`. Se excluyen explícitamente `test/t114_fase3_correccion_test.dart`, `windows/flutter/*` y `build/t115/e1/`.)*
+
+```powershell
+git add -- DESIGN.md
+git add -- docs/T115-T149-RESULTADOS.md
+git add -- docs/T149-firestore.rules.propuesta
+git add -- tool/t149_reglas.mjs
+git add -- tool/t149_baterias.ps1
+git add -- lib/core/app.dart
+git add -- lib/features/vessel/domain/services/un_locode.dart
+git add -- lib/features/vessel/domain/entities/entities.dart
+git add -- lib/features/vessel/domain/entities/port_color_assignments.dart
+git add -- lib/features/vessel/domain/repositories/local_vessel_repository.dart
+git add -- lib/features/vessel/domain/repositories/port_colors_repository.dart
+git add -- lib/features/vessel/data/datasources/hive_vessel_data_source.dart
+git add -- lib/features/vessel/data/repositories/local_vessel_repository_impl.dart
+git add -- lib/features/vessel/data/repositories/operation_sync_factory.dart
+git add -- lib/features/vessel/data/repositories/firestore_port_colors_repository.dart
+git add -- lib/features/vessel/presentation/providers/port_colors_providers.dart
+git add -- lib/features/vessel/presentation/widgets/port_colors_section.dart
+git add -- lib/features/vessel/presentation/pages/parameters_page.dart
+git add -- test/support/t129_fake_firestore.dart
+git add -- test/t115_port_colors_test.dart
+git commit -m "Sprint 4: T-115 colores de puerto de la oficina y reglas unificadas T-149 (entrega 1)"
+git push
+```
+
+**ALTO: Yov revisa y pasa a aceptación**

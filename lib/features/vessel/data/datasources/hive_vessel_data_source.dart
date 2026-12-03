@@ -159,6 +159,35 @@ class HiveVesselDataSource {
     await _settings.flush();
   });
 
+  /// T-115 · Copia local de colores de puerto asignados por la oficina.
+  PortColorAssignments getPortColorAssignments() {
+    final record = _settings.get('portColorAssignments');
+    if (record == null) return PortColorAssignments.empty;
+    try {
+      final decoded = jsonDecode(record);
+      return decoded is Map<String, dynamic>
+          ? PortColorAssignments.tryFromJson(decoded)
+          : PortColorAssignments.empty;
+    } catch (_) {
+      return PortColorAssignments.empty;
+    }
+  }
+
+  Future<void> savePortColorAssignments(PortColorAssignments assignments) =>
+      _writeVoyages(() async {
+        if (assignments.isEmpty &&
+            assignments.updatedAt == null &&
+            assignments.updatedBy == null) {
+          await _settings.delete('portColorAssignments');
+        } else {
+          await _settings.put(
+            'portColorAssignments',
+            jsonEncode(assignments.toJson()),
+          );
+        }
+        await _settings.flush();
+      });
+
   List<VesselProfile> getAllProfiles() =>
       _profiles.values.map(_codec.decodeProfile).toList();
 

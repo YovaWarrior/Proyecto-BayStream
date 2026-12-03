@@ -13,3 +13,4 @@ export 'hatch_covers.dart';
 export 'movement.dart';
 export 'operation.dart';
 export 'export_list.dart';
+export 'port_color_assignments.dart';
