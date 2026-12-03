@@ -5669,4 +5669,18 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **Lo que sigue:** Carlos publica la **`1.0.4`** en las tres plataformas desde `C:\Proyectos\proyecto-baystream` siguiendo `docs/piloto/PUBLICACION-1.0.4.md` (bloques `0.6` a `5.2`), corre la prueba corta y el asistente, y pasa `build\t148\publicacion-1.0.4\registro.txt` para el cotejo en vivo y la decisión `10.180`.
 
-La siguiente decisión es la **10.180**.
+### 10.180 · La 1.0.4, publicada en los tres clientes con cotejo en vivo 3/3 (2-dic, 18:08)
+
+**Carlos publicó la 1.0.4 (`1.0.4+13`)** desde `C:\Proyectos\proyecto-baystream`, con `docs/piloto/PUBLICACION-1.0.4.md` (T-120 completo + T-147 Entrega 3 + hallazgo del Piloto 5, último código aceptado `1323cdc`):
+- **Git:** `master` en `4090b81` con la etiqueta `v1.0.4`, y mezclada de vuelta en `sprint-4` (`a45d267`, sin conflictos). La carpeta `build\` de la `1.0.3` quedó apartada en `C:\Proyectos\baystream-publicaciones\build-1.0.3`, con su MSIX (`F1F6941B…`) y su Web para vuelta atrás.
+- **Android:** AAB `1.0.4` (`versionCode` 13), `54 338 128` bytes, SHA-256 `E2B5B898D0F5839E989F2FC38FF7D3F93612AC521B951EB6A0A3EC814923A638`, publicado en Prueba interna de Play Console a las 18:05 («Disponible para testers internos»).
+- **Windows:** Release `1.0.4.13 (1.0.4+13)` con Firebase C++ `13.13.1`.
+  - MSIX `1.0.4.0`: `26 831 595` bytes, SHA-256 `53F971758E536C4F409E434D81AF3D3A1A0465702FCF8FA5080F47C851EB0632`, firma `Valid` (`CN=BayStream`), instalada encima de la `1.0.3.0` previo respaldo en `C:\Proyectos\respaldo-almacen-20261202-1807` (2 carpetas).
+  - Asistente `1.0.4.13`: `18 521 812` bytes, SHA-256 `08F13C0076536856ED6142BAF92A740DD4AD06E4DCF5FFB374DD57A12F5C336F` (24 archivos, 5 excluidos, 0 avisos), copiado a `C:\Users\Public\BayStream-1.0.4`. Pendiente de confirmar su paso por «BayStream Prueba» antes de repartirse.
+- **Web (Hosting):** `1.0.4` (`13`), publicada a las 18:08:41 con `--only hosting --project baystream-app`, `t92_verify` aprobado (57 archivos) y 5 cabeceras + 1 HSTS en `/` y `/privacidad.html`. Cotejo en vivo 3 de 3 exacto: `version.json` `C8256C8AB6946B87EBB38494DA6065D65F24B9CD4383C3B94D9FB7E8E25C4310`, `main.dart.js` `DFB036E1396E61A41A2E4A7C4DAFDFA785DF29BE4221A323DC1919ABD01E4DB8`, `flutter_bootstrap.js` `73B402CA199D0BDEEF3F61E95ACFCB3C8876AB5EEC9C5DFE591B99971EC33E72`.
+- **Reglas de Firestore:** sin cambios (siguen las de T-130).
+- **Siguiente versión desde `sprint-4`:** pasará a **`1.0.5+14`** (`msix_version: 1.0.5.0`) cuando se abra la siguiente candidata.
+
+**Lo que sigue:** verificación rápida en equipos (Windows `1.0.4.0`, iPhone Safari `version.json`, Honor desde Play y asistente en «BayStream Prueba») y decisión de Carlos sobre la próxima tarea para GLM.
+
+La siguiente decisión es la **10.181**.
