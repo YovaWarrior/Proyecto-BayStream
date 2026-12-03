@@ -5683,4 +5683,20 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **Lo que sigue:** verificación rápida en equipos (Windows `1.0.4.0`, iPhone Safari `version.json`, Honor desde Play y asistente en «BayStream Prueba») y decisión de Carlos sobre la próxima tarea para GLM.
 
-La siguiente decisión es la **10.181**.
+### 10.181 · Bloque 2 (T-115 y T-149 / RF-035): propuesta unificada revisada y aprobada (D1–D7); arranca la entrega 1 con GLM 5.4 (2-dic)
+
+**GLM 5.4 entregó la fase 1** (`bd90f16`, sobre `e505528`, `docs/T115-T149-RESULTADOS.md`, sin tocar código, pruebas ni reglas). Se comprobó el árbol limpio y el hallazgo clave de compatibilidad en `firebase_session_repository.dart:136–138`: un valor `role: 'admin'` bloquearía la cuenta en clientes `1.0.4` ya publicados.
+
+**Carlos aprueba D1 a D7 (todas en Opción A) con cinco guardias:**
+- **D1 y D2 · Modelo y permisos del administrador:** `role: 'office'` + `admin: true` en `authorized/{uid}` (presentado en UI como 3 roles: *Muelle*, *Oficina*, *Administrador*). El administrador opera también como Oficina y gestiona cuentas; `operations/**` y las 5 baterías de reglas existentes (`181/181`) quedan intactas, con compatibilidad total y rollback seguro hacia `1.0.4`.
+- **D3 y D4 · Distintivo y pantalla:** mantiene el distintivo Oro «Oficina» en cabecera (sin tocar `BayStreamIconos.ttf` v3 ni `t131_*`), dice «Oficina · Administrador» en «Nube y cuenta», y abre la subpágina dedicada `AccountAdminPage` desde «Administrar cuentas».
+- **D5 · T-115 (colores de puerto):** documento `config/port_colors` (ranuras `15..23`, lectura para autorizados, escritura solo desde oficina, caché en Hive `_settings` y caché de tema por `(muelle, firmaCanonica)` en `app.dart`), validando `^[A-Z]{2}[A-Z0-9]{3}$` con ISO 3166-1 en cliente, sin `XX…`, sin los 15 puertos fijos ni duplicados.
+- **D6 · Revocación en vivo:** al pasar `authorized` de `true` a `false` en una sesión abierta, cancela listeners de sincronización, T-115 y administración, y muestra una sola vez el aviso vía `avisoDelViaje` (nunca al arrancar ya desautorizado y sin `SnackBar(` manual).
+- **D7 · Dos entregas en fase 2:**
+  1. **Entrega 1:** reglas unificadas (`docs/T149-firestore.rules.propuesta`) probadas en emulador local (`181` casos existentes + `~40` nuevos) + **T-115** completo.
+  2. **Entrega 2:** **T-149 / RF-035** (`Operator.isAdmin`, `AccountAdminPage`, revocación en vivo).
+- **Guardias de implementación:** (a) prueba automatizada de paridad exacta de los 15 puertos fijos entre `PortColorAssignments`, `tablaFijaDePuertos` y `docs/T149-firestore.rules.propuesta`; (b) respaldo síncrono seguro a `PortColorAssignments.empty` en `BayStreamApp` sin romper `t114_tema_cache_test.dart`; (c) `runTransaction` contemplando `!snap.exists` en la primera escritura de `config/port_colors` y verificando `snap.exists` en `updateAccount` de T-149; (d) cero `SnackBar(` fuera de `avisoDelViaje`; (e) las reglas unificadas no se publican en Firebase Console hasta aceptar ambas entregas antes de la `1.0.5+14`, y `pubspec.*` no cambia hasta el paso de candidata.
+
+**Lo que sigue:** GLM 5.4 (esfuerzo alto) implementa la **Entrega 1 (reglas unificadas + emulador + T-115)** en `C:\Proyectos\baystream-rediseno` (piso `2601`). Después: auditoría y aceptación independiente en `C:\Proyectos\baystream-qa-r4`, y luego Entrega 2 (T-149 / RF-035).
+
+La siguiente decisión es la **10.182**.
