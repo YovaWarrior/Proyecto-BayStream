@@ -5699,4 +5699,14 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **Lo que sigue:** GLM 5.4 (esfuerzo alto) implementa la **Entrega 1 (reglas unificadas + emulador + T-115)** en `C:\Proyectos\baystream-rediseno` (piso `2601`). Después: auditoría y aceptación independiente en `C:\Proyectos\baystream-qa-r4`, y luego Entrega 2 (T-149 / RF-035).
 
-La siguiente decisión es la **10.182**.
+### 10.182 · Bloque 2, entrega 1 (reglas unificadas T-149 + T-115 colores de puerto): entregada y revisada (`723a4de`); pasa a aceptación independiente de GLM (2-dic)
+
+**GLM 5.4 entregó la entrega 1 de fase 2** (`723a4de`, sobre `8c483d2`, `docs/T115-T149-RESULTADOS.md`) con 20 rutas exactas (9 nuevas y 11 modificadas). Se revisó el alcance, la huella y el diff completo de las reglas, `app.dart`, `un_locode.dart` y los registros en `build/t115/e1/`:
+- **Reglas unificadas (`docs/T149-firestore.rules.propuesta`):** SHA-256 normalizado (LF) `4BBCBD282F43D4AA92F6156CE019CC17967E3C5E75A7CC471B7933EB93FD44A3` (`29 406` bytes). Cero cambios en `operations/**` ni en el catch-all respecto a T-130; agrega `isAdmin()`, `authorized/{uid}` (6 campos estrictos, sin PII, sin `delete`, invariante anti-bloqueo) y `config/port_colors` (ranuras `'15'..'23'`, sin `XX…`, sin los 15 puertos fijos y unicidad por `toSet().size()`).
+- **Baterías de emulador (`tool/t149_baterias.ps1`, `demo-t149`, puerto `8284`):** 6 de 6 en verde (`234/234`: T-80 `69/69`, T-113 `25/25`, T-127 `31/31`, T-130 `38/38`, T-141 `18/18` y T-149 `53/53`, con `emulador-error.log` en 0 bytes), más prueba roja de `t149_reglas.mjs` contra `T-130` (`39/53`: fallan exactamente los 14 positivos nuevos).
+- **T-115 completo:** `validarPuertoAsignable` en `un_locode.dart`, `PortColorAssignments`, caché local en Hive `_settings`, `FirestorePortColorsRepository` con `runTransaction` (`!snap.exists`, concurrencia, soporte offline y cancelación al desautorizar), caché de tema por `(muelle, firmaCanonica)` en `app.dart` con respaldo síncrono seguro, `PortColorsSection` en `ParametersPage` y actualización de `DESIGN.md` 5.3.
+- **Validaciones declaradas y comprobadas en `build/t115/e1/`:** cero `// ignore:`, `pubspec.yaml`/`pubspec.lock`/`docs/T130-firestore.rules.propuesta` intactos; `flutter analyze --no-pub` en cero y suite **`+2617: All tests passed!`** (`2601 + 16`) tanto en la carpeta como en copia limpia en `%TEMP%`, con `t114_tema_cache_test.dart` y `t114_candidata_correccion2/3` intactas y 8 capturas PNG revisadas.
+
+**Lo que sigue:** aceptación independiente con **GLM 5.4 Flash (esfuerzo alto)** en `C:\Proyectos\baystream-qa-r4` (re-ejecución limpia de las 6 baterías del emulador, copia limpia `analyze` + `2617/2617`, sondas sobre `FirestorePortColorsRepository`, propagación viva al tema en Plano/Leyenda/Lista/Estadísticas y verificación visual). El piso de `sprint-4` sigue en `2601` hasta cerrar la aceptación; las reglas unificadas siguen sin publicarse en Firebase Console hasta completar también la Entrega 2 (T-149 / RF-035).
+
+La siguiente decisión es la **10.183**.
