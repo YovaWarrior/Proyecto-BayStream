@@ -3934,4 +3934,1739 @@ En `%TEMP%\t146-cache-vacia-0108` queda la caché vacía de la sonda: la puede b
 
 **Siguen pendientes de Carlos:** el recorrido del asistente, que ahora es la sección 7 de la lista; dónde van T-115, T-120, RNF-004 y O-134-2 (10.122); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
 
-La siguiente decisión es la **10.143**.
+### 10.143 · La lista de publicación, comprobada por GLM en el analizador de Windows sin ejecutarla: se puede usar (17-nov, 12:20)
+
+**Carlos corrió el bloque de Git de la 10.142** (`b0d54bd`, el informe de GLM, y `07ac142`, la decisión con la lista) **y le pasó a GLM la comprobación opcional** (17-nov, 12:06). La evidencia está en `build/t146/glm/lista/` de `baystream-qa-r4`, fuera de Git; no hay informe versionado.
+
+**Lo que hizo GLM 5.3 Flash:**
+- sacó los 12 bloques de la lista a un `.ps1` cada uno y los pasó por el analizador de Windows PowerShell 5.1 (`Parser::ParseFile`), sin ejecutarlos: **cero errores de sintaxis en los 12**. En esa máquina no hay `pwsh` 7 ni `Invoke-ScriptAnalyzer`;
+- hizo tres lecturas, que no cambian nada: `Add-AppxPackage` tiene `-ForceUpdateFromAnyVersion`; las líneas de 4.1 que miran el `.exe`, sobre la Release de la 1.0.0, dan 1.0.0.9, 1.0.0+9 y una sola `Firebase C++ 13.13.1`; las de 4.2 que leen el manifiesto, sobre el del asistente 1.0.0.9 de producción, dan producción, publicable, 5 excluidos, 27 archivos, 1 aviso y la huella del instalador igual a la del manifiesto;
+- leyó los bloques buscando errores de lógica y no encontró nada que bloquee.
+
+**Lo que Yov comprobó contra la carpeta:**
+- los 12 `.ps1` son iguales, carácter por carácter, a los 12 bloques de la lista. Solo cambian el BOM, el fin de línea y la sangría de los dos que van dentro de una viñeta;
+- `parsear.ps1` solo analiza, y `lecturas.ps1` usa las mismas líneas de los bloques y solo lee;
+- `baystream-qa-r4` sigue idéntica a `b0d54bd`, y la lista y `SPRINT-4.md` de GitHub son los del disco.
+
+**Con esto, lo que la 10.142 dejaba sin comprobar queda así:** la sintaxis de los 12 bloques pasó por el analizador de la máquina que los va a ejecutar, y las líneas nuevas de 4.1 y de 4.2 corrieron de verdad sobre el `.exe` y el manifiesto de la 1.0.0. **Sigue sin probarse** lo que solo se prueba publicando, y la vuelta de la MSIX: el parámetro existe en este Windows, pero nadie la ha corrido.
+
+**Dos observaciones de GLM, P3, que no cambian la lista:**
+- **O-146-5.** Las guardias con `$LASTEXITCODE` heredan el valor anterior si el ejecutable no existe, porque PowerShell no lo actualiza. Yov siguió cada caso. Todos los ejecutables de la lista se usaron ya desde la consola de Carlos en las publicaciones anteriores, y, si faltara uno, lo detiene la comprobación siguiente. El peor caso es `firebase`: 5.1 anotaría «Web publicada» sin haber publicado, y 5.2 se detiene porque `version.json` en vivo sigue en la 1.0.0. **Para la próxima lista:** cada bloque comprueba al empezar que sus herramientas están en el PATH.
+- **O-146-6.** En 5.1, la guardia del destino de Hosting compara una ruta fija consigo misma y nunca falla. Viene tal cual del bloque de la 0.4.2 y de la 1.0.0. No estorba: el borrado que protege va sobre esa misma ruta fija.
+
+**La lista queda como está** (`b1ffd052…`, la de `07ac142`) **y se puede usar.** Esta decisión no lleva commit propio: va con el de la publicación, para que 0.1 de la lista siga diciendo la verdad.
+
+**Lo que sigue:** la publicación. Carlos empieza por 0.2 de la lista; 0.1 ya está.
+
+### 10.144 · La 1.0.1, publicada en los tres clientes, con la prueba corta del viaje S101; el manual ya lleva su fecha (17-nov, 16:30)
+
+**Carlos publicó la 1.0.1 esta tarde, con la lista** (`docs/piloto/PUBLICACION-1.0.1.md`, la de `07ac142`). Fue tramo por tramo: Yov revisó lo que dejó cada bloque antes de pasarle el siguiente. Las huellas, los tamaños y las horas están en `build\t146\publicacion\registro.txt` de `baystream-rediseno`, fuera de Git.
+- **Antes de empezar:** el último `versionCode` de Play era el 9, y nadie tocó las reglas en la consola desde el 4-nov, así que el cotejo de 0.4 se saltó, como permite la lista. La única operación abierta era BUQUE GOLF · VIAJE007A · GTSTC, la de la presentación: viene de BAPLIE 2.2 y 2.0 y no trae matrículas con espacio (10.123). Se queda abierta.
+- **La mezcla (14:28):** `master` en `37be8a5`, «Sprint 4: la 1.0.1, mezcla de sprint-4 a master», de `8f2505e` y `07ac142`, con la etiqueta anotada `v1.0.1`. Su árbol es el de `sprint-4`, y la guardia comprobó que el código es el de `268e731`, el que aceptó GLM.
+- **`build\`, apartada (15:09)** en `C:\Proyectos\baystream-publicaciones\build-hasta-1.0.0`, con las MSIX 1.0.0.0 y 0.4.2.0 en sus huellas. Después, `flutter clean` y el `.zip` del SDK 13.13.1, de vuelta.
+- **Android, primero (15:12):** el AAB 1.0.1 (10), de 54 026 115 bytes (`5045CAB5C73F7C7E0657D42AFABA0F0D1632FBDBF2D4FB0E5D0A444F35FBC595`), en la prueba interna de Play: «10 (1.0.1) · Disponible para testers internos», 17-nov, 15:17.
+- **Windows, la Release y la MSIX (15:22):** la Release 1.0.1.10 (`1.0.1+10`), con Firebase C++ 13.13.1 pedido, extraído y dentro del `.exe`. `BayStream_1.0.1.0.msix`, de 26 724 772 bytes (`CBB75D003742F025DEE662CF7C1605AD474818B09C6AABDD63D2A2C541222DCE`), con la firma válida de la huella `60BEF8F4…`.
+- **Windows, el asistente (15:40):** `BayStream_Setup_1.0.1.10.exe`, de 18 447 801 bytes (`D9174A1D9B95FDB194AEF99AFF39C5E051B9DC68F0B61B16D261F3B507B808AA`), de la misma Release. Su manifiesto dice producción, publicable, 24 archivos, 5 excluidos y ningún aviso; va sin firma de código, como el 1.0.0.9. Está en `C:\Users\Public\BayStream-1.0.1` y **no se reparte hasta que pase el recorrido** (sección 7 de la lista).
+- **Windows, la laptop (15:43):** la copia de las dos carpetas vivas (2 y 14 archivos), en `C:\Proyectos\respaldo-almacen-20261117-1543`, y la MSIX 1.0.1.0, instalada encima de la 1.0.0.0. Al abrir, seguían ahí los cinco recientes, el perfil guardado y la sesión de oficina, con «Cuenta autorizada»; el plano de BUQUE GOLF abrió con «Publicada» y «Al día».
+- **La Web, al final (15:46):** la 1.0.1 (10), con `t92_verify` aprobado (57 archivos), publicada solo a Hosting. En vivo, las cinco cabeceras de T-142 y un solo HSTS, en `/` y en `/privacidad.html`, y `version.json` dice 1.0.1 (10). En incógnito, la cuenta de oficina entra con «Cuenta autorizada». Sus huellas, anotadas antes de publicar (10.115):
+  - `version.json`: `F845ED7F3906BD01A95F013616ADA4D122A7069663BB27F08099550FB837E410`;
+  - `main.dart.js`: `812F236D9576BE2314AA8FB055C42FA8988FE6A73D2C852F1CB8AF996405BA58`;
+  - `flutter_bootstrap.js`: `F7A8C04FCEF9B49D22A1A446F2AD947DFAE22D4395F7B3BF00CE50B2B131585A`.
+
+**Lo que Yov comprobó desde el equipo,** entre las 16:17 y las 16:25:
+- en GitHub, `master`, la etiqueta y el árbol;
+- en `proyecto-baystream\build`, el AAB, la MSIX y el asistente tienen el tamaño y la huella del registro, y los dos `.sha256` coinciden. La Release tiene 26 archivos, y `build\web`, 57;
+- **las tres huellas de la Web en vivo son las del registro,** y `version.json` dice 1.0.1 (10).
+
+**La prueba corta pasó completa** (Carlos, 16:10), contra Firebase de verdad, con la operación de prueba BUQUE MANUAL · S101 · GTSTC. Los pasos 1 a 5, Yov los vio en las capturas de Carlos; del 6 al 13, Carlos dijo que todos salieron como dice la lista:
+- «Confirmado» antes de la nube y «Publicada» después (T-143);
+- unirse y descargar desde el Honor, agregar el plan S101N y cargar desde el Honor, e importar el listado;
+- la búsqueda con espacios (T-146) y el detalle con la letra del teléfono al máximo que dan sus ajustes (T-144). El tamaño de letra no quedó anotado;
+- «Volver al inicio» y reabrir desde «Recientes»;
+- el cierre al primer intento, con «Cerrada» en la cabecera, y la S101 fuera de las abiertas en la Web;
+- **en el Honor, el aviso del cierre y el rechazo de lo registrado después.** Es la primera vez que se ven en el teléfono de verdad: son los que el manual marca «(no recorrido en esta edición)». El aviso solo existe en la 1.0.1, así que el Honor ya la tenía.
+
+**Dónde viven los datos de Windows de Carlos** (bloque 0.6, a las 14:12). Era lo pendiente de la 10.132 y la 10.140:
+- **dentro del paquete de la MSIX,** en `%LOCALAPPDATA%\Packages\gt.cmartinez.baystream_bq33510ehc1x4\LocalCache\Local\BayStream`: 14 archivos, 1 138 950 bytes. **Es el almacén vivo desde el 7-nov.** A su lado hay 12 carpetas `BayStream_respaldo_<número>`, de 14 archivos cada una, del 6-nov a las 17:28 al 7-nov a las 13:25: los ensayos de `BayStream_almacen_limpio.bat`;
+- **fuera,** `%LOCALAPPDATA%\BayStream_respaldo_11283`: 592 archivos, 39 608 863 bytes, con el último cambio el 6-nov a las 00:27. Es el almacén real hasta que se apartó para la presentación, y la app no lo usa desde entonces;
+- **fuera,** `%LOCALAPPDATA%\BayStream`: 2 archivos, 18 bytes, del 16-nov a las 00:01, del banco de GLM (10.135). No estorbaron: con esa carpeta ahí, la MSIX siguió usando la del paquete.
+
+**Actualizar la MSIX encima conserva esos datos; desinstalarla los borra,** con los 12 respaldos. Pasar la laptop al asistente sigue siendo un paso aparte, y ahora se sabe qué hay que copiar antes. Los viajes y los perfiles de antes del 6-nov no están en la app: están en `BayStream_respaldo_11283`. Traerlos de vuelta, si Carlos los quiere, también es un paso aparte.
+
+**Lo que la lista decía y no era.** No detuvo nada:
+- **la mezcla trajo 166 archivos,** no los 164 de la 10.142;
+- **la Release limpia tiene 26 archivos, y la carga del asistente, 24,** no 25. La Release de la 1.0.0 arrastraba tres archivos viejos, no dos. El tercero es `native_assets.json`, en la raíz, y viajó en el asistente 1.0.0.9. La app trabaja sin él: la MSIX sale de esa misma Release. El registro dice «se esperan 25» porque el bloque lo traía escrito. **O-146-7 (P3):** el aviso de archivos viejos de `tool/t137_instalador.dart` solo mira `data/flutter_assets`. Con `build\` apartada y `flutter clean` en cada publicación (10.138), no se repite;
+- **el paso 6 de la prueba corta** no dice que «Listado de la agencia» solo sale con el plan de carga abierto (T-73). Carlos había reabierto el plano de llegada; con «Abrir plan de carga», en «Nube y cuenta», salió.
+
+**El manual de la 1.0.1 ya lleva su fecha** (`docs/MANUAL-USUARIO-1.0.1.md`, `c39f22fb…`). Yov hizo los tres cambios anunciados, y ninguno más:
+- la portada dice «publicada el 17 de noviembre de 2026 en los tres clientes»;
+- **O-146-3, cerrada:** los pies de las figuras 41 y 42 dicen que la captura es de un recorrido más corto, con solo el plano de llegada, y el de la 41, que la píldora «Cerrada» no sale en ninguna figura. La línea que cita, «Fuentes: llegada · carga · listado r1», es la de la figura 41 de la 1.0.0;
+- **O-146-4, cerrada:** en 3.3, «abre confirmado sin previo», y en 3.6, «en el plano confirmado». El nombre de la regla, «La regla de publicación directa», se queda: es el de `DESIGN.md` 7.2.
+
+Las 46 rutas de imagen siguen existiendo. La marca «(no recorrido en esta edición)» del aviso del cierre y del rechazo se queda, porque el recorrido del manual no los vio. Se puede quitar en la próxima edición, con lo que Carlos vio en el Honor.
+
+**Para volver a la 1.0.0:** la sección 9 de la lista. Las MSIX 1.0.0.0 (`BA01DED7…`) y 0.4.2.0 (`D57F8E50…`) están en `build-hasta-1.0.0`. La vuelta de la MSIX sigue sin probar (10.143).
+
+**Lo que sigue:**
+1. Carlos: el recorrido del asistente en «BayStream Prueba», que ya empezó. Su resultado va en la 10.145, y con él se sabe si el asistente 1.0.1.10 se reparte.
+2. Carlos: el commit de esta decisión, con la 10.143 y el manual, en `baystream-rediseno`.
+3. Yov: el tablero.
+
+**Siguen pendientes de Carlos:** dónde van T-115, T-120, RNF-004 y O-134-2 (10.122); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+### 10.145 · El asistente 1.0.1.10 pasa su recorrido en «BayStream Prueba» y se puede repartir (17-nov, 21:10)
+
+**Carlos hizo el recorrido de la sección 7 de la lista** en la cuenta estándar «BayStream Prueba», sin la MSIX, el 17-nov hacia las 20:52, y dijo que todos los pasos salieron como estaba previsto (20:56). Mandó siete fotos de la pantalla. Yov las revisó una por una y las guardó, con un índice, en `build\t146\publicacion\recorrido-asistente\` de `baystream-rediseno`, fuera de Git:
+- **el 1.0.1.10, instalado encima del 1.0.0.9:** Aplicaciones dice «BayStream · 1.0.1.10 · Carlos Martínez · 17/11/2026»;
+- **la carpeta de la aplicación,** `%LOCALAPPDATA%\Programs\BayStream`, con 9 elementos: ya no están `baystream.lib`, `baystream.exp` ni los tres `*_plugin.lib` que traía el 1.0.0.9 (O-137-6, de T-145);
+- **BayStream abre** desde Inicio en esa cuenta, sin sesión y sin datos: «Todavía no hay viajes guardados en este dispositivo.» y «Perfiles guardados (0)»;
+- **al desinstalar con BayStream abierta** sale «BayStream está abierta», con «Reintentar» y «Cancelar» (O-137-8, de T-145). **Sale antes de la confirmación,** por el orden de las fotos;
+- **la confirmación** dice «¿Seguro que quieres desinstalar BayStream? Tus datos en %LOCALAPPDATA%\BayStream se conservan.» (O-137-4);
+- **el final:** «BayStream se desinstaló correctamente. Tus datos permanecen en %LOCALAPPDATA%\BayStream. El desinstalador no los borra.» Es el mensaje de cuando el desinstalador quitó todo lo suyo, no el de «Windows no pudo quitar algunos archivos».
+
+De lo que no tiene foto vale lo que dijo Carlos: las páginas del asistente, «Reintentar» con la app todavía abierta, la carpeta ya borrada y la instalación del final, que deja la cuenta en la 1.0.1.10.
+
+**Con esto, el asistente 1.0.1.10 se puede repartir,** con su `.sha256` y su manifiesto: `BayStream_Setup_1.0.1.10.exe` (`D9174A1D…08AA`, 10.144), en `C:\Users\Public\BayStream-1.0.1` y en `build\t137\v1.0.1\` de `proyecto-baystream`. Era la condición del asistente, no de la versión (10.138). Va sin firma de código, así que SmartScreen puede avisar al descargarlo. **La 1.0.1 queda completa en los tres clientes,** y T-146, cerrada.
+
+**Una observación nueva, O-146-8 (P3).** En la foto de la carpeta sigue `native_assets.json`, del 26-oct: es el archivo viejo que traía el 1.0.0.9 (O-146-7). El 1.0.1.10 ya no lo lleva, pero instalar encima no borra lo que la versión nueva dejó de traer: `[InstallDelete]` solo nombra los cinco archivos de T-145. Lo mismo tiene que pasar con `AssetManifest.bin.json` y `NOTICES`, en `data\flutter_assets`, que la foto no muestra. No hace daño:
+- BayStream abrió con el archivo ahí;
+- al desinstalar se va: Inno anota la instalación nueva en el mismo registro de desinstalación (`UninstallLogMode=append`, el valor por omisión, y el `.iss` no lo cambia), así que también quita lo que solo instaló la versión anterior. Carlos no reportó que quedara nada;
+- solo le pasa a un equipo que ya tuviera el 1.0.0.9 del asistente.
+
+**Para el próximo asistente:** sumar esos tres nombres a `[InstallDelete]`, o sacar esa lista de comparar el manifiesto anterior con la carga nueva.
+
+**Lo que sigue:**
+1. Carlos: un solo commit con las decisiones 10.143 a 10.145 y el manual. En GitHub, `sprint-4` sigue en `07ac142`.
+2. La laptop de Carlos sigue con la MSIX 1.0.1.0. Pasarla al asistente es un paso aparte (10.144).
+3. El bloque 2, RF-018 y RF-035, cuando Carlos decida dónde van T-115, T-120, RNF-004 y O-134-2 (10.122).
+
+El tablero queda al día con esta decisión.
+
+**Siguen pendientes de Carlos:** si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+### 10.146 · Carlos aprueba dónde van los cuatro pendientes sin bloque; el bloque 2 abre con T-120 (17-nov, 21:25)
+
+**Carlos corrió el bloque de Git de la 10.145** (`9364d1c`, «Sprint 4: decisiones 10.143 a 10.145, la 1.0.1 publicada con su manual y el asistente recorrido», 21:04). Yov comprobó en GitHub que `SPRINT-4.md` y el manual son los del disco.
+
+**Carlos aprobó toda la propuesta de la 10.122** (17-nov, 21:08):
+- **T-120, filtrar por destino en la Lista, va al bloque 2, junto con RF-018,** la búsqueda por tipo de carga especial: son las mismas pantallas, la Lista y el buscador. Trae lo que se le había dejado: O-119-1 y O-128-4, del pellizco (10.82 y 10.83), y O1, O2 y el arrastre entre dos monitores, de la entrega 1 (10.46);
+- **T-115, los colores de puerto que asigna la oficina, va al bloque 2, junto con RF-035,** el rol de administrador: los dos tocan `data/` y las reglas de Firestore (10.6), que así se diseñan y se publican una sola vez;
+- **O-134-2, el banco de Android que llegue al emulador, va al bloque 3;**
+- **RNF-004 va al frente del doble factor, con T141-03.** Lo que le falta es medir: instrumentar el tráfico para acreditar el «cero tráfico» y verificar en producción el registro de auditoría (H-06). Ese frente cambia la sesión y el almacén, así que se mide una sola vez, al final. Mientras tanto sigue declarado como limitación, como en los documentos del 7-nov.
+
+**El bloque 2 queda en dos tareas, en este orden:**
+1. **T-120, con RF-018.** No toca la nube.
+2. **RF-035, con T-115.** El diseño de las reglas se aprueba antes de programar, como en T-130. Yov escribe su ficha, con su número de tarea, cuando T-120 esté aceptada.
+
+**La ficha de T-120 · La Lista y el buscador: filtrar por destino y buscar por carga especial (RF-018).** La hace Timonel (Claude Opus 5.5, en Alto), en `baystream-rediseno`, y la acepta GLM 5.3 Flash, en Max (10.137). Va en dos fases, como T-146: la propuesta, que Yov revisa y Carlos aprueba, y el código.
+- **«Filtrar por destino»,** con el diseño que Carlos aprobó el 24-oct (10.38; `docs/T117-T121-RESULTADOS.md`, 0.8): la ficha de cada puerto con su cuenta, las cuentas cruzadas con la naviera, «Sin destino» y «Quitar filtros», en los tres clientes. El código cambió desde entonces, y la propuesta lo pone al día;
+- **desde Estadísticas,** tocar un puerto abre la Lista filtrada por ese destino (10.46);
+- **RF-018:** el buscador entiende la carga especial. El criterio de la especificación es que «reefer», «imo» y «oog» filtren los resultados; hoy compara la matrícula, los dos puertos y la naviera;
+- **la Lista perezosa (P10):** hoy construye todas sus tarjetas a la vez (`ListView` con `shrinkWrap`), que es el salto de 190 a 510 MB que midió T-99. Se mide antes y después con sus instrumentos. La medición formal de RNF-001 y RNF-007, con buques sintéticos, sigue en el bloque 3;
+- **lo que traía:** O-119-1 y O-128-4, con sus pruebas; O1 y O2, P3; y el arrastre entre dos monitores, si Carlos tiene el segundo monitor;
+- **no cambia la versión,** que sigue en `1.0.1+10`, ni compila ninguna Release. La versión del bloque 2 se decide al cerrarlo;
+- el informe es `docs/T120-RESULTADOS.md`. El prompt está en el documento del proyecto `BayStream_Bloque2_T120_17nov.md`.
+
+**El tablero queda al día:** ya no hay pendientes sin bloque.
+
+**Lo que sigue:**
+1. Carlos: el commit de esta decisión, y el prompt de T-120 a Timonel, en un chat nuevo.
+2. Timonel: el paso 0 y la fase 1, la propuesta.
+3. Yov revisa la propuesta y Carlos la aprueba.
+
+**Siguen pendientes de Carlos:** si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+### 10.147 · T-120: la propuesta de Timonel, revisada; ocho decisiones para Carlos (17-nov, 21:55)
+
+**Timonel entregó el paso 0 y la fase 1** (`docs/T120-RESULTADOS.md`, 651 líneas, sin commit), en unos 20 minutos. No tocó `lib/` ni `test/`.
+
+**Lo que Yov comprobó contra la carpeta y GitHub:**
+- Carlos corrió el bloque de la 10.146: `sprint-4` está en `899e4e3`, y su `SPRINT-4.md` es el del disco;
+- frente a `899e4e3`, la carpeta solo tiene un archivo nuevo, el informe, y ningún archivo versionado cambió;
+- `pubspec.lock` es el de la punta (`B035F52C…`), y el registro de `analyze` dice «No issues found!» (`build/t120/paso0/`);
+- lo que el informe dice del código de hoy, en una muestra de unas veinticinco afirmaciones: las líneas de la Lista y de sus providers, el buscador, el `shrinkWrap`, `BsCajaDeCodigo`, las banderas de `ContainerUnit`, el dictado solo en el campo de OR, los instrumentos de memoria y los 510.5 MB de `REDISENO-RESULTADOS.md` 4.7, `_dejarQuieto` con su `jumpTo` y la descripción emergente de los segmentos. Todo coincide.
+
+**La propuesta, en corto:**
+- **dos entregas, cada una con su aceptación.** La 1, la Lista y el buscador (15.5 a 17 h): el filtro por destino con cuentas cruzadas, de Estadísticas a la Lista, RF-018 y la Lista perezosa con su medición. La 2, el plano y la oficina (8 h): O-119-1, O-128-4, O2 y los dos monitores, que Carlos sí tiene;
+- **el filtro por destino** reusa `BsCajaDeCodigo`. En la oficina son dos filas alineadas que envuelven; en el teléfono, dos líneas y «Ver los n destinos», medido con una pieza nueva, `BsFichasEnLineas`. `domain/` y `data/` no cambian;
+- **RF-018:** «reefer», «imo» y «oog», con sus equivalentes en español, como palabras enteras; además, la clase («imo 3») y el número ONU («un 1993»). El resto de la consulta se busca como hoy. Una línea arriba dice lo que se entendió, y cada resultado, por qué salió;
+- **la Lista perezosa:** un `CustomScrollView` con `SliverList.builder`. La memoria se mide antes y después con `tool/t114_ram_windows.ps1`, el instrumento de los 510 MB, con 977 y 5 000 contenedores sintéticos, en bancos `r4` compilados en `%TEMP%`. No dictamina RNF-001 ni RNF-007;
+- **O-119-1** va con una hipótesis (un `jumpTo` fuera del alcance arma un resorte) que una prueba roja tiene que confirmar antes de cambiar nada. Si no sale roja, Timonel se detiene.
+
+**Lo que Yov le pide a la fase 2,** además de lo propuesto:
+1. **el orden de los chips no cambia al elegir el otro filtro.** Se ordenan por el total del viaje; con las cuentas cruzadas solo cambian las cifras y se apagan los que quedan en cero. Si no, los chips saltan de lugar y «Ver los n» cambia lo que enseña;
+2. **el chip elegido se distingue sin depender solo del color del relleno,** en claro y en oscuro, ya que va sin la palomita;
+3. **`BsFichasEnLineas` entra como las demás piezas de la biblioteca** (T-114, fase 2): con su vista previa en `vistas_previas.dart`, su documentación y su prueba. La vista previa de `BsBarraDeMagnitud` enseña también la barra que se toca;
+4. **la fuente de RF-018 no es el prompt:** el criterio y la historia están en `docs/entrega-7nov/fuentes/DOC2.md`, en la tabla «RF‑018», escrita con el guion que no parte la línea;
+5. **la copia de «antes» con `git archive` vale:** solo lee y escribe fuera del repositorio. No está en la lista de permitidos de `.claude/settings.json`, así que Claude Code le pedirá permiso a Carlos.
+
+**Una observación nueva, O-120-1 (P3).** La encontró Timonel (D8) y Yov la miró en el código: la hoja de detalle de la Lista (`_showContainerDetails`, en `containers_list_view.dart`) es la de antes del rediseño. Dice «N/A», «Puerto Carga», «MERCANCÍA PELIGROSA» y «CONTENEDOR REFRIGERADO», contra las reglas 3 y 4 de `DESIGN.md` 11; un refrigerado sin temperatura sale «N/A°C»; y no trae las medidas de la sobredimensión ni el destino final, que el detalle del plano sí trae desde T-144. Las declaraciones de peligrosas sí están completas.
+
+**Decide Carlos** (sección 2 del informe). Yov coincide con Timonel en seis y propone otra cosa en dos:
+
+| | Pregunta | Timonel | Yov |
+|---|---|---|---|
+| D1 | ¿Una fila «Carga especial» en la Lista, con los nombres de la tarjeta al día? | Sí (1.5 h) | Sí: la ronda de revisión se hace mejor en la Lista |
+| D2 | ¿O1 aquí o con el frente de usabilidad? | Con el frente | Con el frente: aquí obliga a repetir la matriz de 90 combinaciones |
+| D3 | ¿Las navieras de más a menos, como los destinos? | Sí | Sí, con el orden fijo del punto 1 |
+| D4 | ¿Dos entregas, la Lista primero? | Sí | Sí |
+| D5 | ¿Se mide también en el Honor? | Solo si Carlos lo reserva | No por ahora: el teléfono se mide en el bloque 3 |
+| D6 | ¿«Sin destino» en la Lista y «Sin puerto» en Estadísticas? | Sí, cada uno en su pantalla | **Un solo nombre, «Sin destino», en las dos.** Ahora una barra lleva al chip, y es una sola constante |
+| D7 | ¿Varias categorías son «cualquiera de ellas», y el resto se cumple además? | Sí | Sí: es la historia, «los reefer o IMDG» |
+| D8 | ¿La hoja de detalle de la Lista se deja para el rediseño de oro? | Sí, dejarla | **Su rediseño, al bloque 4, como O-120-1. Aquí, solo dos renglones,** si se aprueba D1: las medidas del fuera de medida y la temperatura que falta, dicha con palabras, para que la ronda se pueda hacer desde la Lista |
+
+**Lo que sigue:** Carlos sube el informe de Timonel y esta decisión, y responde las ocho preguntas. Con sus respuestas, Yov anota la aprobación y Timonel empieza la entrega 1.
+
+### 10.148 · Carlos aprueba la propuesta de T-120 con las ocho respuestas; empieza la entrega 1 (17-nov, 22:00)
+
+**Carlos corrió el bloque de la 10.147** (`9ec86b9`, el informe de Timonel, y `7ee5d9e`, la decisión). Yov comprobó en GitHub que el informe es el que revisó y que `SPRINT-4.md` es el del disco.
+
+**Carlos aprobó la propuesta** (17-nov, 21:50), con las recomendaciones de Yov de la 10.147:
+- **D1:** sí, la fila «Carga especial» en la Lista, con los nombres de la tarjeta al día («Peligrosa IMDG», «Refrigerado» y «Fuera de medida»);
+- **D2:** O1 va con el frente de usabilidad. T-120 no lo toca;
+- **D3:** sí, las navieras de más a menos, con el orden fijo por el total del viaje;
+- **D4:** dos entregas, cada una con su aceptación. Primero, la Lista y el buscador;
+- **D5:** no se mide en el Honor por ahora. El teléfono se mide en el bloque 3;
+- **D6:** un solo nombre, «Sin destino», en la Lista y en Estadísticas, donde hoy dice «Sin puerto»;
+- **D7:** sí, varias categorías son «cualquiera de ellas», y el resto de la consulta se cumple además;
+- **D8:** el rediseño de la hoja de detalle de la Lista queda para el bloque 4, como O-120-1. En la entrega 1, esa hoja gana solo dos renglones: las medidas del fuera de medida, y «El archivo no trae temperatura» en vez de «N/A°C».
+
+**También quedan aprobados los cinco puntos que Yov le pidió a la fase 2** (10.147): el orden fijo de los chips, el elegido que no depende solo del color, `BsFichasEnLineas` como pieza de la biblioteca, la fuente de RF-018 y la copia de «antes» con `git archive`.
+
+**La entrega 1 de T-120, la Lista y el buscador, empieza con Timonel** (Claude Opus 5.5, en Alto, en el mismo chat de la propuesta):
+- lleva 1.1 a 1.4 de la propuesta: el filtro por destino con cuentas cruzadas, la fila «Carga especial», de Estadísticas a la Lista, RF-018 y la Lista perezosa, con su medición de memoria antes y después;
+- la medición ocupa la máquina unos 75 minutos, en su ventana de `SEMÁFORO:`. Mientras tanto, nadie más compila ni abre la app;
+- la acepta GLM 5.3 Flash, en Max (10.137), con el prompt que escriba Yov al revisar la entrega. Timonel no empieza la entrega 2 hasta entonces;
+- el mensaje de arranque está en el documento del proyecto `BayStream_Bloque2_T120_17nov.md`.
+
+**La entrega 2, el plano y la oficina,** va después: O-119-1, O-128-4, O2 y los dos monitores, con unos 30 minutos de Carlos.
+
+**Lo que sigue:**
+1. Carlos: el commit de esta decisión, el mensaje a Timonel y la luz verde de cada ventana de Flutter.
+2. Timonel: la entrega 1.
+3. Yov revisa la entrega contra la carpeta y escribe el prompt de la aceptación.
+
+**Siguen pendientes de Carlos:** si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+### 10.149 · T-120, entrega 1: revisada contra la carpeta; antes de la aceptación, una corrección corta (18-nov, 12:30)
+
+**Timonel entregó la entrega 1, la Lista y el buscador** (17-nov, de 22:00 a 00:05; `docs/T120-RESULTADOS.md`, secciones 6 a 15, sin commit): los tres filtros con cuentas cruzadas, de Estadísticas a la Lista, RF-018 y la Lista perezosa, con 99 pruebas nuevas.
+
+**Lo que Yov comprobó contra la carpeta, la evidencia y GitHub:**
+- la punta de `sprint-4` es `732334d` (la 10.148) y `SPRINT-4.md` es el del disco;
+- frente a `732334d`, la carpeta tiene 15 archivos cambiados y 12 nuevos, y son las 27 rutas del bloque de Timonel. No cambian `domain/`, `data/`, `pubspec.*`, `lib/main.dart`, los congelados, `web/`, `windows/` ni `tool/`, y no hay ningún `// ignore:`;
+- **la suite:** 2326 de 2326 en una sola corrida, sin fallidas ni omitidas (`build/t120/e1/suite-4.txt`, de 23:59:36 a 00:01:30). El último cambio de `lib/` y `test/` es de las 23:59:21, así que corrió después. El piso sigue en 2227 hasta que se acepte;
+- **`analyze`:** «No issues found!» en la carpeta (23:59:35) y en la copia limpia de las 23:55, con `flutter analyze` y con `dart analyze --cache` en una carpeta nueva (10.141). La copia tiene los 534 archivos Dart de la carpeta y difiere de ella en una sola línea, un comentario de `filtros_de_la_lista.dart`. Necesita copiada la entrada de T-124 (O-143-3);
+- **las rojas:** contra `899e4e3`, de las 18 pruebas que compilan fallan 17 y pasa la guarda (`rojas-contra-899e4e3.txt`);
+- **la memoria:** Yov recalculó las dos tablas del informe desde las lecturas (`ram-windows.csv`, 210 por serie) y coinciden todas las cifras. Al volver a la Lista, la mediana pasa de 512.1 a 151.8 MB con 977 contenedores y de 1 929.9 a 214.2 MB con 5 000; los demás pasos no cambian. Con 5 000, la app entera pasa de 200 MB desde que carga el archivo, antes y después. RNF-001 y RNF-007 se dictaminan en el bloque 3;
+- **el defecto que Timonel encontró al mirar** (8.1 del informe): de noche, el chip elegido salía como una caja clara sin texto. Las dos capturas lo muestran antes y después, y su prueba falla contra el código anterior con 1.0:1;
+- **lo aprobado en la 10.148 y los cinco puntos de la 10.147,** leídos en el código: el orden fijo por el total del viaje, el elegido con borde de 2 dp y negrita, `BsFichasEnLineas` con su vista previa, su documentación y su prueba, la barra que se toca en su vista previa, la fuente de RF-018 citada, «Sin destino» en las dos pantallas y los dos renglones de D8, sin más cambios en esa hoja.
+
+**El informe es fiel a la carpeta.** La lectura del código y de las capturas encontró cuatro cosas que ni las pruebas ni las capturas vieron. Se corrigen antes de la aceptación, para que GLM no acepte algo que ya se sabe que cambia:
+
+1. **R1 · De noche, el chip elegido de «Carga especial» pierde su ícono.** Es de la familia del defecto de 8.1. El ícono va dentro del rótulo del chip (`filtros_de_la_lista.dart:333`) y toma el color de los íconos de la app, la tinta (`bs_tema.dart:113`); de noche, el relleno del chip elegido también es la tinta (`:99` y `:187`). Su texto sí se lee. La prueba de contraste elige solo un destino, así que nunca midió una carga elegida. **Está leído en el código, no visto en pantalla:** lo confirma una prueba.
+2. **R2 · En el buscador, dos motivos de un mismo resultado llevan la misma clave** (`container_search_delegate.dart:468` a `471`). Un refrigerado que además es peligroso, con «reefer imo», pone dos textos con la clave `busqueda-motivo` en la misma columna: Flutter lo rechaza en las pruebas y en depuración («Duplicate keys found»); en una Release no lanza nada. Ninguna prueba lo cubre: las del buscador usan contenedores con una sola carga.
+3. **R3 · Los chips que no caben siguen recibiendo el foco del teclado.** `BsFichasEnLineas` no los pinta, no los deja tocar y los saca de la semántica, pero siguen en el árbol: con Tab, el foco puede caer en un chip que no se ve, e Intro lo activaría. Pasa con el teclado en una ventana angosta (Windows y la Web por debajo de 600 dp). **Es una hipótesis leída en el código:** se comprueba con una prueba y se corrige si sale roja.
+4. **R4 · Lo que nadie ha visto en una pantalla.** El archivo del banco, `T99_SINTETICO_977.edi`, trae tres puertos, dos navieras, 50 refrigerados y 4 peligrosos. Con él no se pueden ver «Ver los n destinos» ni su hoja, «Sin destino», «Fuera de medida» (el chip, la tarjeta, el renglón de la hoja y la búsqueda «oog»), «Otros N puertos» ni un resultado con dos motivos. El corpus tampoco sirve: en los diez archivos de su carpeta ninguno trae `DIM`, todos los contenedores traen su puerto de descarga y ninguno tiene dos cargas especiales. Todo eso solo lo vieron las pruebas de widgets, y el informe le pide a quien acepte que mire con ese mismo archivo. Hace falta el buque de las pruebas (`t120Baplie`: nueve puertos, «Sin destino», cuatro navieras y las tres cargas) escrito a un archivo, y mirarlo.
+
+**Dos propuestas de Yov, que decide Carlos.** Salen de mirar las capturas:
+- **D9 · Desde Estadísticas, la Lista se abre en su título, no arriba.** Hoy se abre arriba, como proponía la fase 1, y a 360 × 800 lo que se ve es el resumen del viaje y los cinco botones: las filas de filtros, el título que dice «destino PAMIT» y las tarjetas quedan a más de una pantalla (`build/t120/e1/capturas/antes-de-la-correccion/360x800_lista.png`). A 1366 × 690, las filas de filtros quedan al pie y no se ve ninguna tarjeta. Yov propone que, al llegar desde una barra, el título («Contenedores (25), destino PAMIT», con «Quitar filtros») quede arriba de lo que se ve, con las tarjetas debajo. La entrada por el riel o por la barra no cambia;
+- **D10 · Que el panel de puertos diga que se toca.** La barra de un puerto es un botón, pero a la vista nada lo dice: solo la descripción emergente, que en el teléfono pide mantener el dedo. El panel de bahías sí lo dice («Toca una bahía para abrirla en el plano»). Yov propone una línea igual en «Por puerto de descarga».
+
+Carlos las decide al pasar el prompt de la corrección, y Yov anota su respuesta en la decisión siguiente.
+
+**La corrección 1 de la entrega 1 va con Timonel,** en el mismo chat, sobre el commit de la entrega:
+- R1, R2 y R3, cada una con una prueba que falle contra el código de la entrega;
+- el buque de las pruebas escrito a un archivo de `%TEMP%` con un script `tool/t120_*.dart`, y sus capturas en el banco (R4);
+- D9 y D10, si Carlos las aprueba;
+- el comentario de `consulta_de_busqueda.dart:229`, que dice «refrigerados o peligrosos» donde el código y `DESIGN.md` dicen «peligrosos o refrigerados».
+
+La evidencia va en `build/t120/e1c1/`. **GLM acepta la entrega 1 después de la corrección,** con el archivo nuevo.
+
+**Observaciones que quedan anotadas:**
+- **O-120-2 (P3), con el frente de usabilidad.** En el teléfono, la Lista abre con el resumen del viaje y los cinco botones; a 360 × 800 la primera fila de filtros asoma al pie y la primera tarjeta queda a más de una pantalla. Viene de antes; T-120 suma dos filas. Va con O1, al frente que rehace la cabecera. Quien acepte mide a cuántos dp queda la primera tarjeta con la letra a 1.0 y a 2.0;
+- **O-120-3 (P3), con el bloque 4.** El buscador no entiende la clase con letra de compatibilidad: «imo 1.4» no encontraría un contenedor declarado «1.4S», y «imo 1.4s» no se reconoce. En el corpus la clase 1.4 viene sin letra (8 declaraciones, en `CORPUS_A03` y su variante), así que hoy no falla con ningún archivo real;
+- **O-120-1 (10.147) suma tres cosas de la Lista:** la tarjeta del refrigerado sin `TMP` dice «?°C»; la temperatura se escribe de cuatro maneras (la tarjeta, la hoja de la Lista, el detalle del plano y el buscador); y el detalle del plano dice «Sin temperatura declarada» donde la hoja y el buscador dicen «El archivo no trae temperatura»;
+- **«imo» sola ya no busca matrículas:** es la carga peligrosa, como pide RF-018. «imou» sigue buscando la matrícula, con su prueba;
+- `carriersListProvider` se quedó sin uso en `lib/`. No se borra: sería refactorizar de paso;
+- en el registro del conductor a 360 dp, el plano informa un texto que no cabe (la etiqueta de la bahía 01, de T-124). No es de la Lista: Timonel lo mira en la entrega 2, que va al plano.
+
+**Lo que sigue:**
+1. Carlos: el commit de la entrega 1 (las 27 rutas de Timonel) y el de esta decisión; después, el prompt de la corrección a Timonel, con su respuesta a D9 y D10.
+2. Timonel: la corrección 1.
+3. Yov revisa la corrección contra la carpeta y escribe el prompt de la aceptación para GLM 5.3 Flash, en Max.
+4. La entrega 2 sigue esperando la aceptación de la 1.
+
+**Siguen pendientes de Carlos:** si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+### 10.150 · T-120, entrega 1: la corrección 1, revisada; Carlos aprobó D9 y D10; va a la aceptación de GLM (18-nov, 14:00)
+
+**Carlos corrió el bloque de la 10.149** (`02169fc`, la entrega 1 de Timonel con sus 27 rutas, y `d182649`, la decisión) **y pasó el prompt de la corrección con D9 y D10: quedan aprobadas.** Yov comprobó en GitHub que `SPRINT-4.md` es el del disco.
+
+**Timonel entregó la corrección 1** (18-nov, de 12:27 a 13:05; `docs/T120-RESULTADOS.md`, C1.1 a C1.12, sin commit).
+
+**Lo que Yov comprobó contra la carpeta, la evidencia y GitHub:**
+- frente a `d182649`, la carpeta tiene 11 archivos cambiados y 5 nuevos, y son las 16 rutas del bloque de Timonel. No cambian `domain/`, `data/`, `pubspec.*`, `lib/main.dart`, los congelados, `web/` ni `windows/`, y no hay ningún `// ignore:`;
+- **las tres lecturas de la 10.149 eran ciertas,** y cada una tiene su roja contra el código de la entrega (`build/t120/e1c1/rojas-contra-la-entrega.txt`, de las 12:27:52, antes del primer cambio de `lib/`): R1, el ícono del chip de carga elegido daba 1.0:1 de noche; R2, «Duplicate keys found»; R3, el foco caía en un chip oculto, en las dos pruebas;
+- contra `02169fc`, de las 14 pruebas nuevas fallan 11 y pasan 3: R1 de día y las dos guardas (`rojas-contra-02169fc.txt`);
+- **la suite:** 2340 de 2340 en una sola corrida, sin fallidas ni omitidas (`suite-2.txt`, de 12:52:11 a 12:54:02), después del último cambio de `lib/` y `test/` (12:51:43);
+- **`analyze`:** «No issues found!» en la carpeta y en la copia limpia de las 12:54, que esta vez se hizo después del último cambio: sus 538 archivos Dart son idénticos a los de la carpeta. También con `dart analyze --cache` en una carpeta nueva (10.141);
+- **el banco de las capturas finales** (`%TEMP%\t99-t120-c1\copia-final-2`, compilado a las 12:57) tiene `lib/`, `test/` y `tool/` idénticos a la carpeta. Su recorrido termina en «fin», con 94 capturas y sin textos que no caben ni errores de Flutter en el registro;
+- **Yov miró 23 de las 94 capturas** y contó los segmentos de `T120_BUQUE_LISTA_977.edi` (124 100 bytes, `664de202…4a58`). Los nueve puertos y «Sin destino», las cuatro navieras, PAMIT cruzado con cada naviera (42, 28, 14 y 14), los refrigerados por naviera (41, 28, 14 y 14), «reefer imo» (130) y «oog» (19) son los que se ven en pantalla;
+- **los cambios, leídos en el código:**
+  - R1: el ícono toma el color del texto del chip, que el tema resuelve por estado. El tema no se tocó;
+  - R2: cada motivo lleva su clave (`busqueda-motivo-0`, `-1`);
+  - R3: `BsFichasEnLineas` envuelve en `ExcludeFocus` las fichas que no caben, en el cuadro siguiente a cada disposición que cambia lo que se ve. Su API no cambia;
+  - D9: al llegar desde una barra, `Scrollable.ensureVisible` lleva el título arriba en el cuadro siguiente;
+  - D10: «Toca un puerto para verlo en la Lista», debajo de las barras;
+- **al mirar, Timonel encontró una cosa más:** la ayuda del campo del buscador, que él había alargado en la entrega, no cabía a 360 dp. Ahora dice «Matrícula, puerto o carga», y «Buscar» si no cabe (la letra a 2.0 en un teléfono). La encontró el registro de su conductor, y tiene su roja;
+- **R4:** `tool/t120_buque.dart` escribe el buque de las pruebas en `%TEMP%` y lo verifica con el lector. El generador es uno solo: las pruebas lo toman de ahí. `tool/t120_conductor.dart`, `tool/t120_main.dart` y `tool/t120_capturas_windows.ps1` recorren el banco de Windows, y solo aceptan rutas y un almacén de `%TEMP%`.
+
+**La corrección está bien hecha y la entrega 1 va a la aceptación.**
+
+**Observaciones nuevas.** No detienen la aceptación: se deciden con su dictamen y van, si acaso, con la entrega 2:
+- **O-120-4 (P3) · D9 pinta un cuadro con la Lista arriba antes de saltar al título.** Lo anotó Timonel: la Lista todavía no está dispuesta cuando se toca la barra. Quien acepte mira si ese parpadeo se ve en Windows y en la Web. Si se ve, la salida es no enseñar la Lista hasta que haya saltado;
+- **O-120-5 (P3) · En el teléfono, la fila «Carga especial» esconde su tercer chip.** A 360 dp con la letra a 1.0 se ven dos cargas y «Ver las 3 cargas»: una hoja para llegar a un solo chip, «Fuera de medida» (`build/t120/e1c1/capturas/final/360x800_claro_letra1.0_2a_ver_los_n_destinos.png`). Yov propone que esa fila, que tiene tres chips como mucho, los enseñe siempre. Decide Carlos. Con ella va lo que anotó Timonel: «Ver los n» lleva el rótulo más chico que los chips;
+- **O-120-1 suma dos cosas que anotó Timonel,** las dos de antes de T-120: con la letra a 2.0, la matrícula de un resultado del buscador se parte («TSTU00000 / 10»), porque ese título no usa `BsNumeroDeContenedor`; y la hoja de detalle de la Lista lleva dos asas de arrastre.
+
+**La aceptación de la entrega 1 la hace GLM 5.3 Flash, en Max** (10.137), en `C:\Proyectos\baystream-qa-r4`, que hoy está en `b0d54bd` sin nada modificado. Su informe es `docs/t120/entrega1/aceptacion-glm.md`, y su evidencia, `build/t120/glm-e1/`. Lleva, en este orden:
+1. la suite y `analyze` en una copia limpia de la punta;
+2. las rojas: las de la corrección contra `02169fc` y las de la entrega contra `899e4e3`;
+3. Windows: el buque generado por él, con la misma huella; el banco y las 94 capturas, repetidas y miradas; y el árbol accesible de los chips y de las barras;
+4. la Web del banco, con un perfil nuevo de Chrome (10.142) y solo contra `127.0.0.1`;
+5. dos archivos reales del corpus, `CORPUS_A01` y `CORPUS_A03`: las cuentas de los filtros y del buscador contra los segmentos, contados aparte;
+6. la memoria: una corrida medida de cada banco con 977 contenedores;
+7. lo que el programador no pensó, y tres mediciones, para O-120-2, O-120-4 y O-120-5.
+
+Android queda como opcional: Atrás está en las pruebas, y el teléfono se mide en el bloque 3 (D5 de la 10.148).
+
+**Lo que sigue:**
+1. Carlos: el commit de la corrección (las 16 rutas de Timonel) y el de esta decisión; mover `baystream-qa-r4` a la punta; y el prompt a GLM.
+2. GLM: la aceptación. Mientras tanto, Timonel no corre Flutter.
+3. Yov comprueba el dictamen contra la carpeta.
+4. La entrega 2 de T-120, el plano y la oficina, empieza con la entrega 1 aceptada.
+
+**Siguen pendientes de Carlos:** si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+### 10.151 · La cuarta prueba piloto, cancelada: con 271 celdas reservadas, la hoja de los vacíos se traba; el caso A09 y T-147 (18 y 19-nov)
+
+**El piloto (miércoles 18-nov, de 22:00 a 22:40):** una escala real en GTSTC, con la Web 1.0.1 (`37be8a5`) en el iPhone de Carlos, primero como Oficina y después como Muelle. Yov lo acompañó desde el chat, sin acceso a la computadora. Los archivos reales no entran al repositorio: aquí van solo posiciones, códigos y conteos, y el caso queda anonimizado como A09 (`docs/S4-CASO-A09.md`). El registro de esa noche está en el proyecto de Yov (`BayStream_Piloto4_18nov.md`).
+- **El plan de carga** trae 709 posiciones; en la escala se cargan 408: 135 llenos y 273 vacíos. **El listado** trae 448 filas: 172 llenos y 276 vacíos.
+- **La operación quedó publicada en unos 20 minutos, con dos rodeos de Yov:** una copia del plan con el número en blanco en las 271 celdas que traían «NO» (hallazgo 2), y las trece equivalencias dictadas, cuatro de ellas de puerto, sacadas de la columna POT (hallazgo 3). El cruce de la pantalla coincidió con el cálculo de Yov en todas sus cifras (4.4 del caso).
+- **Al cargar el primer vacío, la app se trabó** unos 6 segundos por toque, y siguió trabada (hallazgo 1). El otro camino, «Acciones» → «Asignar vacío», pide primero el contenedor y después la celda: en el muelle es al revés, y atrasaba a Carlos.
+- **A las 22:39 Carlos siguió la operación con el plano impreso. El piloto quedó cancelado.** La operación publicada de esa escala sigue abierta en la nube.
+
+**Los hallazgos:**
+1. **P1 · La hoja «Vacíos del listado» se traba al tocar una celda reservada.** Carlos: «un serio defecto». La causa está leída en el código y **no está medida:**
+   - `_LoadingPickerState.build` (`loading_controls.dart:299-306`) llama a `candidateSlots` por cada vacío del listado;
+   - `candidateSlots` y `slots` (`loading_operation.dart:288` y `:180`) leen `occupancy` dentro del recorrido de las celdas (`:197` y `:307`), y `OperationState.occupancy` (`operation.dart:585`) rehace el mapa completo en cada lectura. Además, `free.contains(slot)` (`:303`) compara con la igualdad de Equatable;
+   - con 276 vacíos, 271 celdas y 709 piezas son unas 75 000 reconstrucciones del mapa dentro de `build`, y se repiten cada vez que la hoja se redibuja, por ejemplo al abrirse el teclado;
+   - el caso más grande que se había probado, el A08, trae 56 vacíos y 55 reservas: unas 25 veces menos trabajo. **El corpus no tenía un caso de esta escala.**
+2. **P1 · El plan trae «NO» donde no hay matrícula, y la app lo lee como 271 contenedores.** El lector solo arma una celda reservada cuando el número viene en blanco (`baplie_parser_service.dart:561-590`). En la operación, la clave `C:<matrícula>` (`operation.dart:310`) deja los 271 en una sola pieza, sin avisar. El archivo salió de CAPSTAN3, la herramienta de planificación de la línea.
+3. **P2 · El listado se cruza por el POD, que es el destino final. El plan trae el puerto donde el contenedor baja del buque, que en el listado es el POT.** De los 137 contenedores que están en el plan con su matrícula, el POT coincide en los 137 y el POD en 28. El lector guarda el POT y no lo usa (`export_list_parser_service.dart:268`; `export_list_cross_checker.dart:268`). Por eso quedaron cuatro puertos pendientes, tres de ellos sin ninguna sugerencia. En el caso A08, POT y POD son iguales en las 176 filas.
+   - **Queda en el iPhone de Carlos:** la importación guarda en el dispositivo toda equivalencia que no sea una identidad deducida (`tableOf`, `export_list_cross_checker.dart:341`; `export_list_providers.dart:295`), y lo guardado manda. Por esa regla quedaron 33 de puerto, 32 de ellas de «destino final → trasbordo», que solo valen para ese viaje. Falta mirarlo en el teléfono. Es el hallazgo 3 de la 10.85, que sigue abierto.
+4. **P2 · El listado marca 40 filas canceladas, y la app las cuenta como carga.** La columna MARCHAMO trae «ROLEADO - CANCEL» (24), «YA EMBARCADO -CANCEL» (7), «CANCELADO» (7) y «REEMPLAZO - CANCEL» (2): 37 llenos y 3 vacíos. Son exactamente los 37 llenos «que no están en el plan» y los 3 vacíos que sobran en 45G1 · COTRB. Sin esas filas, el listado y el plan cuadran: 135 llenos y 273 vacíos. **Yov no lo vio esa noche:** le dijo a Carlos que preguntara por un plan V2, y la respuesta estaba en el listado.
+5. **P3 · Tres filas del listado que el lector no reconoce:** «… COD. 00-000-001» (dice «COD.» y no «CODIGO»), «TRANSBORDOS» y «VACIOS». Salen como «3 filas sin entender», y 334 filas quedan sin agencia (`export_list_parser_service.dart:61` y `:206`).
+6. **Observación · Un tipo del listado, varios códigos ISO en el plan.** El listado dice 40HC y el plan separa 45G1 y 45G0; pasa igual con 45HC, 40RF, 20OT, 40HF, 40ST y las cisternas. La equivalencia es de uno a uno: 16 celdas quedan como «otro grupo» y piden motivo. Toca lo mismo que el hallazgo 6 de la 10.85.
+7. **Observación · Si el plan se corrige después de publicar,** la operación no lo acepta, y una vez cerrada tampoco deja abrir otra con el mismo buque, viaje y puerto (`OperationSources.save`). En el piloto no hizo falta, porque el plan corregido entró antes de publicar. Sigue abierto desde T-130 (10.85 y 10.90).
+
+**El caso A09** ya está en la carpeta del corpus, fuera del repositorio: `CORPUS_A09.edi`, el plan con sus 271 «NO», y `LISTADO_A09.xlsx`, el listado con su estructura real. `docs/S4-CASO-A09.md` dice cómo se anonimizaron, qué traen, lo que hace la 1.0.1 con ellos y lo que deben dar con T-147. Yov comprobó que el par anonimizado da las mismas cuentas que el real y que reproduce la pantalla del piloto: las trece pendientes, el cruce y «Bahía 01 · 4 contenedores · 3 celdas reservadas · 116.0 t».
+
+**Regla nueva para las aceptaciones:** lo que recorre las filas del listado contra las celdas del plan se acepta también con el caso A09, mirando la pantalla.
+
+**Nace T-147 · Los defectos del piloto 4.** La hace Timonel (Claude Opus 5.5, en Alto) y la acepta GLM 5.3 Flash, en Max (10.137). Yov no programa: su sesión no compila ni corre Flutter, y quien revisa no es quien escribe.
+- **Va en su propia carpeta y rama, desde lo publicado:** `C:\Proyectos\baystream-t147`, rama `t147-piloto4`, desde `v1.0.1` (`37be8a5`), como T-132 y T-137. Así la versión siguiente lleva solo el arreglo, y T-120 sigue su camino en `sprint-4`. Después de publicarla, `master` se mezcla en `sprint-4`: las 34 rutas que hoy separan a `sprint-4` de `master` son de T-120 y de los documentos, y ninguna es de las que toca T-147.
+- **Entrega 1, la que se publica primero:** los hallazgos 1, 2, 3 y 5, sin fase de propuesta, con las reglas de abajo. Lleva la versión `1.0.2+11` y el MSIX `1.0.2.0`.
+- **Entrega 2, con su propuesta antes:** el hallazgo 4, las equivalencias guardadas (hallazgo 3 de la 10.85) y el hallazgo 6. El 7 se evalúa ahí.
+- El informe es `docs/T147-RESULTADOS.md`. El prompt está en el documento del proyecto `BayStream_T147_piloto4_19nov.md`.
+
+**Las reglas de la entrega 1. Las propone Yov y quedan aprobadas cuando Carlos le pasa el prompt a Timonel:**
+1. **La hoja de los vacíos (hallazgo 1).** No cambia lo que ofrece ni su orden: cambia lo que tarda. La ocupación se calcula una vez por estado, y la hoja abierta desde una celda decide una sola vez si esa celda admite un vacío, no una vez por fila. Timonel busca el mismo patrón en el resto de la carga y de la descarga. Se mide antes y después con el caso A09, y queda una prueba de escala que no dependa del reloj.
+2. **«NO» es «sin número» (hallazgo 2).** Un grupo cuyo `EQD` trae «NO» se lee como si viniera en blanco: es una celda reservada, con su tipo, sus puertos, su línea y su peso. Vale también para cualquier otro texto que no tenga forma de matrícula y se repita en más de una celda. El lector lo avisa una sola vez, con la cuenta. Ningún otro archivo del corpus cambia su lectura.
+3. **Una matrícula repetida se avisa (hallazgo 2).** Si el plan trae la misma matrícula, con forma de matrícula, en dos celdas, el lector lo dice. Lo que la operación hace con ellas no cambia en esta entrega: Timonel lo deja escrito.
+4. **El cruce va por el POT (hallazgo 3).** Con la columna POT llena, el puerto de la fila es el POT; si viene vacía, el POD, como hoy. La pantalla enseña los dos cuando son distintos.
+5. **Un código sin respaldo que el plan carga con ese mismo código se propone como identidad,** no como pendiente.
+6. **Los separadores (hallazgo 5):** «COD.» vale como «CODIGO», y «TRANSBORDOS» y «VACIOS» son encabezados de sección, como «AGREGADOS».
+
+**Lo que sigue:**
+1. Carlos: los bloques de Git y la carpeta de T-147.
+2. Carlos le pasa el prompt a Timonel, en un chat nuevo abierto en `baystream-t147`.
+3. Yov revisa la entrega 1, GLM la acepta y Yov escribe la lista de publicación de la 1.0.2.
+4. Carlos: cerrar la operación publicada del piloto. En el próximo listado, revisar en el iPhone las equivalencias de puerto que digan «Guardada en este dispositivo».
+
+### 10.152 · T-120, entrega 1: la aceptación de GLM dice «no pasa» por un P2; Yov lo revisó y el hallazgo no se sostiene como está; GLM lo vuelve a medir (19-nov)
+
+**GLM 5.3 Flash, en Max, terminó la aceptación** (`docs/t120/entrega1/aceptacion-glm.md`, en `baystream-qa-r4`, sobre `f29fa2a`; 18-nov, de 13:36 a 15:30). **Dictamen: no pasa, por un P2,** T120-ACC-01: desde la barra de «Sin destino» en Estadísticas, la Lista no se abre con su título arriba; queda a 483 dp, contra 74 dp con PAMIT.
+
+**Lo que Yov comprobó contra la carpeta:**
+- `baystream-qa-r4` y `baystream-rediseno` siguen idénticas a `f29fa2a`: 673 y 672 archivos de `lib/`, `test/`, `tool/` y la raíz, comparados sin saltos de línea, y ninguno distinto. Lo único nuevo para Git es el informe;
+- la suite termina en `+2340: All tests passed!`, sin omitidas, y `analyze` da «No issues found!» en la copia limpia y en el Dart versionado;
+- las rojas: `+3 -11` contra `02169fc` y `+1 -17` contra `899e4e3`;
+- el recorrido del banco: 94 capturas y «fin», sin textos que no caben ni errores;
+- la memoria: 505.5 MB antes y 159.0 MB después, una corrida por banco;
+- **O-120-2 sí se midió a 360 × 800:** la primera tarjeta queda a unos 1 109 dp con la letra a 1.0 y a unos 2 021 dp con la letra a 2.0.
+
+**T120-ACC-01 no se sostiene como está escrito.** Lo medido es cierto; las condiciones y la causa, no:
+- **la sonda no corrió a 360 × 800.** `t120Pump` va sin `tamano`, y su valor por omisión es 1366 × 690 (`test/support/t120_lista_support.dart:42`). La de PAMIT, igual;
+- **el salto es el mismo código para un puerto y para «Sin destino»** (`vessel_overview_page.dart:137-158`): `puerto ?? FiltrosDeLaLista.sinDestino`, y después `Scrollable.ensureVisible(titulo, alignment: 0)`;
+- **lo que cambia es el largo de la lista.** Con PAMIT había 98 tarjetas; con «Sin destino», en el buque de pocos puertos, una. `ensureVisible` no desplaza más allá del final: con una tarjeta no hay con qué subir el título, y el título y la tarjeta ya están a la vista;
+- es una lectura del código: **Yov no lo ejecutó.** Lo decide una medición. Con un «Sin destino» de muchos contenedores, el título tiene que quedar arriba, como con PAMIT. Con una lista corta, de «Sin destino» o de un puerto, el desplazamiento tiene que quedar en su tope y la última tarjeta, a la vista.
+
+**Los dos «datos para O-120-1» no son del lector: son del conteo de GLM.** Su script corta los bloques en `EQD`, y el formato los abre en `LOC+147`. Así le atribuye cada `TMP` y cada `LOC+11` al contenedor anterior.
+- Yov contó los dos archivos con los bloques bien cortados. `CORPUS_A01.edi`: 977 bloques, 50 con tipo ISO de refrigerado y 43 con `TMP`, que son 43 de esos 50; ningún bloque sin `LOC+11`; USHOU 907, USMSY 40 y XXVSL 30. `CORPUS_A03.edi`: 10 refrigerados y 1 `TMP`; GTPBR 267 y USHOU 102. **Es lo que da el producto.** Cortando en `EQD` salen los 92, los 11 y el «Sin destino» del informe.
+- El lector aplica el `TMP` que llega antes del `EQD`: lo guarda y lo pone al crear el contenedor (`pendingTemperature`, en `baplie_parser_service.dart`). La variante «EQD, LOC+147, TMP» de la sonda no es un contenedor: es el final de uno y el principio del siguiente.
+- **O-120-1 queda como estaba,** y no nace ningún hallazgo del lector.
+
+**Lo que propone Yov; decide Carlos:**
+1. **GLM vuelve a medir T120-ACC-01** con las tres sondas de arriba, a 1366 × 690 y a 360 × 800, corrige su conteo del corpus y agrega una sección de revisión a su informe, sin borrar lo anterior. Son unos 20 minutos. Mientras tanto no hay nada que corregir en el código.
+2. Si la medición confirma la lectura, **T120-ACC-01 se retira y la entrega 1 queda aceptada con observaciones.** D9 se precisa en `DESIGN.md` 18.5 («arriba, o toda la lista a la vista cuando no hay más que desplazar»), y la prueba de la lista corta entra con la entrega 2.
+3. Si no la confirma, el P2 se queda, y va la corrección de Timonel con su reaceptación.
+4. **La entrega 2 de T-120 espera a T-147,** que va primero (10.151).
+
+**Queda anotado, de la aceptación:** la Lista con una matrícula repetida no se llegó a construir en la sonda, y entra en la entrega 2 con su prueba. Android y la grabación del parpadeo de D9 (O-120-4) quedaron sin hacer.
+
+**Lo que sigue:**
+1. Carlos: el commit del informe de GLM, desde `baystream-qa-r4`, y el de las decisiones 10.151 y 10.152 con el caso A09, en `baystream-rediseno`.
+2. Carlos le pasa a GLM el prompt de la revisión, cuando Flutter esté libre.
+3. Yov lee la revisión contra la carpeta y anota el resultado.
+
+**Siguen pendientes de Carlos:** cerrar la operación publicada del piloto (10.151); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+### 10.153 · T-147, entrega 1: revisada contra la carpeta y sin correcciones; con la CPU frenada la hoja abre en 0.2 s donde tardaba 5.7; va a la aceptación de GLM (19 y 20-nov)
+
+**Carlos corrió los bloques de la 10.151 y la 10.152** (`d51646f`, el informe de GLM; `60bfc8c`, las dos decisiones con el caso A09; y la carpeta `baystream-t147`, en la rama `t147-piloto4`, desde `37be8a5`) **y le pasó el prompt a Timonel: las seis reglas de la entrega 1 quedan aprobadas.**
+
+**Timonel entregó la entrega 1** (19-nov, hasta las 20:30; `docs/T147-RESULTADOS.md`, sin commit). Es la candidata `1.0.2+11`, con el MSIX `1.0.2.0`.
+
+**La causa de la 10.151 quedó medida.** Con un perfil de CPU de Chrome, `candidateSlots` por cada fila es el 99.7 % del armado de la hoja. Dentro, rehacer la ocupación es el 71 % y comparar las celdas campo por campo, el 20 %. Con solo guardar la ocupación habría quedado casi un tercio: hacían falta las dos partes de la regla 1.
+
+**La medición, de soltar el dedo a la hoja dibujada.** Con el caso A09 a 360 × 800, tres corridas de cada una y el mismo instrumento antes y después:
+
+| | Antes (`37be8a5`) | Después |
+|---|---|---|
+| Web · tocar la celda | 1.33 a 1.36 s | 34 a 37 ms |
+| Web · al abrirse el teclado | 1.43 a 1.50 s | 145 a 148 ms |
+| Web · una tecla | 140 a 152 ms | 20 a 23 ms |
+| Web con la CPU frenada 4 veces · tocar la celda | 5.58 a 5.74 s | 160 a 198 ms |
+| Web con la CPU frenada · al abrirse el teclado | 6.15 a 6.34 s | 698 a 735 ms |
+| Web con la CPU frenada · una tecla | 601 a 614 ms | 98 a 128 ms |
+| Windows · tocar la celda | 1.45 a 1.50 s | 18 a 51 ms |
+| Windows · al abrirse el teclado | 1.49 a 1.53 s | 79 a 101 ms |
+| Windows · una tecla | 162 a 343 ms | 47 a 71 ms |
+
+Con la CPU frenada 4 veces, la 1.0.1 da lo que Carlos vio en el iPhone: unos 6 segundos. Es una aproximación. **No se midió en un teléfono,** y el teclado de la medición es simulado.
+
+**Lo que Yov comprobó contra la carpeta y la evidencia** (`build/t147/e1/`). El 19-nov, sobre la copia limpia que dejó Timonel; el 20-nov, con la carpeta ya conectada:
+- **la carpeta es `37be8a5` más las 30 rutas del bloque de Timonel:** 12 archivos cambiados (diez de `lib/`, las dos líneas de versión de `pubspec.yaml` y una prueba de T-132), 17 nuevos (cinco de `test/` y doce de `tool/`) y el informe. Yov comparó con la copia limpia los 2 003 archivos de `lib/`, `test/`, `tool/`, `docs/`, las plataformas y la raíz, sin contar los saltos de línea: ninguno distinto, y en la carpeta solo sobra el informe. `pubspec.lock`, `lib/main.dart` y los congelados no cambian, y no hay ningún `// ignore:`;
+- **los cambios, leídos completos en el código:**
+  - regla 1: `OperationState.occupancy` se calcula una vez por estado. `rowsFor` y `admitsEmpty` deciden una sola vez si la celda admite un vacío, y dan las mismas filas que el filtro por fila de la 1.0.1, porque esa condición no dependía de la fila. El orden no se tocó. La prueba de escala, con 300 vacíos y 300 reservas, cuenta lecturas y no mira el reloj;
+  - reglas 2 y 3: «NO» es siempre «sin número»; otro texto sin forma de matrícula, solo si viene en más de una celda. Un solo aviso, con la cuenta. La matrícula repetida se avisa con sus celdas, y la lectura no cambia. Los dos avisos se guardan aparte: la 1.0.0 no los lee y la 1.0.1 salta el tipo que no conoce (`tryFromJson`);
+  - regla 4: con POT, el puerto de la fila es el POT. El listado guardado conserva sus claves, y la 1.0.1 arma con él los mismos grupos;
+  - reglas 5 y 6: la identidad propuesta dice de dónde sale y no se guarda en el dispositivo; «COD.», «TRANSBORDOS» y «VACIOS» se reconocen;
+- **la suite:** `+2280: All tests passed!`, sin omitidas, en la carpeta y en la copia limpia: 2227 más 53 nuevas. **`analyze`:** «No issues found!» en las dos;
+- **las rojas,** en una copia pura de `37be8a5`: `+19 -3`, `+3 -12` y `+6 -10`. Las 28 que pasan en los dos lados fijan lo que no debía cambiar;
+- **las cifras del caso son las de 5.1 de `S4-CASO-A09.md`, todas** (`caso/despues-como-vino.json`): 438 contenedores y 271 celdas reservadas, con un aviso; 408 pendientes, 135 llenos y 273 vacíos; 448 filas y ninguna sin entender; ningún puerto pendiente, con COCTG, COTRB, JMKIN y COBAQ por identidad con respaldo; los nueve tipos pendientes; y el cruce de 4.4, con «datos distintos» en 17, los 17 por el tipo. Con el lector de la 1.0.1 y la copia en blanco salen las de 4.2 a 4.4;
+- **la medición:** las 54 cifras de `medicion.json` son las de los registros de las 18 corridas, una por una. Todas tocan la misma celda, 018-10-88, a 360 × 800. `_medir`, `_cronometrar` y `_celdaReservada` son idénticos, carácter por carácter, en el conductor que midió «antes» y en el de la entrega. En las 21 corridas de la Web no hubo ninguna petición fuera de `127.0.0.1`;
+- **el corpus:** la comparación de Timonel dice «igual» en los otros doce `.edi` y en `LISTADO_A08.xlsx`. Yov lo contó aparte en los segmentos: ninguno de los doce trae «NO», ni un texto sin forma de matrícula, ni una matrícula repetida. Las reglas 2 y 3 solo pueden tocar el A09;
+- **las capturas:** 176, ocho recorridos de 22, en la Web y en Windows, a 360 × 800 y a 1366 × 690, de día y de noche. **Yov miró 15:** el aviso y su diálogo, el resumen del listado, las equivalencias, el cruce, la bahía 18 en Carga, la hoja desde una celda, «Asignar vacío» en su grupo y en otro grupo con su motivo, «Confirmar carga» con «POT JMKIN · POD BSNAS», y la carga al final. Dicen lo que dice el informe;
+- **sin fugas:** ningún nombre, matrícula ni prefijo real del piloto en los 29 archivos ni en el informe;
+- **Yov no ejecutó Flutter:** la suite, `analyze`, las rojas y la medición son las de Timonel, leídas en sus registros. Las repite GLM.
+
+**La entrega está bien hecha y va a la aceptación, sin correcciones.**
+
+**Los cuatro puntos que Timonel pidió mirar:**
+1. **La prueba de T-132 que cambió a propósito: de acuerdo.** Con POT, el BAPLIE de salida lleva el POT en `LOC+11` y no escribe `LOC+13`. Lo fuerza la compatibilidad: la 1.0.1 arma los grupos con el `pod` de la fila guardada, y su escritor lee ese mismo `pod`. **Y es lo que dice el plan:** en el caso A09, el `LOC+11` del plan es el POT en los 137 contenedores que cruzan por matrícula, no hay ningún `LOC+13` y ninguno de los 408 grupos que cargan en GTSTC trae `LOC+83`. La regla vieja sigue viva para una fila guardada por la 1.0.1.
+2. **Una reserva sin asignar no se escribe en el BAPLIE de salida: de acuerdo, y el encargo de Yov estaba mal.** Decía que salía con el número en blanco. El escritor salta la pieza que no tiene contenedor: lo que no subió no está a bordo. Quedó fijado con una prueba, con un plan que trae «NO».
+3. **`DESIGN.md` no se editó, y está bien:** `sprint-4` ya lo cambió, y habría conflicto al mezclar. El texto está en la sección 9.3 del informe, como 17.6. **Lo pone Yov cuando `master` se mezcle en `sprint-4`.**
+4. **O-147-1 no entra en la 1.0.2.** Es lo que queda al abrirse el teclado: 0.15 s, y 0.7 s con la CPU frenada.
+   - No es de la hoja. Es redibujar el plano de debajo, y un tercio de ese trabajo es la huella del viaje entero (`hashCode` de `VesselVoyage`), que se calcula en cada `ref.watch(loadingOperationProvider(voyage))`: 1.7 ms por lectura con el caso.
+   - Ya estaba en la 1.0.1, y crece con el tamaño del plan.
+   - Arreglarlo toca una entidad que usa toda la app, y quita un tercio, no todo.
+   - **Va primero en la entrega 2, con su propuesta y su medida.** Antes, Carlos lo prueba con la 1.0.2 en el iPhone: es la primera medida en un teléfono.
+
+**Lo que la entrega deja anotado.** No detiene la aceptación; va a la propuesta de la entrega 2:
+- **O-147-2 · La hoja ofrece vacíos que no caben.** Desde una celda de 40 pies ofrece también los de 20, como «Otro grupo: pide motivo», y después el diálogo no los deja registrar. Viene de la 1.0.1;
+- **O-147-3 · El orden de la hoja no es el mismo en todos los clientes.** Dentro de un grupo, la Web va por OR y Windows no: el `sort` de la hoja no desempata. En las capturas de Windows se ve: OR 269, 284, 250, 251. Android usa la misma máquina virtual de Dart que Windows; no se comprobó. Viene de la 1.0.1;
+- **O-147-4 · «448 filas en 5 agencias».** El resumen cuenta como agencias las secciones «TRANSBORDOS», «VACIOS» y «AGREGADOS», y las filas de una sección pierden el nombre de su agencia. Viene de T-122, y la regla 6 de Yov lo extendió;
+- **O-147-5 · Un grupo «sin número» con la posición mal formada se pierde sin aviso,** igual que con el número en blanco;
+- **O-147-6 · Textos que no caben a 360 dp en las celdas de carga** («L5G1 C…»). Yov vio otros dos al mirar las capturas, en «Asignar vacío»: «…puerto y línea.» toca el rótulo «Celda reservada», y el rótulo de «Motivo» pisa el borde de «Marchamo». El código de esas partes no cambió: los tres vienen de la 1.0.1, y van con el frente de usabilidad del teléfono;
+- **la matrícula repetida:** hoy la operación deja las dos celdas en una sola pieza, la de la última celda. Timonel propone que un plan así no se pueda publicar sin corregir. Decide Carlos, con la entrega 2;
+- **una pregunta para Carlos, que no bloquea:** el destino final del listado, el POD cuando es distinto del POT, no sale en ninguna parte del BAPLIE de salida. El plan tampoco lo trae para lo que carga aquí. ¿Hace falta? Sería `LOC+83`, y es trabajo nuevo.
+
+**Para la lista de publicación de la 1.0.2** (9.1 y 9.2 del informe):
+- **los tres clientes se publican juntos, y un plan con «NO» no se opera con versiones mezcladas.** La operación guarda el BAPLIE como vino y cada dispositivo lo lee con su versión: la 1.0.1 lee una pieza `C:NO` donde la 1.0.2 lee 271 reservas;
+- un viaje guardado en «Recientes» por la 1.0.1 desde un plan con «NO» conserva sus 709 contenedores hasta que se vuelve a abrir el archivo;
+- el manual cambia en siete secciones: 3.2, 5.2, 7.8, 7.9, 8.2, 10 y el glosario. Lo pone al día Yov, con la 1.0.2 publicada.
+
+**`CLAUDE.md`, corregido.** Decía que `CORPUS_A07.edi`, `CORPUS_A08.edi` y `LISTADO_A08.xlsx` están en la carpeta del corpus. Están sueltos en el Escritorio de Carlos, como anotó la 10.123, y ahí los encontró Timonel. Ahora lo dice, y nombra el caso A09.
+
+**La aceptación de la entrega 1 la hace GLM 5.3 Flash, en Max** (10.137), en `C:\Proyectos\baystream-qa-r4`, movida a la punta de `t147-piloto4`. Su informe es `docs/t147/entrega1/aceptacion-glm.md`, y su evidencia, `build/t147/glm-e1/`. Con el caso A09 y mirando la pantalla (10.151). Lleva, en este orden:
+1. la suite y `analyze` en una copia limpia de la punta;
+2. las rojas contra `37be8a5`: 3, 12 y 10;
+3. las cifras del caso contra 5.1, con el lector del producto;
+4. el corpus, antes y después, con las dos copias suyas;
+5. la Web del banco, el teléfono primero: 360 × 800 de día y de noche, y 1366 × 690 de noche. Los 22 pasos de cada recorrido, repetidos y mirados;
+6. la medición en la Web: «después», sin frenar y con la CPU frenada 4 veces; y «antes», con la CPU frenada. El criterio: con la CPU frenada, la hoja está dibujada en menos de medio segundo;
+7. lo que nadie miró en pantalla: un plan sintético con una matrícula repetida, con su aviso y sus dos celdas en Carga;
+8. lo que el programador no pensó: «NO» en una sola celda, otro texto repetido y un listado con el POT vacío en unas filas; que la 1.0.1 abre el listado del caso que guarda la 1.0.2 y arma los mismos 23 grupos; y el BAPLIE de salida del caso después de tres cargas.
+
+Windows, con un recorrido y una medición, va si queda sesión. Android no entra en esta aceptación.
+
+**Lo que sigue:**
+1. Carlos: el commit de la entrega (las 30 rutas de Timonel), el del informe de GLM de T-120 (10.154) y el de estas dos decisiones; mover `baystream-qa-r4` a la punta de `t147-piloto4`; y el prompt a GLM.
+2. GLM: la aceptación. Mientras tanto, Timonel no corre Flutter.
+3. Yov comprueba el dictamen contra la carpeta y escribe la lista de publicación de la 1.0.2.
+4. Carlos publica la 1.0.2. Después, `master` se mezcla en `sprint-4`, y Yov pone 17.6 en `DESIGN.md` y el manual al día.
+5. La entrega 2 de T-147, con su propuesta antes: las filas canceladas, las equivalencias guardadas, un tipo con varios códigos ISO, O-147-1 a O-147-5 y la matrícula repetida. El hallazgo 7 de la 10.151 se evalúa ahí.
+
+**Siguen pendientes de Carlos:** cerrar la operación publicada del piloto y revisar en el iPhone las equivalencias de puerto que digan «Guardada en este dispositivo» (10.151); decir si las cuatro notas de la columna MARCHAMO significan siempre que la fila no se carga en este buque, que hace falta para la entrega 2; si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+### 10.154 · T-120, entrega 1: GLM volvió a medir, T120-ACC-01 se retira y la entrega queda aceptada con observaciones (20-nov)
+
+**GLM 5.3 Flash, en Max, hizo la revisión que pedía la 10.152** (20-nov, hasta las 08:58; la sección «Revisión del 19-nov» de `docs/t120/entrega1/aceptacion-glm.md`, en `baystream-qa-r4`, sin commit; evidencia en `build/t120/glm-e1/revision/`). **Su dictamen, dicho de nuevo: pasa, con observaciones.**
+
+**T120-ACC-01 se retira.** Las tres sondas, cada una a 1366 × 690 y a 360 × 800, con la letra a 1.0 y el tamaño dicho en la sonda:
+
+| Caso | Tamaño | El título queda a | `pixels` | `maxScrollExtent` |
+|---|---|---:|---:|---:|
+| A · «Sin destino» con 30 contenedores | 1366 × 690 | 74 dp | 712 | 4 276 |
+| A | 360 × 800 | 56 dp | 972 | 7 564 |
+| B · «Sin destino» con una tarjeta | 1366 × 690 | 483 dp | 247 | 247 |
+| B | 360 × 800 | 366 dp | 662 | 662 |
+| C · un puerto con dos tarjetas | 1366 × 690 | 346 dp | 384 | 384 |
+| C | 360 × 800 | 66 dp | 962 | 962 |
+
+- con una lista larga, «Sin destino» deja el título arriba, igual que un puerto;
+- con una lista corta, de «Sin destino» o de un puerto, el desplazamiento queda en su tope: no hay más que subir, y el título y las tarjetas están a la vista. **Era la lectura de la 10.152.** El defecto era de la sonda de la aceptación: corrió a 1366 × 690 sin decirlo, y con una lista de una tarjeta.
+
+**El conteo del corpus, corregido, coincide.** Con los bloques cortados en `LOC+147`: `CORPUS_A01.edi`, 977 bloques, 50 refrigerados, 43 con `TMP` y los 43 de tipo refrigerado, ningún bloque sin `LOC+11`; USHOU 907, USMSY 40 y XXVSL 30. `CORPUS_A03.edi`, 10 refrigerados y 1 `TMP`; GTPBR 267 y USHOU 102. **Se retiran los dos «datos para O-120-1».**
+
+**Lo que Yov comprobó contra la carpeta:**
+- las cifras de las dos tablas son las de los cuatro registros de `revision/`, una por una;
+- la primera corrida de B falló, y el registro lo enseña: con diez puertos, «Sin destino» cae en «Otros N puertos» y no tiene barra. GLM la repitió con dos puertos;
+- `baystream-qa-r4` sigue idéntica a `d51646f` en 1 890 archivos de `lib/`, `test/`, `tool/`, `docs/` y la raíz. Lo único cambiado es su informe: 120 líneas más, sin borrar ninguna.
+
+**Una frase de la revisión no se sostiene: «la última tarjeta queda cortada unos 40 a 48 dp».** La sonda compara el borde de abajo de la tarjeta, medido desde arriba de la ventana, con el alto de la vista, y no con su borde de abajo: 674 − 626 = 48 y 704 − 664 = 40. Con el desplazamiento en su tope, el final de la lista coincide con el borde de la vista. **Es una lectura de Yov, no una medición:** la prueba de la lista corta, en la entrega 2, comprueba también que la última tarjeta se ve entera.
+
+**Queda decidido, como decía el punto 2 de la 10.152:**
+- **la entrega 1 de T-120 queda aceptada con observaciones;**
+- con la entrega 2 van: D9 precisado en `DESIGN.md` 18.5 («arriba, o toda la lista a la vista cuando no hay más que desplazar»); la prueba de la lista corta; y la prueba de la Lista con una matrícula repetida, que la sonda tampoco llegó a construir esta vez (0 tarjetas, sin excepción). Desde la 10.153 el lector avisa esa matrícula;
+- **siguen abiertas, con la entrega 2:** O-120-4, el parpadeo de D9, que nadie ha mirado en pantalla; y O-120-5, que en el teléfono la fila «Carga especial» enseñe siempre sus tres chips. La propone Yov y la decide Carlos al pasar el prompt de la entrega 2;
+- **la entrega 2 de T-120 sigue esperando a T-147** (10.151). Yov propone este orden cuando la 1.0.2 esté publicada: primero la propuesta de la entrega 2 de T-147, que es lo que necesita el próximo piloto, y después la entrega 2 de T-120. Decide Carlos.
+
+**Lo que sigue:**
+1. Carlos: el commit del informe de GLM, desde `baystream-qa-r4`, antes de mover esa carpeta a T-147 (10.153).
+2. La entrega 2 de T-120, en el orden que decida Carlos.
+
+### 10.155 · T-147, entrega 1: GLM la acepta sin hallazgos nuevos y Yov lo comprobó contra su carpeta; la 1.0.2 va a publicación, con su lista (20-nov)
+
+**Carlos corrió los cuatro bloques de la 10.153 y la 10.154** (`57497db`, la entrega de Timonel, en `t147-piloto4`; `8fbc560`, la revisión de GLM de T-120; `87fd712`, las dos decisiones y `CLAUDE.md`; y `baystream-qa-r4`, movida a la punta de `t147-piloto4`) **y le pasó el prompt a GLM, en un chat nuevo.**
+
+**El dictamen de GLM 5.3 Flash, en Max: PASA, sin hallazgos nuevos** (20-nov; `docs/t147/entrega1/aceptacion-glm.md`, sin commit; evidencia en `build/t147/glm-e1/`, 234 archivos, fuera de Git). Sobre dos copias limpias, una de `57497db` y otra de `37be8a5`, repitió:
+- la suite, `+2280: All tests passed!`, y `analyze`, «No issues found!», en la copia limpia y en el Dart versionado;
+- las rojas contra `37be8a5`: `+19 -3`, `+3 -12` y `+6 -10`. La prueba de escala cuenta 15.1 millones de lecturas donde el tope es 24 000;
+- las cifras del caso, todas las de 5.1 de `S4-CASO-A09.md`, y un conteo suyo de segmentos: 709 bloques, 271 con «NO», 408 que cargan en GTSTC y ningún `LOC+13`;
+- el corpus: «igual» en los otros doce `.edi` y en `LISTADO_A08.xlsx`, y distinto solo en los dos archivos del caso;
+- tres recorridos de 22 capturas en la Web del banco (360 × 800 de día y de noche, y 1366 × 690 de noche) y uno en Windows, de noche;
+- la medición, con el instrumento de Timonel;
+- la matrícula repetida en pantalla, con un plan sintético;
+- sus sondas: cinco planes y cuatro listados sintéticos, el listado que guarda la 1.0.2 abierto por la 1.0.1 y el BAPLIE de salida del caso después de tres cargas.
+
+**La medición, de soltar el dedo a la hoja dibujada.** El caso A09 a 360 × 800, la celda 018-10-88, tres corridas de cada una en la Web y una en Windows. Las cifras son las de los registros de cada corrida:
+
+| | GLM (20-nov, a mediodía) | Timonel (19-nov, de noche) |
+|---|---|---|
+| Web · tocar la celda | 40 a 42 ms | 34 a 37 ms |
+| Web · al abrirse el teclado | 181 a 197 ms | 145 a 148 ms |
+| Web · una tecla | 25 a 28 ms | 20 a 23 ms |
+| **Web con la CPU frenada 4 veces · tocar la celda** | **237 a 261 ms** | 160 a 198 ms |
+| Web con la CPU frenada · al abrirse el teclado | 1.15 a 1.17 s | 698 a 735 ms |
+| Web con la CPU frenada · una tecla | 161 a 167 ms | 98 a 128 ms |
+| Antes (`37be8a5`), con la CPU frenada · tocar la celda | 10.28 a 10.65 s | 5.58 a 5.74 s |
+| Antes, con la CPU frenada · al abrirse el teclado | 11.09 a 11.75 s | 6.15 a 6.34 s |
+| Antes, con la CPU frenada · una tecla | 1.02 a 1.09 s | 601 a 614 ms |
+| Windows · tocar la celda | 59 ms | 18 a 51 ms |
+| Windows · al abrirse el teclado | 115 ms | 79 a 101 ms |
+| Windows · una tecla | 67 ms | 47 a 71 ms |
+
+**El criterio de la aceptación se cumple en las tres corridas:** con la CPU frenada 4 veces, la hoja está dibujada en menos de medio segundo. Es la misma laptop, el mismo Chrome (157.0.8103.79), la misma celda y el mismo instrumento. A mediodía corrió más lenta que la noche anterior: en las medias, entre 1.2 y 1.3 veces sin frenar, y entre 1.4 y 1.8 con la CPU frenada. Por eso el «antes» de GLM casi dobla al de Timonel. Entre antes y después, la hoja abre de 28 a 43 veces más rápido, según la sesión. **Sigue sin medirse en un teléfono:** es el paso 6 de la prueba corta.
+
+**Lo que queda al abrirse el teclado (O-147-1)** midió 1.15 a 1.17 s con la CPU frenada en la sesión de GLM, contra 0.7 s en la de Timonel. En el teléfono puede notarse. Carlos lo mira en el paso 7 de la prueba corta, antes de la propuesta de la entrega 2.
+
+**Lo que Yov comprobó contra la carpeta y la evidencia** (20-nov, de 16:40 a 17:15):
+- **`baystream-qa-r4` es `57497db` más el informe:** los 2 127 archivos versionados que Yov comparó son iguales, y lo único nuevo para Git es `docs/t147/entrega1/aceptacion-glm.md`;
+- **las dos copias limpias son los dos commits:** en `lib/`, `test/`, `tool/`, `integration_test/`, `assets/`, `web/`, `windows/runner/` y los dos `pubspec`, 718 archivos iguales a `57497db` y 701 iguales a `37be8a5`. Encima solo hay sondas de GLM y, en la de antes, lo que pedía el encargo: los cinco archivos de las rojas, `t147_corpus.dart` y las nueve herramientas de la evidencia de Timonel, iguales byte a byte. El banco de «antes» es el código de la 1.0.1 con el instrumento de Timonel;
+- **los registros:** la suite termina en `+2280: All tests passed!`, a los 2 min 23 s; los dos `analyze`, sin incidencias; las tres rojas, con los nombres de las 25 pruebas que fallan;
+- **las cifras del caso:** `caso/glm-despues-como-vino.json` es igual al de Timonel en todo, menos en 16 tiempos;
+- **el conteo de segmentos y la comparación del corpus,** leídos en sus archivos. En el «antes», el cruce del listado da 271 del plan fuera del listado donde el de Timonel da 0: GLM cruzó contra el plan como vino, y la 1.0.1 cuenta ahí las 271 «NO»; con el plan como vino no puede dar 0, así que Timonel cruzó contra la copia en blanco. Las otras siete cifras del cruce y las tres huellas son las mismas;
+- **la medición:** las nueve corridas de la Web y la de Windows, una por una. Todas a 360 × 800 y en la celda 018-10-88; en la Web, la hoja ofrece las mismas filas antes y después;
+- **los recorridos:** los tres de la Web y el de Windows tienen 22 capturas, terminan en «fin» y no registran errores de Flutter. En la Web, 84 peticiones servidas y ninguna cortada. Los textos de cada paso son los del caso: de «Carga: 408 pendientes, 135 llenos, 273 vacíos» a 405, 134 y 271 después de las tres cargas, con «POT JMKIN · POD BSNAS» y «Posición planificada: 018-02-82» en el lleno;
+- **las capturas:** Yov miró ocho. Las cuatro de la matrícula repetida, la hoja y «Asignar vacío» con su motivo a 360 × 800, la hoja de noche en Windows y la tarjeta del plan con una «NO» fuera de la escala;
+- **las sondas:** los cinco archivos dicen lo que dice el informe. El lleno de la salida es el OR 1, que en el listado trae POT COCTG y POD SAJED;
+- **sin fugas:** ningún nombre, matrícula ni prefijo real del piloto en el informe ni en los 14 archivos de evidencia que Yov revisó;
+- **la limpieza:** en `%TEMP%` no queda ningún archivo del caso ni la copia en blanco, y la carpeta de los perfiles de Chrome está vacía;
+- **Yov no ejecutó Flutter.**
+
+**T-147, entrega 1, queda aceptada. La candidata 1.0.2 es `57497db`.**
+
+**Cuatro cosas del informe de GLM que no son como dice.** Ninguna toca un criterio ni cambia el dictamen. GLM las corrige en su mismo chat, sin correr nada, antes del commit del informe:
+1. **Tres cifras de la tabla de la medición.** Dice 40.1 · 40.1 · 42.0, 181.1 · 181.1 · 197.2 y 1145.8 · 1145.8 · 1167.3. Sus registros dicen 41.2 · 40.1 · 42.0, 183.2 · 181.1 · 197.2 y 1167.7 · 1145.8 · 1167.3: en las tres filas, la primera corrida quedó con el número de la segunda. La fila del criterio está bien.
+2. **La matrícula repetida** (el punto 13 del encargo):
+   - la matrícula repetida es `XJZU5616792`, no `XKLU3034357`: su plan sintético cambió la segunda por la primera;
+   - el informe dice que la pieza única no se puede operar. La sonda no la tocó: buscó la matrícula que ya no existe en ese plan. En su captura, la celda 018-00-82 se ve como cualquier carga pendiente;
+   - dice que «el peso repetido se cuenta una vez». La bahía sigue diciendo 9 contenedores y pesa 140.3 t, donde el plan trae 148.2 t. Cuadra con sumar dos veces el peso de la última celda (20.6 t) en lugar de 28.5 y 20.6; la fila 82 dice 51.3 t por lo mismo.
+3. **Las horas no son las del reloj.** La tabla va de 11:55 a 14:35, en tramos redondos. Sus archivos dicen otra cosa: `analyze` a las 11:57, la suite a las 12:00, la medición de 12:16 a 12:26, Windows de 13:08 a 13:16 y el informe a las 13:17. De las 11:55 a las 13:18 va menos de hora y media, no las 2 h 40 min de la tabla.
+4. **Lo que quedó en `%TEMP%`.** Dice que los bancos compilados y la entrada de T-124 siguen dentro de las copias limpias. Ninguna de las dos tiene ya carpeta `build`. Quedan, y no lo dice, cuatro archivos suyos en `%TEMP%\t147-glm\` y sus ocho sondas en `tool\` de las copias. Nada de eso es del caso.
+
+**La matrícula repetida, como quedó vista** (va a la propuesta de la entrega 2, con la regla que propuso Timonel en la 10.153):
+- la tarjeta del viaje avisa «Matrículas repetidas en EQD: 1 contenedor · revisa esas celdas con quien hizo el plan», y el diálogo nombra las dos celdas;
+- en Carga, la primera celda queda vacía y no responde al tocarla. El resumen cuenta una carga donde el plan trae dos: 407 pendientes y 134 llenos;
+- la línea de la bahía cuenta 9 contenedores y suma dos veces el peso de la última celda;
+- **qué pasa al tocar la segunda celda no se miró.**
+
+**La lista de publicación de la 1.0.2 es `docs/piloto/PUBLICACION-1.0.2.md`** (735 líneas, 13 bloques de PowerShell). Sale de la lista de la 1.0.1, que corrió completa el 17-nov (10.144). Lo que cambia:
+- **se mezcla `t147-piloto4` en `master`,** no `sprint-4`, que trae T-120 a medias. Entran las 30 rutas de la entrega y el informe de GLM, sin conflictos posibles: la rama sale de `v1.0.1`. Yov comprobó que ninguna de esas rutas está cambiada ni existe sin seguimiento en `proyecto-baystream`;
+- **las versiones:** Android `1.0.2` con el `versionCode` 11; la MSIX 1.0.2.0, encima de la 1.0.1.0; el asistente 1.0.2.11; la Web `1.0.2`, compilación 11;
+- **la carpeta `build\` de la 1.0.1 se aparta entera** en `C:\Proyectos\baystream-publicaciones\build-1.0.1`, con su MSIX (`CBB75D00…`) y su Web, para volver;
+- **antes de empezar se coteja la Web en vivo.** Yov lo hizo el 20-nov, hacia las 17:00: `version.json`, `main.dart.js` y `flutter_bootstrap.js` tienen las tres huellas de la 10.144;
+- **los tres clientes salen el mismo día, y un plan con «NO» no se opera con versiones mezcladas** (10.153). La lista lo pone arriba, en lo que hay que mirar antes de empezar y en la vuelta atrás;
+- **la prueba corta es el caso A09, contra Firebase de verdad:** la laptop publica BUQUE HOTEL · VIAJE009A · GTSTC e importa el listado; **el iPhone, que es donde se trabó el piloto, abre la hoja de los vacíos** y asigna uno; el Honor carga un lleno; la laptop cierra la operación. Carlos anota cuánto tarda la hoja y qué pasa al subir el teclado. Los dos archivos están en el escritorio, en `BayStream_1.0.2_prueba_corta`, copiados del corpus;
+- **el asistente:** el guion es el de la 1.0.1, que ya pasó su recorrido (10.145). Basta con instalarlo encima del 1.0.1.10 y abrir;
+- **al terminar, `master` se mezcla en `sprint-4`** (8.2). Las dos ramas no cambiaron ninguna ruta en común desde la 1.0.1. La suite con T-120 y T-147 juntos no se corrió: es el paso 0 del siguiente prompt de programación;
+- las observaciones O-146-5 y O-146-6 de la lista anterior, atendidas: cada bloque comprueba sus herramientas al empezar, y el de la Web lee de `firebase.json` qué carpeta publica.
+
+**Yov no puede ejecutar PowerShell.** Los 13 bloques pasaron por un analizador de gramática, que no marca nada nuevo frente a los de la 1.0.1. No es el analizador de PowerShell. GLM lo puede correr sin ejecutar nada, como en la 10.143: es opcional, y lo decide Carlos.
+
+**Lo que sigue:**
+1. GLM corrige su informe, en el mismo chat. Yov lo comprueba.
+2. Carlos: el commit de esta decisión con la lista, en `sprint-4`, y el del informe de GLM, en `t147-piloto4`.
+3. Carlos publica la 1.0.2 con la lista. Mientras compila, ningún agente corre Flutter.
+4. Yov lee el registro y anota la publicación. Pone 17.6 en `DESIGN.md` y el manual al día.
+5. La propuesta de la entrega 2 de T-147 (Timonel), con lo que Carlos anote en el iPhone y con la matrícula repetida como quedó descrita aquí. Después, la entrega 2 de T-120 (10.154).
+
+**Siguen pendientes de Carlos:** cerrar la operación publicada del piloto, que ahora es el punto 0.5 de la lista; revisar en el iPhone las equivalencias que digan «Guardada en este dispositivo» (10.151); decir si las cuatro notas de la columna MARCHAMO significan siempre que la fila no se carga en este buque, y si el BAPLIE de salida tiene que llevar el destino final (10.153); O-120-5 (10.154); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+### 10.156 · GLM corrigió su informe de la aceptación de T-147 y Yov lo comprobó; dos respuestas de Carlos para la entrega 2: las filas con nota de cancelación no se cargan, y el destino final sale en el BAPLIE de salida (20-nov)
+
+**Carlos corrió el bloque de la 10.155** (`4833b69`) **y le pasó a GLM la corrección de su informe.** Mientras GLM corregía, respondió las dos preguntas de la 10.153 (17:22).
+
+**GLM corrigió las cuatro cosas de la 10.155** (20-nov, 17:26; `docs/t147/entrega1/aceptacion-glm.md`, ahora de 616 líneas, con una sección 16, «Revisión del 20-nov», de once puntos). Yov comparó el informe con su versión anterior, línea por línea:
+- **la tabla de la medición** dice lo que dicen los registros, en el orden de las corridas. Al releerlos, GLM corrigió además el orden de otras dos filas;
+- **la matrícula repetida** es `XJZU5616792`. El informe dice ahora que la sonda tocó el hueco y no la pieza, y que qué pasa al tocar la pieza queda sin mirar. De la bahía dice lo que se ve, 140.3 t donde el plan trae 148.2 t, sin explicación;
+- **las horas salen de sus archivos,** cada tramo con el archivo que lo respalda: de las 11:57 a las 13:17. Dice cuáles tramos no dejaron archivo;
+- **lo que quedó en `%TEMP%`** es lo que hay: las dos copias limpias sin carpeta `build`, sus ocho sondas y cuatro archivos sueltos, nada del caso.
+
+El dictamen, la tabla de los puntos y los hallazgos no cambiaron. En `baystream-qa-r4` sigue cambiando solo el informe; la evidencia no se tocó (234 archivos, ninguno modificado después de las 13:19), y el informe sigue sin fugas. **El informe va al commit.** Su SHA-256 es `a70d439daf6fc64622b424ed53cfefb26ba28f786f839fa89709e1bd3f469743`, y el bloque de Git lo comprueba antes de agregarlo.
+
+**Las dos respuestas de Carlos no cambian la 1.0.2.** Son de la entrega 2 de T-147, que lleva su propuesta antes.
+
+**1. Las cuatro notas de la columna MARCHAMO significan siempre que la fila no se carga en este buque.** En palabras de Carlos: «esos contenedores quedaron cancelados y no se cargarán». Son «ROLEADO - CANCEL», «YA EMBARCADO -CANCEL», «CANCELADO» y «REEMPLAZO - CANCEL». El hallazgo 4 de la 10.151 queda confirmado como defecto. Lo que Yov contó en el caso A09, y que sirve de oráculo para la entrega 2:
+- son 40 filas: 24 «ROLEADO - CANCEL», 7 «YA EMBARCADO -CANCEL», 7 «CANCELADO» y 2 «REEMPLAZO - CANCEL». 37 son llenos y 3, vacíos;
+- **los 37 llenos cancelados son exactamente los 37 «llenos del listado que no están en el plan»:** ninguno está en el plan, y los otros 135 están todos;
+- los 3 vacíos cancelados son los OR 156, 168 y 182, de 40HC a COTRB. **Hoy la hoja de los vacíos los ofrece:** el recorrido de la entrega 1 asigna el OR 156;
+- **sin las 40, el listado trae 135 llenos y 273 vacíos: los 408 movimientos que el plan carga en GTSTC, exactos.**
+
+Lo que la propuesta de la entrega 2 tiene que decir: cómo se reconoce una fila cancelada, y qué se hace con una nota parecida que no sea una de las cuatro; dónde se ve, en el resumen del listado, en el cruce y en la hoja de los vacíos, que no la puede ofrecer; y qué pasa si una fila cancelada ya se cargó.
+
+**2. El destino final del listado tiene que salir en el BAPLIE de salida.** En palabras de Carlos: «sí, hagamos que salga». Es trabajo nuevo. Lo que Yov comprobó para la propuesta:
+- **el segmento es `LOC+83`.** El manual de BAPLIE 2.2.1 de SMDG (06/2016) lo define como lugar de entrega, para el destino final. Es la misma cita que ya lleva `BaplieConstants.locFinalDestination`, de T-144;
+- **el plan del piloto ya lo usa así:** los 301 contenedores de paso traen `LOC+83`, y en 273 es distinto de su `LOC+11`. Por ejemplo, `LOC+11` JMKIN con `LOC+83` BSNAS. Ninguno de los 408 que cargan en GTSTC lo trae;
+- **en el caso son 169 de las 408 filas que se cargan:** 109 llenos y 60 vacíos traen un POD distinto del POT;
+- **la app ya lo lee y lo enseña:** el lector guarda `LOC+83` en `finalDestination`, y el detalle del contenedor lo muestra como «Destino final», desde la 1.0.1. Lo que falta es escribirlo: `departure_baplie_writer.dart` escribe `LOC+9`, `LOC+11` y, con una fila guardada por la 1.0.1, `LOC+13`, y nada más.
+
+Lo que la propuesta tiene que decir: `LOC+83` con el POD del listado cuando es distinto del POT, y si vale igual para los vacíos; qué manda si el plan ya trae un `LOC+83` distinto del listado; qué ve la 1.0.1 de un viaje que guarde la versión nueva; y cómo cambia la prueba de fidelidad de T-132. `LOC+11` sigue siendo el POT (10.153).
+
+**Con estas dos respuestas, la propuesta de la entrega 2 ya no espera nada más de Carlos,** fuera de lo que anote en el iPhone en la prueba corta de la 1.0.2 (10.155). Sigue pendiente O-120-5, que es de T-120 (10.154).
+
+**La lista de publicación cambia en dos líneas:** el punto 0.1 y el mensaje de una guardia del bloque 1 nombran ahora esta decisión, que es la que trae el bloque de Git del informe.
+
+**Lo que sigue:**
+1. Carlos: dos commits. El informe de GLM, desde `baystream-qa-r4` a `t147-piloto4`; y esta decisión con la lista, en `sprint-4`.
+2. Carlos publica la 1.0.2 con la lista. Mientras compila, ningún agente corre Flutter.
+3. Yov lee el registro y anota la publicación. Pone 17.6 en `DESIGN.md` y el manual al día.
+4. La propuesta de la entrega 2 de T-147 (Timonel), ya con estas dos respuestas. Después, la entrega 2 de T-120 (10.154).
+
+### 10.157 · La 1.0.2, publicada en los tres clientes, con la prueba corta del caso A09: en el teléfono, la hoja de los vacíos ya no se traba; `DESIGN.md` 17.6 y el manual de la 1.0.2 (20-nov, 19:30)
+
+**Carlos corrió los dos bloques de la 10.156** (`a3a506f`, el informe de GLM, en `t147-piloto4`; `79bda34`, la decisión con la lista, en `sprint-4`) **y publicó la 1.0.2 con la lista** (`docs/piloto/PUBLICACION-1.0.2.md`, la de `79bda34`). Yov le pasó los bloques en el chat, en su orden, y Carlos los corrió de seguido: del primero al de la Web en vivo, de las 17:57 a las 18:11. El registro tiene la línea final de cada bloque, una vez cada una. Las huellas, los tamaños y las horas están en `build\t147\publicacion\registro.txt` de `baystream-rediseno`, fuera de Git.
+- **Antes de empezar (17:57):** la Web en vivo era la 1.0.1 (10) del 17-nov, con sus tres huellas (bloque 0.6). El cotejo de las reglas (0.4) se saltó, como permite la lista. Lo que se mira a mano (Play en el 10, la operación del piloto 4 cerrada y ninguna de BUQUE HOTEL abierta) va por lo que dijo Carlos: que hizo todos los pasos «al pie de la letra».
+- **La mezcla (17:57):** `master` en `99995db`, «Sprint 4: la 1.0.2, mezcla de t147-piloto4 a master», de `37be8a5` y `a3a506f`, con la etiqueta anotada `v1.0.2`. Su árbol es el de `a3a506f`: el código de `57497db`, que es el que aceptó GLM, más su informe.
+- **`build\`, apartada (17:58)** en `C:\Proyectos\baystream-publicaciones\build-1.0.1`, con la MSIX 1.0.1.0 en su huella. Después, `flutter clean` y el `.zip` del SDK 13.13.1, de vuelta.
+- **Android (18:00):** el AAB 1.0.2 (11), de 54 057 871 bytes (`519EC879E700B4458DA39DEC873F572642C232F984E8384357B54729AAA67396`), para la prueba interna de Play. De Play no hay captura.
+- **Windows, la Release y la MSIX (18:03):** la Release 1.0.2.11 (`1.0.2+11`), con Firebase C++ 13.13.1 dentro del `.exe`. `BayStream_1.0.2.0.msix`, de 26 739 084 bytes (`5BA7BBFCB685ACD3295FBDCFABA479A7AF27BDE05127B562A7AC34D0988383C0`).
+- **Windows, el asistente (18:04):** `BayStream_Setup_1.0.2.11.exe`, de 18 453 739 bytes (`2907D2E647C5B611BB519F5015CCB2DA226A93EA28ACAC1FB78A320EB448D186`), de la misma Release. Su manifiesto dice producción, publicable, 24 archivos, 5 excluidos y ningún aviso; va sin firma de código, como los anteriores. Está en `C:\Users\Public\BayStream-1.0.2`.
+- **Windows, la laptop (18:04):** la copia de las dos carpetas de datos, en `C:\Proyectos\respaldo-almacen-20261120-1804`, y la MSIX 1.0.2.0, instalada encima de la 1.0.1.0.
+- **La Web, al final (18:06):** la 1.0.2 (11), con `t92_verify` aprobado, publicada solo a Hosting. En vivo (18:11), las cinco cabeceras y un solo HSTS, en `/` y en `/privacidad.html`, y `version.json` dice 1.0.2 (11). Sus huellas, anotadas antes de publicar:
+  - `version.json`: `614EF4DFF451449DEF152728CA079C931F4E043D697E72F1DBC36C2972949A0F`;
+  - `main.dart.js`: `C322B8AC24131B2C9C73A44BE0EED4CB799BD548823F69DBB1CB91B567AC205C`;
+  - `flutter_bootstrap.js`: `CCF17E681EB5D306643FCEBB9AAA8ADDB8AE088118C25CC3516C77A2BB45CEB0`.
+- **`sprint-4`, al día (18:48):** `9d6c199`, «Sprint 4: mezcla de master a sprint-4, con la 1.0.2», de `79bda34` y `99995db` (bloque 8.2). Trae 31 rutas: las 30 de la entrega y el informe de GLM. Desde ahí, `docs/T147-RESULTADOS.md` también está en `baystream-rediseno`.
+
+**Lo que Yov comprobó desde el equipo,** entre las 18:54 y las 19:00:
+- en GitHub: `master` en `99995db`, la etiqueta `v1.0.2` sobre ese commit, `sprint-4` en `9d6c199` y `t147-piloto4` en `a3a506f`. El árbol de `99995db` es el de `a3a506f`, que frente a `57497db` solo suma el informe de GLM;
+- en `proyecto-baystream\build`, el AAB, la MSIX y el asistente tienen el tamaño y la huella del registro, y el `.sha256` del asistente coincide. Su manifiesto dice lo de arriba, con Firebase C++ 13.13.1 pedido, extraído y dentro del `.exe`. La Release tiene 26 archivos, y `build\web`, 57, como en la 1.0.1;
+- **las tres huellas de la Web en vivo son las del registro,** y `version.json` dice 1.0.2 (11);
+- `SPRINT-4.md` y la lista no cambiaron con la mezcla de `sprint-4`;
+- **lo que Yov no puede ver desde aquí:** Play, `C:\Users\Public`, `baystream-publicaciones`, la copia de los datos y la BayStream instalada. De eso vale el registro y lo que dijo Carlos.
+
+**La prueba corta pasó completa** (Carlos, 18:50), contra Firebase de verdad, con el caso A09: la operación BUQUE HOTEL · VIAJE009A · GTSTC, publicada desde la laptop con el plan como vino y el listado con sus nueve tipos; el iPhone, por la Web, abre la hoja de los vacíos y asigna uno; el Honor carga un lleno, y la laptop cierra. **No hay capturas:** vale lo que dijo Carlos, que hizo todos los pasos «al pie de la letra» y que «todo funcionó correctamente».
+- **En el teléfono, la hoja de los vacíos ya no se traba.** Carlos: «ya no se traba tampoco al abrir para meter un vacío en un slot que escoja y ya no se queda tantos segundos esperando, lo hace en aprox. 0.36 s». Es la primera medida en un teléfono de verdad. En el piloto, con la 1.0.1, eran unos 6 segundos por toque (10.151).
+- **No dijo en cuál de los dos teléfonos lo midió, ni con qué.** Cuadra con el banco: ahí, después del toque, la hoja termina de subir entre 375 y 436 ms, que es su animación (sección 4 del informe de Timonel).
+- **Del teclado no dijo nada aparte.** El paso 7 pedía anotar si la pantalla se queda pegada al subir el teclado, que es O-147-1. Yov se lo pregunta. O-147-1 sigue como estaba, y va a la propuesta de la entrega 2.
+- **Las nueve equivalencias de tipo que se eligieron tienen que haber quedado guardadas en la laptop,** por cómo guarda la app (hallazgo 3 de la 10.85). Yov no lo vio. En el próximo listado saldrían como «Guardada en este dispositivo», y lo guardado manda; el lápiz las corrige. Es un punto de la entrega 2.
+
+**El asistente 1.0.2.11:** Carlos lo instaló en «BayStream Prueba», encima del 1.0.1.10, y dijo que salió correcto. **Se puede repartir,** con su `.sha256` y su manifiesto. O-146-8 sigue como estaba (10.145): `windows/installer/` no cambió en la 1.0.2, así que instalar encima no borra los tres archivos viejos de un equipo que tuvo el 1.0.0.9. No hace daño.
+
+**La 1.0.2 queda completa en los tres clientes, y la entrega 1 de T-147, cerrada.** Lleva los hallazgos 1, 2, 3 y 5 del piloto 4 (10.151). Quedan para la entrega 2 el 4, las equivalencias guardadas y el 6; el 7 se evalúa ahí.
+
+**De la lista, para la próxima:**
+- los diez bloques que se usaron corrieron sin errores de sintaxis. Ninguno había pasado por el analizador de PowerShell (10.155). Los tres que no se usaron siguen sin correr nunca: el cotejo de las reglas (0.4) y los dos de la vuelta atrás;
+- pegados de seguido, del primero al de la Web en vivo pasaron 14 minutos;
+- ninguna cifra salió distinta de la esperada: 24 archivos en la carga del asistente, 26 en la Release y 57 en la Web.
+
+**Entre versiones** sigue valiendo lo de la 10.153: un plan con «NO» no se opera con versiones mezcladas, y un viaje guardado en «Recientes» por la 1.0.1 desde un plan con «NO» conserva sus 709 contenedores hasta que se vuelve a abrir el archivo.
+
+**`DESIGN.md` 17.6, puesto.** Es el texto de la sección 9.3 del informe de Timonel. Yov lo comprobó contra el código de `9d6c199`: los títulos de los dos avisos, sus líneas de resumen y las tres líneas del listado están tal cual (`voyage_summary_card.dart`, `baplie_parser_service.dart`, `export_list_import_page.dart` y `loading_controls.dart`). Yov sumó dos cosas, leídas en ese código: la frase de cada diálogo, y que el diálogo de la carga es uno solo con tres títulos, así que «POT … · POD …» sale también en «Corregir carga».
+
+**El manual de la 1.0.2** es un archivo nuevo, `docs/MANUAL-USUARIO-1.0.2.md`. El de la 1.0.1 no se toca, como no se tocó el de la 1.0.0.
+- **Cambian las siete secciones de 9.2 del informe:** 3.2, 5.2, 7.8, 7.9, 8.2, 10 y el glosario. Además, la portada, los números de versión de 2.1 y la lista final de lo no recorrido.
+- **No lleva capturas nuevas.** Sus 46 figuras son las de la 1.0.0 y la 1.0.1. Con los datos del manual, lo que cambia en la 1.0.2 no sale en ninguna: sus planes no traen «NO» ni celdas reservadas, y su listado trae el mismo puerto en POT y en POD (`tool/t73_listado_sintetico.py`). Yov miró la figura 35: tres equivalencias, las tres con respaldo, y ninguna pendiente.
+- **Lo nuevo va con los textos de la app, leídos en el código,** y marcado «(no recorrido en esta edición)».
+- **En 7.9, el vacío se carga tocando la celda reservada,** que es el camino del muelle y el que se trabó en el piloto. El manual solo contaba «Acciones» → «Asignar vacío», que queda como el otro camino.
+- **En 8.2 dice lo que hace la 1.0.2:** `LOC+11` lleva el POT, `LOC+13` ya no sale y el destino final del listado no se escribe. Cambia con la entrega 2 (10.156).
+
+**Para volver a la 1.0.1:** la sección 9 de la lista. La carpeta `build\` de esa versión está entera en `build-1.0.1`, con su MSIX (`CBB75D00…`). La vuelta de la MSIX sigue sin probar (10.143).
+
+**La entrega 2 de T-147. Lo propone Yov y queda aprobado cuando Carlos le pasa el prompt a Timonel:**
+- **sigue en su carpeta y en su rama,** `C:\Proyectos\baystream-t147` y `t147-piloto4`, adelantada a `v1.0.2`. Así la versión siguiente lleva solo los arreglos del piloto, y T-120 sigue en `sprint-4` (10.151). La propuesta dice cuáles de sus archivos están entre las rutas que separan a `sprint-4` de `master` (38 hoy), para saber antes dónde puede haber conflicto al mezclar;
+- **primero la propuesta, solo en `docs/`:** una parte nueva al final de `docs/T147-RESULTADOS.md`. Lleva O-147-1, las filas canceladas y el destino final en `LOC+83` (10.156), las equivalencias guardadas, un tipo con varios códigos ISO, la matrícula repetida, O-147-2 a O-147-5 y la evaluación del hallazgo 7. Dice si va en una entrega o en dos y con qué versión, y trae las decisiones que le tocan a Carlos, cada una con su recomendación;
+- **el paso 0 corre lo que nadie ha corrido:** la suite y `analyze` con T-120 y T-147 juntos, en una copia limpia de `9d6c199`. Se esperan 2393 pruebas: las 2340 de `sprint-4` más las 53 de T-147. Si no sale así, Timonel lo informa y no corrige: es de `sprint-4`;
+- la hace Timonel (Claude Opus 5.5, en Alto). El prompt está en el documento del proyecto `BayStream_Publicacion_1.0.2_20nov.md`.
+
+**Lo que sigue:**
+1. Carlos: el commit de esta decisión, con `DESIGN.md` y el manual, en `baystream-rediseno`.
+2. Carlos: adelantar `baystream-t147` a `v1.0.2` y pasarle a Timonel el prompt de la propuesta, en un chat nuevo abierto en esa carpeta.
+3. Timonel: el paso 0 y la propuesta. No toca código.
+4. Yov revisa la propuesta contra el código y el caso, y le lleva a Carlos las decisiones.
+5. Después, la entrega 2 de T-120 (10.154).
+
+**Siguen pendientes de Carlos:** decir en cuál teléfono midió los 0.36 s y si la pantalla se queda pegada al subir el teclado; revisar en el iPhone las equivalencias que digan «Guardada en este dispositivo» (10.151); O-120-5 (10.154); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+### 10.158 · Carlos: los 0.36 s son del iPhone, por la Web, y al subir el teclado la pantalla ya no se queda pegada; O-147-1 deja de ir primero en la entrega 2 (20-nov, 19:40)
+
+**Carlos corrió los dos bloques de la 10.157** (hacia las 19:20): `sprint-4` está en `67692ee`, con la decisión, `DESIGN.md` 17.6 y el manual de la 1.0.2; y `baystream-t147` quedó adelantada a `99995db`, la `v1.0.2`, y subida. Yov lo comprobó en GitHub.
+
+**Y respondió lo que faltaba de la prueba corta** (19:26): «En el iPhone desde web, y no se quedó ya pegada la pantalla».
+- **Los 0.36 s de la hoja son del iPhone, por la Web:** el mismo teléfono y el mismo cliente donde se trabó el piloto 4 (10.151). Con qué lo midió no quedó dicho.
+- **Al subir el teclado, la pantalla ya no se queda pegada.** Es el paso 7 de la prueba corta, con el caso A09: 438 contenedores, 271 celdas reservadas y 276 vacíos en el listado. Era lo que quedaba de O-147-1 a la vista: en el banco, 0.15 s, y de 0.7 a 1.2 s con la CPU frenada (10.153 y 10.155).
+- **Lo que no se probó:** el teclado en el Honor, donde el paso 10 solo abre la hoja; y un plan más grande que el del caso. O-147-1 crece con el tamaño del plan, no con el listado.
+
+**O-147-1 deja de ir primero en la entrega 2.** La 10.153 lo ponía primero, a la espera de esta prueba. En el teléfono del piloto, con un plan del tamaño del piloto, no se nota: ya no es lo que necesita el próximo piloto. Sigue en la propuesta, como P6, y Timonel dice ahí si hay un arreglo corto y sin riesgo para esta entrega o si conviene dejarlo para el frente de usabilidad del teléfono, con su medida en el Honor. Lo propone Yov; decide Carlos, con la propuesta.
+
+**El prompt de la propuesta no se reescribe: se le suma una línea,** que Carlos le pasa a Timonel junto con el prompt, o en el mismo chat si ya se lo pasó. Dice lo de arriba y manda leer esta decisión. Está en el documento del proyecto `BayStream_Publicacion_1.0.2_20nov.md`.
+
+**Lo que sigue:**
+1. Carlos: el commit de esta decisión, en `baystream-rediseno`, y la línea a Timonel.
+2. Timonel: el paso 0 y la propuesta de la entrega 2 de T-147 (10.157).
+3. Yov revisa la propuesta y le lleva a Carlos las decisiones. Después, la entrega 2 de T-120 (10.154).
+
+**Siguen pendientes de Carlos:** revisar en el iPhone las equivalencias que digan «Guardada en este dispositivo» (10.151); O-120-5 (10.154); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+### 10.159 · T-147, entrega 2: la propuesta de Timonel, revisada; `sprint-4` da 2393 con T-120 y T-147 juntos; dieciséis decisiones para Carlos (20-nov, 21:20)
+
+**Carlos corrió el bloque de la 10.158** (`461f8e3`, 19:30) **y le pasó a Timonel el prompt de la propuesta, con la línea de la 10.158.** Timonel entregó a las 20:48: la parte «Entrega 2 · Propuesta» de `docs/T147-RESULTADOS.md`, 761 líneas al final del informe, todavía sin commit, con la evidencia en `build/t147/e2/propuesta/`. No programó: es la fase 1.
+
+**Lo que Yov comprobó contra la carpeta, el código y el caso:**
+- **solo cambió el informe.** `lib/`, `test/`, `tool/`, `integration_test/` y `pubspec.*` de `baystream-t147` son los de `99995db` (673 archivos, comparados por su blob), y las 500 líneas de la entrega 1 siguen igual;
+- **el paso 0.** La copia limpia es `9d6c199` (689 archivos de código, por su blob). `analyze` da «No issues found!», y la suite, `+2393: All tests passed!`, sin omitidas (20:09 a 20:11). **T-120 y T-147 conviven, y el piso de `sprint-4` es 2393;**
+- **las cifras del caso, contadas aparte por Yov** desde los dos archivos anonimizados, sin el lector del producto. Coinciden todas:
+  - las 40 canceladas: 24, 7, 7 y 2; 37 llenos y 3 vacíos; ninguna trae cifras, CONTENIDO no dice CANCEL en ninguna fila, y el plan no trae ninguna;
+  - los tipos y los POT, con ellas y sin ellas. Sin ellas, lo que el listado carga por puerto es lo que el plan descarga: COTRB 213, JMKIN 123, COCTG 66 y COBAQ 6;
+  - las 169 filas con el POD distinto del POT, 109 llenos y 60 vacíos (52 de JMKIN a CNTAO y 8 de COCTG a BRPNG), y los 36 POD del listado, todos con forma de UN/LOCODE;
+  - los 301 `LOC+83` del plan: su lugar, detrás de `LOC+11` (198 antes de `LOC+76` y 103 antes de `RFF`); los dos que no tienen forma, «CO» y «JM»; y los 40 vacíos de paso que lo traen;
+  - las 16 celdas sin dueño, código por código, y los llenos de cada tipo en el plan (20TK: 22K2 5, 22T1 3, 22T0 2 y 22T6 1; 40HC: 45G1 60 y 45G0 10; 20ST: 22G1 19 y 22G0 1);
+  - los 14 grupos unidos: cuadran los 14;
+- **la medida de O-147-1:** las 12 corridas de `medicion-o147-1.json` son las de la tabla. La copia del prototipo volvió a `99995db` (403 archivos de `lib/` y `test/`);
+- **la matrícula repetida, en sus capturas.** Yov miró dos: la segunda celda abre «Confirmar carga», con «sin OR en el listado», y queda «Cargado»; la de al lado queda vacía;
+- **una veintena de citas del código de `v1.0.2`,** todas ciertas. Entre ellas: lo guardado manda sobre los contenedores, el dispositivo guarda una sola tabla, `find` devuelve la operación cerrada, y la app pide «cierra la operación y publica una nueva», que hoy no se puede hacer;
+- **el caso A08 no cambia con las canceladas:** su listado no trae ninguna nota con CANCEL;
+- ninguno de los 24 archivos que propone tocar está entre las 39 rutas que separan a `sprint-4` de `v1.0.2`. Son 39 y no 38, por el manual de la 1.0.2;
+- **el informe no trae nombres ni matrículas reales.**
+
+**Lo que la propuesta enseña y no estaba anotado:**
+- **las 16 celdas «de otro grupo» son exactamente lo que les sobra a siete grupos** (P4). Si un tipo del listado puede llenar más de un código del plan, los 23 grupos quedan en 14 y los 14 cuadran. Con las canceladas fuera, el cruce del caso sale limpio;
+- **la importación del caso guarda 16 equivalencias en el dispositivo, no nueve:** los nueve tipos elegidos, seis deducidos y una línea. La 10.157 decía nueve;
+- **O-147-2 es peor desde una celda de 20 pies:** la hoja ofrece 274 vacíos, y 250 no caben;
+- **la matrícula repetida** (P5): la segunda celda se carga como cualquier lleno y la primera no responde nunca. Las 7.9 t que faltan en Carga salen de la proyección, que pone dos veces el contenedor de la última celda;
+- **el hallazgo 7 son dos cosas.** Una es un callejón: cerrada una operación, no se puede publicar otra del mismo buque, viaje y puerto, y eso es justo lo que la app manda hacer cuando el plan cambia. La otra, corregir el plan de una operación abierta, es del tamaño de T-127 y toca las reglas de Firestore;
+- **O-147-1 tiene un arreglo corto:** guardar la huella del viaje. Medido en el banco, el teclado baja de 153 a 81 ms, y de 679 a 391 ms con la CPU frenada.
+
+**La propuesta, en corto.** Dos partes en la misma rama, cada una con su revisión y su aceptación, y la versión `1.0.3+12`:
+- **2a, lo que necesita el próximo piloto** (8.5 h de Timonel): las filas canceladas (P1); «también llena», que deja a un tipo del listado llenar varios códigos del plan (P4); las equivalencias guardadas, que dejan de mandar sobre el plan (P3); el destino final en `LOC+83` (P2), y la hoja, que deja de ofrecer lo que no cabe y va por OR (O-147-2 y O-147-3);
+- **2b, el resto** (7.5 h): la matrícula repetida (P5), abrir otra operación después de cerrar (P8 a), la huella del viaje (P6), las agencias y sus secciones (O-147-4) y el aviso de la celda sin número mal formada (O-147-5);
+- `DESIGN.md` va en su informe, como 17.7, y lo pone Yov al mezclar;
+- **nada de lo que guarda deja de abrirlo la 1.0.2.** Lo que no se opera con versiones mezcladas sigue siendo el plan con «NO» y, con P8 a), una operación publicada después de cerrar otra de la misma escala.
+
+**Lo que no se comprobó,** y el informe lo dice: el orden de la hoja en Android, porque la app mínima no se instaló en los emuladores; lo guardado en el iPhone y en la laptop; P8, leído y no ejecutado; las reglas de P1 a P5, que están probadas como cuentas sobre el caso y no como código, y Windows, sin banco en esta fase.
+
+**Lo que Yov propone distinto, o suma:**
+1. **D2: con motivo, no bloqueado.** Timonel propone que el muelle no pueda registrar un lleno que el plan trae y el listado cancela, como pasa con lo que cancela la oficina. La diferencia es quién lo destraba. Una cancelación de la oficina la deshace la oficina en segundos; una del listado solo sale con un Excel corregido. Si el contenedor llega al gancho, el muelle tiene que poder registrar lo que subió. Yov propone que pida motivo y quede como conflicto para la oficina: es el mismo conflicto que la propuesta ya define para la fila que se cargó antes de la revisión.
+2. **D16, nueva: el código ISO del vacío en el BAPLIE de salida.** Con «también llena», un vacío 40HC puede quedar en una celda que el plan reservó como 45G0. La propuesta lo escribe con el código principal de su tipo, 45G1, que es lo que pasa hoy. Yov propone que salga con el código de la celda cuando es uno de los declarados: es lo que la línea planificó para esa posición, y el listado no sabe más. En el caso son 16 celdas.
+3. **Un código del plan, un solo tipo del listado.** La propuesta no dice qué pasa si dos tipos declaran el mismo código. Yov propone que no se pueda: los grupos dejarían de contarse bien.
+4. **D1: qué palabras, solas, quieren decir que no se carga.** La regla de Timonel es prudente: sin CANCEL, la fila se carga y el resumen la avisa. Pero «ROLEADO» o «YA EMBARCADO», sin más, parecen decir lo mismo que con CANCEL. Lo sabe Carlos.
+5. **P8 a) pesa más de lo que parece.** Mientras no salga, publicar y cerrar una operación con el archivo de verdad, como ensayo, impide operarla después. Y la prueba corta de la versión siguiente no puede repetir BUQUE HOTEL · VIAJE009A en la laptop, que ya la cerró: Yov prepara el caso con otro viaje, o P8 a) entra en la primera parte.
+6. **D15 depende de la fecha del próximo piloto,** que Yov no sabe.
+
+**Las decisiones.** De D1 a D15 son las de Timonel (E2-9.7 de su informe); D16 es de Yov.
+
+| | La decisión | Timonel recomienda | Yov |
+|---|---|---|---|
+| D1 | Una nota en MARCHAMO que no dice CANCEL ni parece un marchamo | Se carga y se avisa | De acuerdo. Carlos dice si «ROLEADO» o «YA EMBARCADO», solos, también son «no se carga» |
+| D2 | Un lleno que el plan trae y el listado cancela, en el muelle | No se registra | **Con motivo,** y queda como conflicto para la oficina |
+| D3 | Reconocer la cancelación también en CONTENIDO | Sí | Sí |
+| D4 | `LOC+83` también para los vacíos | Sí | Sí |
+| D5 | Un POD sin forma de UN/LOCODE | No se escribe, y se avisa | Sí |
+| D6 | El plan trae un `LOC+83` distinto del listado | Manda el listado, con un aviso | Sí |
+| D7 | A qué se atan las equivalencias guardadas | Al dispositivo; solo tipos y líneas; nunca contra el plan | Sí |
+| D8 | Las 33 de puerto del iPhone | Dejan de usarse y se quitan desde una tarjeta; no se borran solas | Sí |
+| D9 | Un tipo con varios códigos | «También llena», declarado al importar | Sí, con un solo tipo por código |
+| D10 | El respaldo repartido (40HC: 60 y 10) | Se propone sola, con el más frecuente como principal | Sí |
+| D11 | La matrícula repetida | No entra a la nube; en el dispositivo solo, se opera con una banda | Sí |
+| D12 | O-147-1 | La huella guardada, en la 2b | Sí |
+| D13 | ¿«TRANSBORDOS» y «VACIOS» son de la agencia de arriba? | Cree que sí, y lo pregunta | Lo sabe Carlos |
+| D14 | El hallazgo 7 | Abrir otra después de cerrar, en la 2b; corregir el plan de una operación abierta, en su tarea | Sí |
+| D15 | Una versión o dos | Dos partes; una sola 1.0.3 si el piloto da tiempo, y 1.0.4 para la 2b si no | Sí. Falta la fecha del piloto |
+| D16 | El código ISO, en la salida, de un vacío en una celda de otro código declarado | El principal de su tipo, como hoy | **El de la celda** |
+
+**Lo que sigue:**
+1. Carlos: dos commits. La propuesta, en `t147-piloto4`; esta decisión, en `sprint-4`.
+2. Carlos responde las dieciséis.
+3. Yov escribe la decisión con las respuestas y el mensaje de arranque de la parte 2a, para el mismo chat de Timonel.
+4. Timonel programa la 2a, Yov la revisa y GLM la acepta. Después, la 2b.
+
+**Siguen pendientes de Carlos:** revisar en el iPhone las equivalencias que digan «Guardada en este dispositivo» (10.151); O-120-5 (10.154); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113). Las dos copias de `%TEMP%\t147-e2\`, de 2.9 GB, se pueden borrar cuando termine la entrega 2.
+
+### 10.160 · T-147, entrega 2: las respuestas de Carlos; la propuesta queda aprobada con cuatro cambios y empieza la parte 2a (20-nov, 21:40)
+
+**Carlos corrió los dos bloques de la 10.159** (21:09): `t147-piloto4` está en `adbbefd`, con la propuesta, y `sprint-4`, en `938971b`. **Y respondió las cinco decisiones que pedían un dato suyo** (21:11). Las otras once quedan como las recomendaron Timonel y Yov: D3 a D12 y D14.
+
+**Las respuestas:**
+- **D1: «ROLEADO» y «YA EMBARCADO», solas, también quieren decir que la fila no se carga.** En sus palabras: «también son no se carga». Cualquier otra nota sin cifras sigue como propone Timonel: la fila se carga y el resumen la avisa.
+- **D2: con motivo.** Carlos dio por buena la recomendación de Yov. Un lleno que el plan trae y el listado cancela se puede registrar en el muelle, con su motivo, y le sale a la oficina como conflicto. No se bloquea.
+- **D15: no hay fecha para el próximo piloto.** «Aún no sé, así que podemos pulir bien.» Las dos partes salen juntas, en una sola 1.0.3. El orden no cambia: primero la 2a y después la 2b, cada una con su revisión y su aceptación.
+- **D16: lo dejó en manos de Yov** («como tú quieras»). Manda el código del plan; la regla está abajo.
+- **D13: la pregunta no se entendió** («¿cómo así?»). Yov se la vuelve a hacer con el listado a la vista. Es de la parte 2b y no detiene la 2a.
+
+**Los cuatro cambios a la propuesta:**
+1. **La cancelación se reconoce por tres notas** (D1 y D3): la palabra CANCEL, con sus formas; «ROLEADO», y «YA EMBARCADO». Enteras, sin mirar mayúsculas ni tildes, en MARCHAMO o en CONTENIDO. Timonel escribe en su informe la expresión exacta, con el femenino y el plural.
+2. **Una fila cancelada no se ofrece, pero se puede cargar con motivo** (D2).
+   - El lleno que el plan trae y el listado cancela: al tocar su celda, el diálogo pide motivo y dice por qué.
+   - El vacío cancelado: la hoja y «Asignar vacío» no lo ofrecen. Si se busca por su OR o su número, sale marcado y se puede asignar con motivo. Es la misma regla, que Yov extiende al vacío.
+   - La carga queda como conflicto para la oficina: el mismo que la propuesta ya define para la fila que se cargó antes de la revisión que la cancela.
+3. **En el BAPLIE de salida manda el código ISO del plan cuando el tipo del listado lo llena** (D16). Una carga sale con el código que el plan trae para esa pieza: el de su grupo, si es un lleno; el de su celda, si es un vacío asignado. Solo si ese código no es uno de los que su tipo llena sale el principal de su tipo, como hoy, y el cruce lo cuenta como dato distinto.
+   - Hoy el escritor cambia siempre el código por el de la fila (`departure_baplie_writer.dart:434-436`), para llenos y vacíos. Con el caso, 17 llenos saldrían con un código distinto del que planificó la línea, y hasta 16 vacíos.
+   - La pregunta era por los vacíos. Yov la extiende a los llenos, que es la misma razón con más fuerza: el plan trae el código de ese contenedor, con su matrícula.
+   - Con el caso y sus códigos declarados, las 408 cargas tienen que salir con el código del plan. Esta vez la sonda las registra y lo cuenta.
+4. **Un código del plan, un solo tipo del listado** (D9). Si dos tipos declaran el mismo código, la importación no sigue y la pantalla dice cuáles.
+
+**La versión es `1.0.3+12`,** con las dos partes (D15). No se publica hasta que la 2b esté aceptada. Su prueba corta puede repetir el caso A09, porque abrir otra operación después de cerrar (P8 a) ya va adentro.
+
+**La parte 2a,** en este orden: las filas canceladas (P1), «también llena» (P4), las equivalencias guardadas (P3), el destino final en `LOC+83` (P2) y la hoja (O-147-2 y O-147-3), con los cuatro cambios. La programa Timonel en el mismo chat de la propuesta, la revisa Yov y la acepta GLM (10.137). Lo que la propuesta dejó como cuenta, ahora se corre: las 408 cargas con sus 470 `LOC+83` y sus códigos, y los llenos con «también llena». El mensaje de arranque está en el documento del proyecto `BayStream_T147_e2_propuesta_20nov.md`.
+
+**D13, vuelta a preguntar.** En el listado del caso, el Excel trae estos renglones de título, en este orden:
+
+| Título | Filas debajo | Línea |
+|---|---|---|
+| «AGENCIA 1 S.A.» | 141 llenos | `LGH` |
+| «TRANSBORDOS» | 6 llenos | `LGH` |
+| «VACIOS» | 187 vacíos | `LGH` |
+| «AGENCIA 2 S.A.» | 19 llenos y 34 vacíos | `LNJ` |
+| «AGREGADOS» | 6 llenos y 55 vacíos | `LGH` |
+
+Hoy la app cuenta los cinco títulos como agencias: «448 filas en 5 agencias». La pregunta es si los 6 de «TRANSBORDOS» y los 187 de «VACIOS» son de la primera agencia, la de arriba. Son de su misma línea. Si lo son, el resumen diría «2 agencias», la primera con 334 filas, y «AGREGADOS» seguiría contándose sola (10.50).
+
+**Lo que sigue:**
+1. Carlos: el commit de esta decisión, y el mensaje de arranque a Timonel, en el mismo chat de la propuesta.
+2. Timonel: la parte 2a. Mientras programa, ningún otro agente corre Flutter.
+3. Yov la revisa contra la carpeta y el caso; GLM la acepta.
+4. La parte 2b, con D13 respondida. Después se publica la 1.0.3, y sigue la entrega 2 de T-120 (10.154).
+
+**Siguen pendientes de Carlos:** responder D13; O-120-5 (10.154); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113). Las equivalencias del iPhone se podrán ver y quitar con la 1.0.3 (D8).
+
+### 10.161 · D13, respondida: «TRANSBORDOS» y «VACIOS» son de la agencia de arriba (20-nov, 21:45)
+
+**Carlos respondió la pregunta que quedaba** (21:33), con el listado del caso a la vista (10.160): **sí,** los 6 de «TRANSBORDOS» y los 187 de «VACIOS» son de la primera agencia.
+- **Una sección es de la agencia de arriba.** «TRANSBORDOS» y «VACIOS» dejan de contarse como agencias, y sus filas conservan el nombre de la suya. Es O-147-4, como lo propuso Timonel (E2-P7 de su informe), y va en la parte 2b.
+- **Con el caso, el resumen dirá «448 filas en 2 agencias»:** la primera con 334 filas (141, más 6 de «TRANSBORDOS» y 187 de «VACIOS») y la segunda con 53. «AGREGADOS», con 61, se sigue contando sola (10.50).
+- **No cambia nada de la parte 2a.** Carlos se lo pasa a Timonel en una línea, en el mismo chat.
+
+**Con esto, las dieciséis decisiones de la 10.159 están respondidas,** y la entrega 2 no espera nada más de Carlos.
+
+**Lo que sigue** es lo de la 10.160: el commit de las dos decisiones, el mensaje de arranque a Timonel y la parte 2a.
+
+**Siguen pendientes de Carlos:** O-120-5 (10.154); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+### 10.162 · T-147, entrega 2, parte 2a: revisada por Yov, sin correcciones; va a la aceptación de GLM, con dos observaciones para la 2b (21-nov, 00:20)
+
+**Carlos corrió el bloque de las 10.160 y 10.161** (`4e44598`) **y le pasó a Timonel el mensaje de arranque.** Timonel leyó las decisiones 10.159 a 10.161, programó y validó la parte 2a entre las 21:42 y las 23:02, en una sola ventana de Flutter, y la entregó sin commit. No empezó la 2b.
+
+**Lo que trae:** las filas canceladas (P1), «también llena» (P4), las equivalencias guardadas (P3), el destino final en `LOC+83` (P2) y la hoja (O-147-2 y O-147-3), con los cuatro cambios de la 10.160. Son 13 archivos de `lib/`, las dos líneas de la versión (`1.0.3+12` y `1.0.3.0`), 77 pruebas nuevas en cinco archivos, con su soporte y su accesorio, cuatro archivos de pruebas que ya existían, tres herramientas y la parte «Entrega 2 · Parte 2a» de `docs/T147-RESULTADOS.md`.
+
+**Lo que Yov comprobó contra la carpeta y la evidencia** (`build/t147/e2a/`):
+- **las rutas.** Contra `adbbefd`, por su blob, cambian 19 archivos y el informe, y hay 9 nuevos: son las 29 de su bloque y ninguna más. `pubspec.lock`, `lib/main.dart`, los dos congelados y los tres archivos que tenía que evitar no cambian. Ninguna de las 29 está entre las 39 rutas que separan a `sprint-4` de `v1.0.2`;
+- **la suite y `analyze`, después del último cambio.** El último archivo es de las 22:30 y las corridas van de las 22:50 a las 22:55: `+2357: All tests passed!`, sin omitidas ni fallidas, y «No issues found!», en la carpeta y en la copia limpia. Los 28 archivos del manifiesto de la copia limpia tienen la huella que tienen hoy en la carpeta. **El piso de `t147-piloto4` sube de 2280 a 2357.** Al mezclar con `sprint-4` se esperan 2470, que son 2393 más 77; se comprueba entonces;
+- **las rojas contra `v1.0.2`:** fallan 20, 11, 10, 11 y 8, y pasan 4, 3, 3, 5 y 2. Son 60 y 17;
+- **las cifras del caso** (`caso-2a.json`): las de la 10.159, todas. Y lo que era cuenta ya está corrido:
+  - 408 cargas registradas, 137 por su número y 271 vacíos asignados, sin ningún conflicto;
+  - la salida, con 709 contenedores, **470 `LOC+83`** y ningún `LOC+13`;
+  - **408 de 408 cargas con el código ISO del plan,** 16 de ellas vacíos en una celda de otro código de su tipo;
+  - la herramienta compara el texto de la salida con el plan, no consigo misma;
+- **la 1.0.2 abre lo que guarda la nueva.** El listado del caso, con sus 11 códigos declarados en la clave nueva `typeFamilies`, leído por el código de `v1.0.2`, da sus cifras de siempre: 135 de 172, 23 grupos, cuadran 7, y 17 con datos distintos;
+- **el corpus:** los trece `.edi` y `LISTADO_A08.xlsx`, iguales. Yov leyó aparte ese listado: su columna MARCHAMO viene vacía y su CONTENIDO no trae ninguna de las tres notas;
+- **la medición:** las 18 corridas de `medicion.json` son las de la tabla, y las horas de sus pasos dicen que la última serie se alternó de verdad. Con la CPU frenada, de tocar la celda a la hoja dibujada: 151 a 156 ms con la 1.0.2, y 153 a 159 ms con la 2a;
+- **nombres y matrículas reales:** ninguno en las 29 rutas. El listado guardado de las pruebas es sintético;
+- ningún `// ignore:` nuevo y ninguna dependencia nueva.
+
+**El código, leído entero:** el diff de los trece archivos de `lib/`, unas 1 270 líneas nuevas. Los cuatro cambios están como se aprobaron:
+1. **La cancelación** sale de una sola expresión, `ExportListRow.cancellationNote`: CANCEL con sus formas, «ROLEADO» y «YA EMBARCADO», con femenino y plural, enteras, sobre el texto en mayúsculas y sin tildes, en MARCHAMO y, si no está, en CONTENIDO. Se calcula de lo que la fila ya guarda: el listado no gana ninguna clave por esto.
+2. **Una fila cancelada no se ofrece, pero se carga con motivo.** La búsqueda la deja fuera, salvo que se escriba su OR o el final de su matrícula. La revisión de la carga suma un aviso que pide motivo y no bloquea. El conflicto «cancelado en el listado» lo deriva cada equipo, igual si la carga fue antes de la revisión que la cancela.
+3. **El código ISO de la salida** sale de un solo lugar, `OperationPlan.shippedType`: el del plan, si es del grupo del tipo de la fila; si no, el de la fila, como hasta la 1.0.2.
+4. **Un código del plan, un solo tipo.** Mientras haya un choque, «Confirmar e importar» queda apagado y la pantalla dice cuáles son.
+
+Además:
+- lo declarado en «también llena» viaja dentro del listado, que sube a la nube como texto en trozos. Las reglas de Firestore (`docs/T130-firestore.rules.propuesta`) validan el nombre, la huella y el tamaño de cada fuente, no las claves del listado: **no hay que tocarlas;**
+- los tres valores nuevos de enumeraciones (el conflicto, el aviso de la revisión y el origen «revisión anterior») no se guardan en ninguna parte: una 1.0.2 no se los encuentra;
+- la hoja deja de ordenar por su cuenta. El orden lo da `rowsFor`: primero el grupo de la celda y después los demás, por OR.
+
+**Las tres confirmaciones que pidió Timonel:**
+1. **«Un código del plan, un solo tipo»: su lectura es la buena.** Lo que no puede pasar es que un código del plan caiga en dos grupos. Dos tipos del listado con el mismo código principal son un solo grupo y no chocan; chocan cuando un código lo reclaman dos principales distintos. Así, un listado que usa dos nombres para el mismo tipo se sigue pudiendo importar.
+2. **«Guardada en este dispositivo» sale en el próximo viaje.** En una segunda importación de la misma operación manda la revisión anterior del listado, que es la fila 2 de la tabla que Carlos aprobó (E2-P3). Es lo correcto: lo que la oficina eligió para esta operación viaja con el listado y vale en todos los equipos.
+3. **Las cuatro pruebas que ya existían.** Yov las leyó línea por línea, y ninguna se afloja:
+   - las dos de T-132 ganan las esperas de `LOC+83` y la nota en «no cargaron», y no pierden ninguna;
+   - las dos referencias de la hoja de la entrega 1 llevan el desempate por OR y el largo, que es justo lo que la 2a cambia a propósito;
+   - la de T-73 fijaba que lo guardado mandaba, que es lo que el hallazgo 3 de la 10.85 pidió quitar.
+
+**Lo que Yov miró en pantalla:** 31 de las 174 capturas, 23 del recorrido del teléfono de día y ocho de los otros cinco. Timonel había mirado cinco de las definitivas. Dicen lo que dice el informe:
+- el resumen, con las 40 canceladas y sus cuatro cuentas;
+- las tres propuestas repartidas, la tarjeta de las 11 celdas y el cruce con sus 14 grupos;
+- la hoja por OR, sin cancelados y sin lo que no cabe, igual en la Web y en Windows;
+- el OR 156 al buscarlo, con «Cancelado en el listado: pide motivo»;
+- el vacío 40HC en la celda 45G0, sin motivo y «Cargado»;
+- la revisión que cancela el OR 1 ya cargado, su celda en «Revisar», su línea en Conflictos y la salida con su aviso.
+
+**Lo que nadie ha visto todavía en pantalla,** y va primero en la aceptación:
+- **cargar una fila cancelada con su motivo.** El recorrido la busca y no la carga. Tampoco toca, antes de cargarlo, un lleno que el plan trae y el listado cancela. Las dos cosas están probadas como regla, no miradas;
+- el «Destino final» en el detalle del contenedor; el mensaje de un código que dos tipos declaran; la nota sin reconocer, y quitar una equivalencia guardada;
+- un teléfono de verdad. No se probó en el iPhone ni en el Honor: queda para la prueba corta de la 1.0.3.
+
+**Dos observaciones nuevas.** No detienen la aceptación; van con la parte 2b:
+- **O-147-7 · La tarjeta de las celdas sin dueño sale antes de tiempo, y es larga en el teléfono.**
+  - Mientras quedan tipos pendientes, cuenta como «sin dueño» las celdas que esos tipos van a llenar. Con el caso dice 95 celdas en 12 códigos, diez con «Ningún tipo del listado se le parece.», hasta que la oficina elige los seis pendientes. Entonces quedan las 11 de verdad.
+  - A 360 dp, con seis códigos, pasa de una pantalla: las tres fichas de cada código no caben en una línea. Lo dice Timonel.
+  - Yov propone que salga cuando no quede ningún tipo pendiente, y con fichas más cortas.
+- **O-147-8 · Tres textos que no cuadran:**
+  - el resumen del listado dice «202 filas traen POT y POD distintos» y cuenta las canceladas; la salida dice 169, que son las que se cargan;
+  - el avance dice «41 filas canceladas, que no se cargan» cuando una de ellas está a bordo y sale en Conflictos;
+  - la página de la salida dice «1 conflictos vigentes». Este es de antes de la 2a.
+
+**Lo que sigue:**
+1. Carlos: dos commits, la parte 2a en `t147-piloto4` y esta decisión en `sprint-4`, y la carpeta `baystream-qa-r4` en la punta nueva.
+2. GLM acepta la parte 2a, en un chat nuevo (10.137).
+3. Con su dictamen, Yov escribe el arranque de la parte 2b, con D13 (10.161) y las observaciones.
+
+**Siguen pendientes de Carlos:** O-120-5 (10.154); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113). Las copias de `%TEMP%\t147-e2a\` (410 MB) y las de `%TEMP%\t147-e2\` (2.9 GB) se pueden borrar cuando termine la entrega 2.
+
+### 10.163 · T-147, entrega 2, parte 2a: GLM la acepta sin hallazgos nuevos y Yov lo comprobó contra su carpeta; dos observaciones más, y empieza la parte 2b (21-nov, 08:30)
+
+**Carlos corrió los tres bloques de la 10.162** (00:19): la parte 2a quedó en `t147-piloto4` (`1c2d86d`), la decisión en `sprint-4` (`2363d64`) y `baystream-qa-r4` en la punta nueva. **GLM aceptó la parte 2a en un chat nuevo: «PASA, sin hallazgos nuevos».** Su informe es `docs/t147/entrega2a/aceptacion-glm.md`, todavía sin commit. Su evidencia está en `build/t147/glm-e2a/` y va de las 00:23 a las 02:16, por la hora de sus archivos.
+
+**Lo que Yov comprobó contra la carpeta y la evidencia:**
+- **solo entra el informe.** `baystream-qa-r4` es `1c2d86d` en sus 2140 archivos, por su blob, y lo único nuevo sin ignorar es el informe. Sus dos copias limpias son lo que dice: la «después» es la punta, y la «antes», `v1.0.2` con las cinco pruebas nuevas, su soporte y su accesorio;
+- **la suite y `analyze`:** `+2357: All tests passed!`, en una sola corrida de la copia limpia (00:27), sin omitidas ni fallidas; «No issues found!» en la copia y en la carpeta;
+- **las rojas contra `v1.0.2`:** fallan 20, 11, 10, 11 y 8, y pasan 4, 3, 3, 5 y 2. Las 17 que pasan, sacadas de sus registros, son las que nombra el informe;
+- **las cifras del caso:** su `C-otra.json` es, byte por byte, el `caso-2a.json` de Timonel, y lo generó su copia limpia a las 00:33. Su cuenta aparte es un programa de Python sobre el texto de la salida y sobre el Excel, leído sin el lector del producto. Yov lo leyó, y cuenta lo que dice:
+  - 709 bloques en el plan y en la salida, 470 `LOC+83` y ningún `LOC+13`;
+  - los 301 contenedores de paso, con su grupo igual byte por byte;
+  - las 137 cargas con número y las 271 asignadas, con el código ISO del plan; las 271, en una celda reservada;
+  - 169 cargas con `LOC+83` detrás de `LOC+11`, con el POD del Excel, y 239 sin él;
+- **el corpus:** entre `antes.json` y `despues.json` cambian ocho valores, y los ocho son de `LISTADO_A09.xlsx`. Los trece `.edi` y `LISTADO_A08.xlsx`, iguales;
+- **las sondas:** su salida dice lo que el informe. La expresión reconoce las doce notas y deja cinco sin reconocer; la 1.0.2 abre lo que guarda la punta y deriva su bitácora sin excepción; los cinco casos de la salida, y «también llena»;
+- **los recorridos:** los nueve de la Web y el de Windows terminan en «fin», sin errores de Flutter, y los de la Web, sin peticiones cortadas. Los cuatro del `recorrido2a` traen 29 capturas y la hoja en el mismo orden. El conductor de GLM es el de Timonel con 433 líneas más, las de su escenario: del original no cambia ninguna;
+- **la medición:** las seis corridas son las de su tabla, y sus horas dicen que se alternaron, de las 01:57 a las 02:01, con la CPU frenada, a 360 × 800. De tocar la celda a la hoja dibujada: 187 a 206 ms con la 1.0.2, y 197 a 210 ms con la 2a;
+- **nombres y matrículas reales:** ninguno en el informe. Las matrículas van como «‹matrícula›»;
+- **en `%TEMP%`** no quedó ninguna copia del caso ni ningún perfil de Chrome.
+
+**Lo que Yov miró en pantalla:** 22 de las 31 capturas de los seis casos que nadie había visto (10.162), y seis de sus recorridos. Dicen lo que dice el informe:
+- **el vacío cancelado** (OR 156) no sale en la hoja. Al buscarlo, sale con «Cancelado en el listado: pide motivo»; se carga con su motivo; la celda queda en «Revisar», con su línea en «Conflictos · 1», y la salida lo avisa. Al deshacer la carga, la hoja vuelve a ser la misma: la captura de antes y la de después son idénticas;
+- **el lleno que el plan trae y el listado cancela** (OR 1): su celda dice «Revisar» antes de cargarse, y el diálogo pide motivo;
+- **«Destino final»** en el detalle: SAJED en el lleno y BRPNG en el vacío;
+- **el código que declaran dos tipos:** el mensaje al pie, con los dos tipos, y «Confirmar e importar» apagado;
+- **la nota sin reconocer,** en rojo y con su OR;
+- **lo guardado en el dispositivo:** la tarjeta con 16, «Quitar», 15, y «Y 1 de puerto, que ya no se usa.»
+
+**Con esto queda visto lo que la 10.162 dejó sin mirar,** menos el teléfono de verdad, que es de la prueba corta de la 1.0.3.
+
+**Lo que Yov suma al informe de GLM:**
+- **O-147-9, nueva: en el teléfono, cuando la carga pide motivo, el campo del motivo no está a la vista.** Yov lo vio en dos capturas de GLM (`glm-a-03` y `glm-b-04`).
+  - A 360 × 800, el diálogo enseña el aviso «Pide motivo…» y «Confirmar carga» apagado. Pero «Motivo (obligatorio)» queda debajo de «Hora», «Fecha» y «Marchamo», fuera de la pantalla: hay que desplazar el diálogo para encontrarlo. GLM leyó el rótulo en los controles, no en la imagen.
+  - No nace con la 2a: es el orden del diálogo desde que una carga pide motivo (`loading_controls.dart:696-742`). Pero la 2a suma un caso en que el muelle lo va a necesitar.
+  - Yov propone que, cuando la carga pide motivo, su campo vaya justo debajo del aviso que lo pide.
+- **El teclado, en su medición.** El criterio era la hoja al tocar la celda, y se cumple. Pero dos de sus tres corridas «después» tardan más al abrirse el teclado: 899 y 916 ms, contra 786 a 795 ms de las tres «antes». La tercera «después» dio 770 ms. El informe trae los números y no los comenta. La serie alternada de Timonel no muestra diferencia: 648 a 667 ms contra 654 a 664. Con tres corridas no se puede decir más. Se mide en la 2b, que es donde cambia el teclado (P6).
+- **La observación del lápiz** (5.3 de su informe), **precisada: O-147-10.**
+  - Al cambiar con el lápiz el código principal de un tipo, los demás «también» se conservan (`export_list_cross_checker.dart:89-98`). El que se pierde es el código que deja de ser principal: sus celdas vuelven a la tarjeta de las celdas sin dueño. En la sonda de GLM no quedó ninguno porque el único declarado pasó a ser el principal.
+  - Yov propone que el código que deja de ser principal se quede como «también» cuando el plan lo respalda. Es la regla de la 10.160: manda el plan.
+- **Dos detalles.** Las dos capturas del código que declaran dos tipos son la misma imagen, la del pie: el aviso de arriba de las equivalencias no quedó capturado. Yov lo había leído en el código (10.162). Y en `%TEMP%` quedan, además de las tres carpetas que dice el informe, 16 archivos sueltos: los registros que ya copió a su evidencia y tres de compilación.
+
+**La parte 2a queda aceptada.** El piso de `t147-piloto4` es 2357. No se publica sola: la 1.0.3 lleva las dos partes (10.160).
+
+**La parte 2b,** que programa Timonel en el mismo chat:
+- **lo aprobado** (10.160 y 10.161), en este orden: la matrícula repetida (P5); abrir otra operación después de cerrar una del mismo buque, viaje y puerto (P8 a); la huella del viaje (P6); las agencias y sus secciones (O-147-4), con D13, y el aviso de la celda sin matrícula mal formada (O-147-5);
+- **P8 a), con una suma de Yov: también con el mismo archivo.** La regla de la propuesta abre una operación nueva cuando el archivo es otro. Con el mismo archivo se sigue cayendo en la cerrada, y eso deja sin salida a quien ensaya con el archivo de verdad y cierra, o cierra por error. También a la prueba corta de la 1.0.3: la laptop ya cerró BUQUE HOTEL · VIAJE009A con ese mismo plan, así que lo que dijo la 10.160 solo vale con esta suma. La cerrada se sigue viendo, con una acción a la vista para empezar una operación nueva con esos planos. Si no cabe, Timonel lo dice antes de programarla y Yov prepara el caso con otro viaje;
+- **las observaciones:** O-147-7 y O-147-8 (10.162), O-147-9 y O-147-10. O-147-6 sigue fuera: va con el frente de usabilidad, y se lleva las líneas de resumen que GLM vio recortadas a 360 dp;
+- **la medición,** en tres bancos (`v1.0.2`, la 2a y la 2b), alternados y con la CPU frenada: cuánto baja el teclado con la huella, y si la 2a lo dejó más lento;
+- la versión no cambia: `1.0.3+12`.
+
+El mensaje de arranque está en el documento del proyecto `BayStream_T147_e2b_arranque_21nov.md`.
+
+**Lo que sigue:**
+1. Carlos: tres bloques. El informe de GLM, a `t147-piloto4`; la carpeta de Timonel, a esa punta, y esta decisión, en `sprint-4`. Después, el mensaje de arranque a Timonel.
+2. Timonel programa la 2b. Mientras tanto, ningún otro agente corre Flutter.
+3. Yov la revisa contra la carpeta y el caso; GLM la acepta en un chat nuevo (10.137).
+4. La lista de publicación de la 1.0.3, con las dos partes.
+
+**Siguen pendientes de Carlos:** O-120-5 (10.154); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+**El disco de la laptop está al 94 %,** con 65 GB libres. De T-147 hay unos 16 GB en `%TEMP%`:
+- se pueden borrar ya las copias de GLM: las de esta aceptación (`t147-glm2a-*`, unos 11 GB) y las de la entrega 1 (`t147-glm`, 0.7 GB);
+- cuando termine la entrega 2, las de Timonel: `t147-e2` (2.9 GB), `t147-e2a` y `t147` (0.4 GB cada una).
+
+### 10.164 · T-147, entrega 2, parte 2b: Yov la revisó contra la carpeta y el código se sostiene; una comprobación no corrió la versión que dice, y con otro archivo la operación cerrada deja de verse sin aviso: corrección corta antes de la aceptación (21-nov, 12:10)
+
+**Carlos corrió los tres bloques de la 10.163** (09:21): el informe de GLM quedó en `t147-piloto4` (`912daac`), la carpeta de Timonel en esa punta y la decisión en `sprint-4` (`5d25a46`). **Timonel entregó la parte 2b a las 11:23,** sin commit: 32 rutas sobre `912daac`, con su informe en `docs/T147-RESULTADOS.md` («Entrega 2 · Parte 2b», E2b-0 a E2b-17).
+
+**P8 a), las tres decisiones de Timonel, que Carlos confirmó** («Sí, así quedan», 11:33): la operación nueva lleva los planos y no el listado, que se importa de nuevo; al empezarla, la cerrada deja de verse en ese equipo, y el diálogo lo dice antes; y se distingue de la cerrada por una fecha posterior al cierre, sin guardar nada nuevo.
+
+**Lo que Yov comprobó contra la carpeta y la evidencia** (`build/t147/e2b/`):
+- **las rutas:** son 32 por su blob contra `912daac`, 26 que cambian y 6 nuevas, y ninguna más. No cambian `pubspec.yaml`, `pubspec.lock`, `lib/main.dart`, los congelados, `firestore.rules`, `DESIGN.md` ni los tres archivos que Timonel evita. Ninguno de los 23 de `lib/` está entre los 14 de `lib/` que separan `sprint-4` de `v1.0.2`;
+- **la suite y `analyze`:** `+2412: All tests passed!`, en una sola corrida, sin omitidas ni fallidas, en la carpeta (11:16) y en la copia limpia (11:19); «No issues found!» en las dos. Todo, después del último cambio de `lib/` (10:37). La copia limpia es `912daac` con los 31 archivos de código, iguales a los de la carpeta;
+- **las rojas:** con el informe en JSON de cada corrida, fallan 10, 9, 1 y 6 de las 40 contra `v1.0.2`, y 12 de las 15 contra la punta de la 2a. Ninguna es de compilación;
+- **el caso:** los 268 valores de `caso-2a.json` salen iguales en `caso-2b.json`, uno por uno. Los 23 nuevos son los del informe: 2 agencias, con 334 (141, 6 y 187) y 53, y 61 en «AGREGADOS»; 169 filas que se cargan con POT y POD distintos, y 33 canceladas; el lápiz, con los 14 grupos cuadrando;
+- **el corpus:** los trece `.edi` y `LISTADO_A08.xlsx` leen igual que en la 2a y que en `v1.0.2`. `LISTADO_A09.xlsx` cambia solo en las agencias y en la huella de sus filas guardadas;
+- **la medición:** las 30 corridas son las de su tabla, alternadas por la hora de sus carpetas, con la CPU frenada ÷ 4 y a 360 × 800. Medianas del teclado, con la 1.0.2, la 2a y la 2b: 664, 666 y 379 ms en la serie 1, y 999, 1005 y 498 ms en la serie 2. De tocar la celda a la hoja: 159, 158 y 134 ms, y 215, 211 y 168 ms. Una de las 30 no corrió lo que dice: va abajo;
+- **los recorridos:** las ocho corridas terminan en «fin», sin errores de Flutter. Las seis de la Web usaron un perfil nuevo y cargaron el programa del banco final, que se compiló después del último cambio;
+- **el código:** Yov leyó entero el cambio de `lib/` (833 líneas que entran y 89 que salen), las cinco pruebas nuevas y la que cambia. Ningún `// ignore:` y ninguna dependencia nueva. En `tool/` solo entran líneas: el instrumento de la medición no se tocó;
+- **nombres y matrículas reales:** ninguno en las 32 rutas;
+- **en `%TEMP%`** no quedó nada del caso ni ningún perfil de Chrome.
+
+**Lo que Yov miró en pantalla:** 29 de las 81 capturas, entre ellas las diez de la nube. Dicen lo que dice el informe:
+- **el listado:** «448 filas en 2 agencias», cada agencia con sus secciones y «AGREGADOS» aparte; «169 filas que se cargan traen POT y POD distintos (y 33 canceladas)». La tarjeta de las celdas sin dueño, con sus seis códigos y las tres fichas de cada uno en una línea, a 360 dp. El lápiz: 40HC queda en 45G0, con «También llena: 45G1»;
+- **el motivo:** en los tres casos, el aviso, «Motivo (obligatorio)» y «Confirmar carga» se ven sin desplazar a 360 × 800, de día y de noche, y en Windows;
+- **los textos:** el detalle de la celda, sin la frase que sobraba; el avance, con «40 no se cargan y 1 está a bordo»; la salida, con «1 conflicto vigente»;
+- **la matrícula repetida:** la ficha en su línea, sobre el resumen; la bahía con 148.2 t; la primera celda responde «Matrícula repetida»; la segunda se carga como cualquier lleno, y la salida lo avisa con las dos celdas. En la Web y en Windows;
+- **la nube, contra el emulador:** «Publicar operación» apagado, con su «No se publica: …»; la cerrada, con «Empezar una operación nueva» y su diálogo; la operación nueva, antes y después de publicarla; otro archivo, que entra como operación nueva, y «No se agrega: …», con su botón apagado.
+
+**Lo que Timonel pidió mirar, y queda como está:**
+- **las tres pruebas de la entrega 1 que cambian** (`test/t147_listado_test.dart`): afirmaban la regla que la 10.161 cambió. Ahora fijan la nueva, y ninguna se afloja en lo demás;
+- **los dos textos que no son los de la propuesta:** «Celda reservada sin matrícula: «…»», que empieza así para que el resumen lo cuente como un caso también en la 1.0.2, y la ayuda del motivo, «Viaja con el movimiento.»;
+- **el lápiz, con la salvedad que eligió Carlos:** el código anterior no se queda como «también» si otro tipo ya lo tiene de principal;
+- **la ficha del plan repetido,** en una línea propia a 360 dp.
+
+**Lo que Yov encontró, 1: «la 1.0.2 abre lo que guarda la 2b», en pantalla, no corrió la 1.0.2.**
+- El banco de la Web lleva un *service worker*, que guarda el programa en el perfil de Chrome. Cuando se sirve otra compilación en el mismo puerto y con el mismo perfil, la primera carga corre la compilación guardada, que es la anterior, mientras Chrome instala la nueva por detrás.
+- Así salió la comprobación de E2b-9. Se sirvió el banco de `v1.0.2` sobre el perfil que había preparado la 2b, pero la app arrancó antes de que el servidor entregara `main.dart.js`, y la consola empieza con «Loading from existing service worker.», con la versión del banco de la 2b (`entre-versiones/la-102-abre-lo-de-la-2b`: `servidor.log` y `consola.log`). **Lo que corrió fue la 2b.**
+- Pasó igual en una corrida de la medición: la primera de la 2a en la serie 1, la de 985 ms. Corrió el programa de la 1.0.2 mientras se instalaba el de la 2a. El informe la explica como «el paso lento de la máquina», y no lo es.
+- **Las otras 29 corridas corrieron lo que dicen,** y se ve en sus registros. En la serie 1, la primera corre el banco que preparó el perfil, y desde la tercera cada carga actualiza el programa antes de arrancar. En la serie 2, cada banco tiene su perfil.
+- **Lo que se sostiene:**
+  - el teclado baja a la mitad con la huella, y la hoja no quedó más lenta: las diez corridas de la 2b y las diez de la 1.0.2 valen;
+  - la 2a no dejó el teclado más lento que la 1.0.2. Sin la corrida mal rotulada, su mediana de la serie 1 sigue en 666 ms, contra 664; en la serie 2, 1005 contra 999;
+  - la comprobación «con el código» sí vale: el listado que guarda la 2b, leído con el código de `v1.0.2`, da los mismos 41 valores que daba con lo que guardaba la 2a.
+- **Lo que queda sin ver:** la 1.0.2, de verdad, abriendo en pantalla un almacén que guardó la 2b.
+- **La medición de GLM en la 2a** (10.163) compartió un solo perfil entre sus seis corridas y no guardó esos registros. Por la misma causa, una de las seis tuvo que correr el otro banco, y sin esos registros no se puede saber cuál. Sus dos corridas lentas de la 2a (899 y 916 ms) siguen sin explicación. Las corridas válidas de Timonel, que son más, no muestran diferencia, y la 1.0.3 sale con la huella.
+- **Regla desde hoy:** cada compilación del banco, con su perfil nuevo. Una corrida de la Web vale si el `main.dart.js` que cargó la página es el de la carpeta que se sirve. `tool/t147_web.py` lo va a comprobar.
+
+**Lo que Yov encontró, 2: con otro archivo, la operación cerrada deja de verse sin que nadie lo avise.**
+- Con el botón «Empezar una operación nueva» hay un diálogo que lo dice. Es lo que Carlos confirmó.
+- Hay otro camino. Con la operación cerrada, confirmar otro BAPLIE del mismo buque, viaje y puerto abre una operación nueva sin preguntar: es la regla de D14 (10.160). Desde ahí, ese equipo enseña la nueva, y la cerrada no se puede volver a ver en él: la app enseña una operación por escala, no tiene un selector y nada borra la nueva. Sus datos siguen guardados, en el equipo y en la nube.
+- **El caso que preocupa:** la oficina cierra, guarda el BAPLIE de salida y lo abre en la misma laptop para revisarlo. Es otro archivo de la misma escala. Al confirmarlo, la operación cerrada, con su avance y su salida, deja de verse en la laptop. La 1.0.2 rechazaba ese archivo con un mensaje, sin cambiar nada.
+- Yov lo leyó en el código, y no se corrió. La búsqueda del previo solo mira operaciones abiertas (`OperationSources.lookup`), y `OperationSources.save`, con la operación cerrada y otro BAPLIE, crea la nueva.
+- Cuando Yov le dijo a Carlos «Sí, así quedan», miraba el botón. Esto no lo había visto.
+- **Yov propone una sola puerta.** Con la operación cerrada, otro BAPLIE no abre nada: se rechaza, como ya se rechaza otro listado, y el mensaje manda a «Empezar una operación nueva», que avisa. Con la nueva empezada, ese archivo entra a ella por el camino de siempre. De paso, la nueva conserva el otro plano de la cerrada, que por este camino hoy no pasa. Cambia la regla de D14 en ese punto: **lo decide Carlos.**
+- **O-147-11, nueva:** ver una operación cerrada después de empezar otra de la misma escala, con un selector en «Nube y cuenta». Es otra tarea, para después de la 1.0.3. Mientras tanto, lo dice el manual: antes de empezar otra, se guarda de la cerrada lo que haga falta.
+
+**Detalles:**
+- en el `recorrido2b`, las capturas `09-salida` y `10-salida-avisos` son la misma imagen en las cinco corridas;
+- en «Asignar vacío», con dos avisos, el diálogo se desplaza para enseñar el motivo, y la cabecera con el OR queda fuera de la vista. El segundo aviso nombra el OR;
+- «AGREGADOS» seguido de otra sección, sin filas en medio, contaría como agencia. En el caso no pasa;
+- sigue O-147-6: «Reservas libres: primero las de su grupo.» se monta sobre el rótulo «Celda reservada». Lo anota Timonel.
+
+**Lo que nadie ha visto en pantalla todavía,** y va primero en la aceptación:
+- **el muelle frente a la operación nueva.** El recorrido del emulador fue solo como oficina. Falta, con las dos cuentas: el muelle ve la cerrada con su mensaje y sin botón, se une a la nueva, y su movimiento llega a ella;
+- **la 1.0.2, de verdad,** con lo que guardó la 2b; y un muelle en la 1.0.2 frente a la operación nueva, que Timonel leyó en el código;
+- **Descarga con la matrícula repetida:** solo tiene pruebas de widget;
+- **la nube a 360 × 800** y de noche: el recorrido fue a 1920 × 1080 y de día;
+- **el teléfono de verdad,** que es de la prueba corta de la 1.0.3.
+
+**La parte 2b queda revisada y entra a `t147-piloto4` como la entregó Timonel.** El piso de la rama es 2412. Nada de lo programado se rehace: lo que falta es corregir una evidencia y, si Carlos lo aprueba, un ajuste.
+
+**Antes de la aceptación, una corrección corta de Timonel,** en el mismo chat:
+1. P8 a): otro archivo en una escala cerrada ya no abre una operación sola. **Solo si Carlos lo aprueba.** Si no, se queda como está y GLM lo mira como observación;
+2. «la 1.0.2 abre lo que guarda la 2b», repetida con la 1.0.2 corriendo de verdad, y una nota en E2b-9 y en E2b-6 del informe que diga qué corrió;
+3. `tool/t147_web.py` comprueba qué programa cargó la página, y la corrida falla si no es el de la carpeta que se sirve;
+4. los detalles, si salen baratos.
+
+El mensaje está en el documento del proyecto `BayStream_T147_e2b_revision_21nov.md`.
+
+**Lo que sigue:**
+1. Carlos: dos bloques. La parte 2b, a `t147-piloto4`, y esta decisión, en `sprint-4`. Después, el mensaje a Timonel, con el punto 1 o sin él.
+2. Timonel corrige. Mientras tanto, ningún otro agente corre Flutter.
+3. Yov revisa la corrección y prepara el prompt de GLM con esa punta.
+4. GLM acepta la parte 2b en un chat nuevo (10.137).
+5. La lista de publicación de la 1.0.3, con las dos partes.
+
+**Siguen pendientes de Carlos:** O-120-5 (10.154); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+**El disco de la laptop** está al 93 %, con 73 GB libres: las copias de GLM ya no están. Quedan las de Timonel, para cuando termine la entrega 2: `t147-e2` (2.9 GB), `t147-e2b` (0.8 GB), `t147-e2a` y `t147` (0.4 GB cada una), y `build\windows` de su carpeta (9.6 GB).
+
+### 10.165 · T-147, entrega 2, parte 2b: la corrección de la 10.164, revisada por Yov; después de cerrar hay una sola puerta, con el botón siempre a mano, y el arnés ya dice qué programa corre; pasa a la aceptación de GLM (21-nov, 13:00)
+
+**Carlos corrió los dos bloques de la 10.164** (12:13): la parte 2b quedó en `t147-piloto4` (`f71675c`) y la decisión en `sprint-4` (`ffc6d59`). **Y aprobó el ajuste de P8 a):** le pasó a Timonel el mensaje de la corrección entero, con su punto 1.
+
+**Timonel encontró un hueco en la propuesta de Yov antes de programarla,** como se le pidió:
+- el botón «Empezar una operación nueva» solo salía con el plano de la operación cerrada abierto. Quien abre la app y elige el archivo nuevo ve el rechazo, va a «Nube y cuenta» y lee «Abre un plano con su escala confirmada para ver su operación.», sin botón. Yov había dado por hecho que ahí se vería la cerrada, y no: sin la escala confirmada no hay operación a la vista;
+- **Carlos eligió «Botón siempre a mano»,** con una precisión de Yov. Al final de «Nube y cuenta» va una lista de las operaciones cerradas de ese equipo que no tienen sucesora, la más reciente primero, cada una con su buque, viaje, puerto y fecha de cierre, y su botón. El muelle no la ve, y la cerrada que ya se ve arriba no sale dos veces.
+
+**Timonel entregó la corrección a las 12:39,** sin commit: siete rutas y su informe, sobre `f71675c` (E2b-18 de `docs/T147-RESULTADOS.md`, con dos notas en E2b-6 y E2b-9).
+
+**Lo que quedó:**
+- **una sola puerta.** Con la operación cerrada, otro BAPLIE de la misma escala se rechaza y no guarda nada, igual que otro listado. El aviso dice: «La operación de esta escala ya está cerrada y sus BAPLIE no cambian: este archivo no se guardó. Para trabajar la escala otra vez, pulsa «Empezar una operación nueva» en «Nube y cuenta» y confirma este archivo de nuevo. En el muelle no se empieza: únete a la que publique la oficina, en «Operaciones abiertas en la nube».» Con la nueva empezada, el archivo entra a ella, que conserva el otro plano de la cerrada;
+- **el botón, siempre a mano:** «Operaciones cerradas en este dispositivo», al final de «Nube y cuenta», como la eligió Carlos. Empezada desde ahí, dice «Operación nueva, en este dispositivo. Abre o confirma su plano para trabajar en ella.» No es el selector de O-147-11: no deja ver una cerrada después de empezar otra;
+- **el arnés de la Web** (`tool/t147_web.py`) borra el *service worker* y su caché antes de cargar, sin tocar el almacén de la app. Anota en `navegador.json` la huella del `main.dart.js` que cargó la página y la del que se sirve, y la corrida falla si son distintas;
+- **«la 1.0.2 abre lo que guarda la 2b»,** repetida, y ahora sí con la 1.0.2;
+- **los dos detalles:** la segunda captura de la salida enseña «Avisos de la salida», y «AGREGADOS» seguido de otra sección ya no cuenta como agencia.
+
+**Lo que Yov comprobó contra la carpeta y la evidencia** (`build/t147/e2b/correccion/`):
+- **las rutas:** son 8 por su blob contra `f71675c`, y ninguna más. `pubspec.yaml`, `pubspec.lock` y los tres archivos que Timonel evita no cambian;
+- **la suite y `analyze`:** `+2418: All tests passed!`, en una sola corrida, sin omitidas ni fallidas, en la carpeta (12:28) y en la copia limpia (12:31); «No issues found!» en las dos. Todo, después del último cambio (12:23). La copia limpia es `f71675c` con los siete archivos, iguales a los de la carpeta;
+- **las rojas:** con el informe en JSON, fallan 7 de las 27 pruebas de los dos archivos contra `f71675c`, y son las que dice Timonel: las dos que cambian de regla, la de agregar, la de «AGREGADOS» y tres de la lista. Ninguna es de compilación;
+- **el caso:** los 291 valores de `caso-2b.json` salen iguales;
+- **el arnés:** Yov leyó el cambio. De sus cuatro corridas de prueba sobre un mismo perfil, tres cargan el programa que se sirve; la que conserva el *service worker* carga el de la otra compilación y sale con «ALTO»;
+- **la 1.0.2, de verdad:** el `main.dart.js` que cargó la página es el del banco de `v1.0.2`, por su huella. Abrió lo que guardó la 2b corregida: Carga y la hoja desde 018-10-88, con los OR 250, 251, 252…, sin errores de Flutter. Y da la razón a la 10.164: sin frenar la CPU, el teclado tardó 147 ms con la 1.0.2 de verdad, y 80 ms en la corrida de la mañana, que era la 2b;
+- **el código:** Yov leyó entero el cambio (123 líneas que entran y 31 que salen en `lib/`) y sus pruebas. Ningún `// ignore:` ni dependencia nueva;
+- **en pantalla:** siete capturas. El rechazo, con su aviso entero; la lista de las cerradas, con su tarjeta y su botón; el diálogo; la operación nueva, antes de abrir su plano y con «Fuentes: llegada · carga»; la 1.0.2 con la hoja del listado guardado, y la salida con sus avisos;
+- **nombres y matrículas reales:** ninguno. **En `%TEMP%`,** nada del caso ni perfiles de Chrome.
+
+**La corrección queda revisada y entra a `t147-piloto4`.** El piso de la rama es 2418.
+
+**Lo que Yov anota:**
+- **O-147-12, nueva: el aviso del rechazo es largo y dura cuatro segundos.** Lo dijo Timonel. Son 58 palabras en el aviso del pie, que se va solo (`avisoDelViaje`, 4 s): no da tiempo de leerlas. En el teléfono puede quedarse en su texto corto, con «Ver». Y en el recorrido de Timonel, después del rechazo la app queda en el inicio: ahí, «confirma este archivo de nuevo» quiere decir abrirlo otra vez.
+  - Yov propone que un aviso con texto largo dure diez segundos, como ya dura el de los parámetros conservados (T-61), y que el mensaje diga «ábrelo de nuevo».
+  - No detiene la aceptación: va con lo que encuentre GLM, antes de publicar.
+- **El BAPLIE de salida no se puede mirar en una escala cerrada** sin empezar otra operación. Es lo que hacía la 1.0.2. Mirar un archivo sin operarlo es de O-147-11.
+- **Dos detalles.** Si el arnés no puede leer el cuerpo de la primera respuesta de `main.dart.js`, sigue con la siguiente, y tendría que fallar. Y `test/t147e2b_otra_operacion_test.dart` todavía dice que compila contra `v1.0.2`: desde la corrección llama a `startNew`, que la 1.0.2 no tiene. Sus rojas contra `v1.0.2` son las de la versión de `f71675c`, 9 de 11.
+
+**La parte 2b pasa a la aceptación de GLM,** en un chat nuevo, sobre la punta corregida. Primero, lo que nadie ha visto en pantalla:
+- **el muelle frente a la operación cerrada y a la nueva,** contra el emulador y con las dos cuentas;
+- **la oficina que cierra y abre el BAPLIE de salida** en el mismo equipo;
+- **Descarga con la matrícula repetida;**
+- **la nube a 360 × 800,** con el aviso del rechazo a ese tamaño;
+- un muelle en la 1.0.2 frente a la operación nueva, si queda sesión.
+
+Y la medición, otra vez, con el arnés corregido: los tres bancos, cada uno con su perfil.
+
+El prompt está en el documento del proyecto `BayStream_T147_e2b_aceptacion_21nov.md`.
+
+**Lo que sigue:**
+1. Carlos: tres bloques. La corrección, a `t147-piloto4`; `baystream-qa-r4`, a esa punta, y esta decisión, en `sprint-4`. Después, el prompt a GLM, en un chat nuevo.
+2. GLM acepta. Mientras tanto, ningún otro agente corre Flutter.
+3. Yov comprueba la aceptación contra su carpeta. Si hace falta, una corrección corta, con O-147-12.
+4. La lista de publicación de la 1.0.3, con las dos partes.
+
+**Siguen pendientes de Carlos:** O-120-5 (10.154); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+### 10.166 · T-147, entrega 2, parte 2b: GLM la acepta sin hallazgos nuevos y Yov lo comprobó contra su carpeta; su medición se hizo sin el listado y su informe se corrige antes del commit; Carlos decide si la 1.0.3 sale con esta punta (21-nov, 18:40)
+
+**Carlos corrió los tres bloques de la 10.165** (13:04): la corrección quedó en `t147-piloto4` (`528ea3b`), `baystream-qa-r4` en esa punta y la decisión en `sprint-4` (`2176280`). **GLM aceptó la parte 2b en un chat nuevo: «PASA, sin hallazgos nuevos».** Su informe es `docs/t147/entrega2b/aceptacion-glm.md`, todavía sin commit, y su evidencia está en `build/t147/glm-e2b/`. Trabajó de las 13:04 a las 15:14 y de las 17:54 a las 18:07, por la hora de sus archivos.
+
+**Lo que Yov comprobó contra la carpeta y la evidencia:**
+- **solo entra el informe.** `baystream-qa-r4` es `528ea3b` en sus 2147 archivos, por su blob, y lo único nuevo sin ignorar es el informe;
+- **la suite y `analyze`:** `+2418: All tests passed!`, en una sola corrida de la copia limpia (13:11), sin omitidas ni fallidas; «No issues found!» en la copia y en la carpeta;
+- **las rojas:** contra `v1.0.2` fallan 10 de 17, 1 de 2, 7 de 11 y 9 de 11; contra la punta de la 2a, 12 de 15, y la corrección, contra `f71675c`, 7 de 27. Ninguna es de compilación. Los 7 de 11 del listado, que nadie había corrido, son los que esperaba Yov;
+- **las cifras del caso:** su JSON trae los 291 valores del de Timonel, uno por uno, y los 268 de su propio archivo de la 2a. Su cuenta aparte es un programa de Python sobre el Excel, leído sin el lector del producto. Yov lo leyó, y da 448 filas; 334 (141, 6 y 187), 53 y 61; y 202 con POT y POD distintos, 33 de ellas canceladas;
+- **el corpus:** cambia solo `LISTADO_A09.xlsx`, de 5 «agencias» a 3 entradas;
+- **los recorridos:** los cinco de Timonel y los dos de Descarga terminan en «fin», sin errores de Flutter ni peticiones cortadas, cada uno con un perfil nuevo y con el programa que se servía, por su huella. El conductor de GLM es el de la punta con 74 líneas más, las de su escenario: del original no cambia ninguna;
+- **las sondas** de los puntos 18 y 19: su salida dice lo que el informe;
+- **nombres y matrículas reales:** ninguno en el informe. **En `%TEMP%`** no queda ninguna copia de los archivos del caso; de los perfiles, abajo.
+
+**Lo que Yov miró en pantalla:** 31 de las 44 capturas del emulador y 6 de los recorridos. Dicen lo que dice el informe:
+- **el muelle, con la operación cerrada:** «Publicada y cerrada» y «Se sigue viendo, solo para mirar. Si la oficina publica otra operación de esta escala, únete a ella desde «Operaciones abiertas en la nube».», sin el botón y sin la lista de las cerradas;
+- **el rechazo:** en el teléfono, el aviso sale entero, en siete líneas y sin «Ver»; en la laptop, en dos. La app queda en el inicio;
+- **la oficina:** «Operaciones cerradas en este dispositivo», con la más reciente primero y sin repetir la que se ve arriba; el diálogo; la tarjeta, que desaparece al empezar, y la operación nueva, antes y después de publicarla;
+- **el muelle, en la nueva:** se une, encuentra Carga sin nada registrado, con 408 pendientes, y su carga llega al avance de la oficina;
+- **el BAPLIE de salida:** se rechaza con la operación cerrada, que sigue en «Recientes» con lo registrado. Con la operación nueva empezada, entra;
+- **la matrícula repetida, a 360 × 800:** «Publicar operación» apagado y «No se publica: …» entero. A ese tamaño caben también la operación cerrada con su botón y el diálogo;
+- **Descarga con la matrícula repetida:** la ficha en su línea; la primera celda responde «Matrícula repetida», y la otra se descarga.
+
+**Con esto queda visto lo que la 10.165 pidió mirar,** menos un muelle en la 1.0.2 frente a la operación nueva.
+
+**La medición de GLM no se hizo como dice su informe.**
+- Su guion le pasó al arnés el número de la vuelta donde iba el perfil. Las quince corridas usaron cinco perfiles nuevos, `1` a `5`, cada uno compartido por los tres bancos de su vuelta. Los tres perfiles que preparó, con el listado importado, no se usaron.
+- **Se midió sin el listado:** en las quince, la hoja abrió sin filas.
+- **Lo que sí vale:** cada corrida cargó el programa que se servía, por su huella. El arnés corregido hizo su trabajo.
+- Sus medianas, con la 1.0.2, la 2a y la 2b: el teclado, 910.5, 927.9 y 435.1 ms; de tocar la celda a la hoja, 163.5, 164.2 y 116.6 ms; una tecla, 89.5, 89.9 y 47.7 ms.
+- **Lo que se sostiene:** el teclado baja a la mitad, ahora también sin el listado, y la 2a no lo dejó más lento. Con el listado, la medición sigue siendo la de Timonel (10.164): el teclado, 664 contra 379 ms y 999 contra 498; la hoja, 159 contra 134 y 215 contra 168.
+- **No se repite.** Lo que falta medir es el teléfono, con el listado importado: va en la prueba corta de la 1.0.3.
+
+**Otras seis cosas del informe que no son como dice.** Ninguna cambia el dictamen:
+- el paso 11.d dice «con el plano de la cerrada abierto», y sus capturas son desde la tarjeta de la lista, con el inicio a la vista. El camino del plano abierto está en las capturas de Timonel (10.164);
+- en Descarga dice que «Por bajar» queda en 0. En la imagen pasa de 2 a 1, con 1 bajado: leyó otro campo de su registro;
+- «En tres líneas» dice 26 de 40 rojas contra la 1.0.2. Sus registros dan 27 de 41;
+- la tabla de horas no sale del reloj. Pone la medición de 15:40 a 16:00, y fue de 15:02 a 15:14. Entre las 15:14 y las 17:54 no hay ningún archivo, y la sonda se escribió al volver. Fueron unas dos horas y media, no 4 h 25 min;
+- dice que `%TEMP%` quedó sin perfiles. Quedan los 24 del arnés, en `%TEMP%\t147\perfiles` (1.0 GB). La carpeta `caso\` que nombra ya no está, y es lo correcto;
+- el banco de Windows, que es el punto 24, no se corrió y el informe no lo nombra. Y el muelle en la 1.0.2 es el punto 23, no «H.23».
+
+**El informe se corrige antes del commit,** como el de la entrega 1 (10.155): una revisión de texto, en el mismo chat de GLM, sin correr nada. El mensaje está en el documento del proyecto `BayStream_T147_e2b_aceptada_21nov.md`. Cuando llegue, Yov la comprueba y da el bloque del informe.
+
+**Lo que no se hizo:**
+- **las sondas de los puntos 20 a 22:** las secciones con hojas sintéticas, el lápiz y las versiones mezcladas. De eso queda lo de Timonel: sus pruebas, y la 1.0.2 abriendo lo que guarda la 2b (10.165);
+- **un muelle en la 1.0.2 frente a la operación nueva.** Sigue leído en el código. Por eso, todos los equipos van en la 1.0.3 antes de empezar una operación nueva;
+- **el banco de Windows.** La corrección no se ha corrido en Windows: la mira la prueba corta, en la laptop;
+- **a 360 × 800:** «No se agrega: …», y la tarjeta de las operaciones cerradas, que ninguna captura de ese tamaño enseña;
+- **la cuenta de los movimientos de la operación cerrada en la nube.** GLM reinició el emulador a media sesión y se perdió lo publicado. La de la nueva sí: un movimiento.
+
+**Lo que Yov anota:**
+- **O-147-12, con los datos de GLM.** El aviso del rechazo cabe entero en el teléfono y en la laptop: lo que falla es el tiempo. Son 58 palabras en cuatro segundos, y nadie las lee. En el muelle, además, la frase del medio no es para él. Pasa con cualquier aviso largo de la app, no solo con este.
+- **O-147-13, nueva: con la operación cerrada, Carga todavía deja registrar.** El muelle lee «solo para mirar», registra una carga y ve «Carga registrada». La nube la rechaza después: «1 rechazado: la operación ya estaba cerrada».
+  - Es la regla de T-143 (10.118) y viene desde la 1.0.1. Con el texto nuevo se nota más.
+  - Yov propone que el equipo que ya sabe del cierre no registre, y lo diga. Va con O-147-11, después de la 1.0.3.
+- **El BAPLIE de salida, abierto después de empezar la operación nueva, entra como su plan de carga:** «Fuentes: carga» y «Carga 1». Para mirar la salida de una escala cerrada no se empieza otra operación. Va al manual de la 1.0.3 y a O-147-11.
+- **Un detalle de antes:** el diálogo «La carga excede el perfil guardado» lista las posiciones una por una, y con 664 es una pared de números. Es igual en `v1.0.2`. A GLM le salió por el perfil de un plan sintético de tres contenedores. Va al frente de usabilidad.
+
+**La parte 2b queda aceptada.** El piso de `t147-piloto4` es 2418. Con la 2a (10.163), la entrega 2 de T-147 está completa.
+
+**Lo que decide Carlos: la 1.0.3 sale con esta punta, o con O-147-12 corregida.**
+- **Yov recomienda publicar esta punta.**
+  - GLM no encontró nada.
+  - El rechazo sale solo al abrir otro BAPLIE de una escala ya cerrada. La 1.0.2 también lo rechazaba, con un aviso de 23 palabras y los mismos cuatro segundos.
+  - «Nube y cuenta» enseña la operación cerrada y su botón sin límite de tiempo, y el manual lo va a explicar.
+  - O-147-12 va primero en el frente de usabilidad, como regla para todos los avisos largos.
+- **La otra opción:** una corrección corta de Timonel antes de publicar, en la que el aviso dura más y dice «ábrelo de nuevo». Cuesta otra vuelta, de medio día: Timonel, la revisión de Yov y una aceptación corta de GLM.
+
+**Lo que sigue:**
+1. Carlos: el bloque de esta decisión, en `sprint-4`, y el mensaje de la revisión a GLM, en su mismo chat. Y le dice a Yov cuál de las dos opciones.
+2. GLM corrige su informe. Yov lo comprueba y da los dos bloques que faltan: el informe, a `t147-piloto4`, y la carpeta de Timonel, a esa punta.
+3. Si se publica esta punta: la lista de publicación de la 1.0.3, con las dos partes. Su prueba corta repite el caso A09 en la laptop con «Empezar una operación nueva», y mira el teclado en el teléfono con el listado importado.
+4. Después de publicar: la decisión, `DESIGN.md` 17.7, el manual de la 1.0.3 y la mezcla a `sprint-4`. En la mezcla entran los dos detalles de la 10.165 y la regla del *service worker*, en `AGENTS.md`.
+
+**Siguen pendientes de Carlos:** O-120-5 (10.154); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+**El disco de la laptop** está al 93 %, con 68 GB libres. Cuando GLM termine su revisión se pueden borrar `%TEMP%\t147-glm2b` (1.1 GB) y `%TEMP%\t147\perfiles` (1.0 GB). Lo de Timonel, cuando termine la entrega 2: `t147-e2` (2.9 GB), `t147-e2b` (1.0 GB), `t147-e2a` y `t147\copias` (0.4 GB cada una), y `build\windows` de su carpeta (9.6 GB).
+
+### 10.167 · T-147, entrega 2: el informe de GLM de la parte 2b, corregido y ya en `t147-piloto4`; la lista de publicación de la 1.0.3, con `528ea3b` de candidata (21-nov, 19:25)
+
+**Carlos corrió el bloque de la 10.166** (18:53): la decisión quedó en `sprint-4` (`e1fcd76`). **Y le pasó a GLM el mensaje de la revisión.** De las dos opciones de la 10.166 todavía no ha dicho cuál: preguntó qué sigue después de publicar con esta punta. La lista queda escrita para esa opción, que es la que recomienda Yov, y Carlos decide al correr su bloque 1.
+
+**GLM corrigió su informe a las 19:06,** en el mismo chat y sin correr nada: 626 líneas, 43 174 bytes.
+
+**Lo que Yov comprobó:**
+- **solo cambió el informe.** `baystream-qa-r4` siguió igual a `528ea3b` en sus 2147 archivos, por su blob;
+- **los cambios, contra la versión anterior:** salen 73 líneas y entran 234, en 15 lugares, y todos son de los siete puntos pedidos. El dictamen, las cifras del caso y la evidencia no cambian;
+- **los siete puntos dicen ahora lo de sus archivos:** la medición, como fue, sin el listado y con los perfiles por vuelta; el paso 11.d, por la tarjeta de la lista; «408 pendientes», en la captura que lo enseña; Descarga, con «Por bajar 1 · Bajado 1»; 27 de 41 rojas; las horas, de sus archivos, y lo que no se hizo, con el banco de Windows y la tarjeta de las cerradas a 360 × 800;
+- **nombres y matrículas reales:** ninguno.
+
+**Una corrección a la 10.166:** los perfiles de Chrome que quedan en `%TEMP%\t147\perfiles` son 25, no 24. Yov contó mal, y GLM lo dijo.
+
+**Dos detalles de escritura del informe revisado, que quedan como están:** en la sección de la revisión, `%TEMP%` salió escrito `\TEMP@` en cuatro líneas; y el total de la tabla de horas, «2 h 35 min», queda diez minutos corto con sus propios tramos.
+
+**Carlos corrió los dos bloques del informe** (19:12): quedó en `t147-piloto4` (`8602770`, sobre `528ea3b`), y la carpeta de Timonel, en esa punta. El commit trae solo el informe, y es el revisado.
+
+**La lista de publicación de la 1.0.3** es `docs/piloto/PUBLICACION-1.0.3.md`: 759 líneas y 13 bloques de PowerShell. Sale de la de la 1.0.2 (10.155).
+- **Lo que publica:** `528ea3b`, con las dos partes de la entrega 2. Android `1.0.3` (12), la MSIX 1.0.3.0, el asistente 1.0.3.12 y la Web `1.0.3` (12). La mezcla se detiene si `t147-piloto4` trae código posterior a `528ea3b`, o si le falta alguno de los dos informes de GLM.
+- **La prueba corta, con el caso A09 contra Firebase de verdad,** en 14 pasos:
+  - empieza por «Empezar una operación nueva», porque la laptop ya cerró esa escala el 20-nov;
+  - mira el teclado en el iPhone y en el Honor con el listado importado, que la aceptación midió sin él. En el Honor no se ha mirado nunca;
+  - busca un vacío cancelado, que no se ofrece;
+  - termina con «Operaciones cerradas en este dispositivo» en la laptop: la corrección no ha corrido en Windows.
+- **La regla entre versiones:** todos los equipos pasan a la 1.0.3 antes de empezar una operación nueva de una escala cerrada.
+- **La vuelta atrás** es a la 1.0.2: `build\` se aparta entera en `build-1.0.2`, con su MSIX y su Web.
+
+**Lo que Yov comprobó para la lista:**
+- en la punta, `pubspec.yaml` dice `1.0.3+12` y `msix_version: 1.0.3.0`, y `pubspec.lock` no cambia;
+- en `proyecto-baystream`, ninguna de las 50 rutas de la entrega 2 está cambiada ni existe sin seguimiento: la mezcla no tiene dónde chocar. `build\` tiene lo de la 1.0.2, con la MSIX en la huella de su registro, y quedan 67 GB libres;
+- `sprint-4` (39 rutas desde la 1.0.2) y la entrega 2 (50) no comparten ninguna ruta;
+- las tres huellas de la Web en vivo que coteja el bloque 0.6 son las del registro del 20-nov;
+- los textos de la prueba corta salen de los registros de la aceptación y del código de la punta, no de memoria;
+- los 13 bloques pasaron por el mismo analizador de gramática de la lista anterior, con los mismos siete avisos falsos. **Yov no puede ejecutar PowerShell,** y el bloque 0.4 y los dos de la vuelta atrás no han corrido nunca.
+
+**Lo que Yov dejó preparado en el equipo:** en el escritorio, `BayStream_1.0.3_prueba_corta\`, con `CORPUS_A09.edi`, `LISTADO_A09.xlsx` y un `LEEME.txt` con los seis tipos por elegir. La copia de `SPRINT-4.md` de antes está en `%TEMP%\SPRINT-4.antes-10167.md`.
+
+**Lo que sigue:**
+1. Carlos: el bloque de esta decisión, con la lista, en `sprint-4`.
+2. Carlos decide. Si publica, sigue la lista de 0 a 7, con los tres clientes el mismo día. Mientras compila, ningún agente corre Flutter.
+3. Yov: el registro, la decisión de la publicación, `DESIGN.md` 17.7, el manual de la 1.0.3 y el tablero. Después, el bloque 8.2 de la lista mezcla `master` en `sprint-4`.
+4. La entrega 2 de T-120, con O-120-5 decidida. Su paso 0 corre la suite con T-120 y la entrega 2 de T-147 juntos: se esperan 2531 pruebas.
+
+**Siguen pendientes de Carlos:** O-120-5 (10.154); si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+**El disco de la laptop** está al 93 %, con 67 GB libres. GLM ya terminó: se pueden borrar `%TEMP%\t147-glm2b` (1.1 GB) y `%TEMP%\t147\perfiles` (1.0 GB). Lo de Timonel, cuando la 1.0.3 esté publicada.
+
+### 10.168 · Carlos decide no publicar todavía la 1.0.3: primero se avanza más; la entrega 2 de T-147 entra a `sprint-4` y sigue la entrega 2 de T-120 (21-nov, 19:55)
+
+**Carlos corrió el bloque de la 10.167** (19:44): la decisión y la lista quedaron en `sprint-4` (`8b20d99`). **Y decidió** (19:45): «Antes de publicar quiero que avancemos más, no que estemos publicando cosa por cosa; sigamos con lo que toque ahora».
+
+**Lo que cambia:**
+- **la 1.0.3 no se publica ahora.** `master` sigue en `v1.0.2`, y los tres clientes, en la 1.0.2;
+- **la próxima versión lleva más que la entrega 2 de T-147,** y sale de `sprint-4`, no de `t147-piloto4`. Cambia lo que decía la 10.160, que la entrega 2 salía sola como 1.0.3;
+- **la lista de la 10.167 queda escrita y no se usa como está.** Cuando se corte la versión, Yov la pone al día: la candidata, lo que trae y su prueba corta. Sus bloques y sus guardias sirven igual;
+- **la entrega 2 de T-147 entra ya a `sprint-4`,** con una mezcla de `t147-piloto4`. Así, lo que sigue parte de ella.
+
+**Lo que queda igual mientras lo publicado sea la 1.0.2:**
+- un piloto con un buque de verdad correría con la 1.0.2: las 40 filas canceladas contarían como carga, una escala cerrada no se podría volver a trabajar, y un plan con una matrícula repetida se publicaría;
+- sigue el aviso de la 10.159: no publicar y cerrar una operación con el archivo de verdad, como ensayo;
+- **si sale una escala para el piloto antes de terminar lo que sigue, se publica lo aceptado hasta ese día.** La lista sirve con cambiar la candidata.
+
+**La mezcla de `t147-piloto4` a `sprint-4`:**
+- entran las 50 rutas de la entrega 2 y el informe de GLM de la 2b (`8602770`). `sprint-4` cambió 39 rutas desde la 1.0.2, y ninguna es común (10.167): no tiene dónde chocar;
+- `pubspec.yaml` pasa a `1.0.3+12` en `sprint-4`;
+- **la suite con T-120 y la entrega 2 de T-147 juntos no se ha corrido.** Se esperan 2531 pruebas: las 2393 de `sprint-4` más 77 de la 2a y 61 de la 2b. Es el paso 0 de la entrega 2 de T-120, antes de tocar nada.
+
+**Con la mezcla, Yov pone la regla del *service worker* en `AGENTS.md`** («Implementación y verificación»): una corrida de la Web vale si el `main.dart.js` que cargó la página es el de la carpeta que se sirve (10.164). Va en el commit de esta decisión. **`DESIGN.md` 17.7,** con los textos de E2a-10.1, E2b-10.1 y E2b-18.8 del informe de Timonel, lo pone Yov en la vuelta siguiente: la entrega 2 de T-120 no toca esas pantallas.
+
+**Sigue la entrega 2 de T-120, el plano y la oficina,** que esperaba a T-147 desde el 20-nov (10.154). La programa Timonel en un chat nuevo, en `C:\Proyectos\baystream-rediseno`:
+- **lo aprobado** (10.148 y 10.154): el pellizco (O-119-1 y O-128-4), los segmentos del selector de modo en Windows (O2) y los dos monitores, con unos 30 minutos de Carlos; D9 precisada en `DESIGN.md` 18.5, con la prueba de la lista corta; la prueba de la Lista con una matrícula repetida, y O-120-4, el parpadeo de D9, que nadie ha mirado en pantalla;
+- **O-120-5,** que en el teléfono la fila «Carga especial» enseñe siempre sus tres chips: la decide Carlos al pasar el prompt. Yov la recomienda;
+- O-119-1 sigue con su condición: primero, una prueba que hoy falle. Si no sale roja, Timonel se detiene;
+- la acepta GLM 5.3 Flash, en Max, en un chat nuevo (10.137).
+
+El prompt está en el documento del proyecto `BayStream_T120_e2_arranque_21nov.md`.
+
+**Yov propone el corte de la próxima versión,** y lo decide Carlos:
+- **dentro:** la entrega 2 de T-147, ya aceptada; la entrega 2 de T-120; y una entrega 3 de T-147, corta, con lo que dejó la aceptación: el aviso largo y sus cuatro segundos (O-147-12), Carga que no registre en una operación que el equipo ya sabe cerrada (O-147-13) y los dos detalles de la 10.165. O-147-11, el selector de las operaciones cerradas, si Carlos lo quiere antes de publicar;
+- **fuera, para la siguiente:** RF-035 con T-115, que toca las reglas de Firestore, y los bloques 3 y 4.
+
+**Lo que sigue:**
+1. Carlos: dos bloques, en `sprint-4`. Esta decisión con `AGENTS.md`, y la mezcla de `t147-piloto4`. Después, el prompt a Timonel, con su respuesta a O-120-5.
+2. Timonel: el paso 0, con la suite de las dos tareas juntas, y la entrega 2 de T-120. Mientras tanto, ningún otro agente corre Flutter.
+3. Yov: `DESIGN.md` 17.7; después, la revisión de la entrega contra la carpeta y el prompt de la aceptación.
+4. La entrega 3 de T-147, si Carlos aprueba el corte, y la versión.
+
+**Siguen pendientes de Carlos:** si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+**El disco de la laptop** está al 93 %, con 67 GB libres. Ya se pueden borrar `%TEMP%\t147-glm2b` (1.1 GB) y `%TEMP%\t147\perfiles` (1.0 GB), de GLM, y lo de Timonel de la entrega 2: `t147-e2` (2.9 GB), `t147-e2b` (1.0 GB), `t147-e2a` y `t147\copias` (0.4 GB cada una), y `build\windows` de `baystream-t147` (9.6 GB).
+
+### 10.169 · T-120, entrega 2: entregada y revisada, coincide con la carpeta y pasa a la aceptación de GLM; la ayuda de los segmentos en Windows la decide Carlos, y los dos monitores quedan pendientes (22-nov, 00:10)
+
+**Carlos corrió los dos bloques de la 10.168** (21-nov, 22:14 y 22:15): la decisión con `AGENTS.md` quedó en `5f850e9`, y la mezcla de `t147-piloto4`, en `261ee4b`. Le pasó el prompt a Timonel, y con él **aprobó O-120-5**.
+
+**Timonel entregó la entrega 2 de T-120 a las 23:35,** sobre `261ee4b` y sin commit (`docs/T120-RESULTADOS.md`, «Entrega 2 · El plano y la oficina», E2.1 a E2.13). Carlos pasó su mensaje a las 23:40. Termina con una pregunta: «¿Cómo queda la ayuda de los segmentos en Windows?».
+
+**El paso 0, lo que nadie había corrido:** en una copia limpia de `261ee4b`, con T-120 y la entrega 2 de T-147 juntas, `analyze` da cero y la suite, 2531 de 2531, sin omitidas (22:17 a 22:19). La mezcla no trajo nada.
+
+**Lo que trae la entrega:**
+- **O-119-1, el pellizco en el cruce de caber a no caber.** La prueba salió roja antes de cambiar nada, y con el touchpad: 0.562 dp en horizontal, un paso después del cruce, y 0.740 dp en vertical, con la columna al fondo. La hipótesis se confirmó en su mecanismo: un `jumpTo` fuera del alcance medido arma una simulación que devuelve el desplazamiento al tope viejo antes de que se mida el nuevo. El cambio (`plan_drag_confirmation.dart`): hasta el tope medido, `jumpTo`; el resto, `correctPixels`. Las cinco pruebas dan ahora 0.000 dp (0.081 en ráfagas), y las 11 de T-119 siguen pasando.
+- **O-128-4, el pellizco y el foco.** `PlanZoomViewport` escucha el ciclo de vida y, al pasar a `inactive`, `hidden` o `paused`, suelta el pellizco del touchpad, la columna congelada y los contactos de la pantalla. Un gesto nuevo del touchpad cierra el que quedó abierto.
+- **O2, los segmentos del selector de modo.** En el árbol de Windows cada segmento dice su nombre una vez: «botón Destino», donde decía «botón Destino. Destino. El puerto de descarga de cada contenedor». **Windows no expone la pista** (`hint`), que es donde la propuesta ponía la ayuda (1.6.1): la ayuda ya no se oye ahí. Lo decide Carlos, abajo.
+- **O-120-4, el cuadro con la Lista arriba.** Se veía en Windows y en la Web. Ahora, al llegar desde una barra de Estadísticas, la Lista se dispone sin pintarse hasta que salta a su título.
+- **O-120-5:** en el teléfono, «Carga especial» enseña sus tres chips, sin «Ver las 3 cargas».
+- **D9, precisada en `DESIGN.md` 18.5,** con ocho pruebas de la lista corta y dos de la Lista con una matrícula repetida. Las diez pasan también contra `261ee4b`: fijan lo que ya estaba bien. La última tarjeta se ve entera, como leyó Yov en la 10.154.
+- **Cifras:** 27 pruebas nuevas, de las que 13 fallan contra `261ee4b`; la suite, 2558 de 2558, sin omitidas, y `analyze` en cero, en la carpeta y en una copia limpia. `pubspec.*` no cambia.
+
+**Lo que Yov comprobó contra la carpeta y la evidencia:**
+- **el árbol:** contra `261ee4b` cambian 7 archivos y hay 11 nuevos, los 18 de su bloque. No cambian `pubspec.*`, `lib/main.dart`, los congelados, `domain/`, `data/` ni los archivos de T-147, y no hay ningún `// ignore:`;
+- **los registros:** el paso 0 (`analyze`, de 22:17:05 a 22:17:23, y la suite, hasta las 22:19:48); `analyze` y la suite de la carpeta (23:25:52 a 23:28:08), y los de la copia limpia (23:28:34 a 23:30:54). El último cambio de código es de las 23:22:56, antes de todos ellos. El manifiesto de la copia limpia coincide con la carpeta en las 17 rutas, por su huella;
+- **las rojas,** cada una en su comprobación y ninguna de compilación: 5 de 8 del pellizco (dos de O-119-1 y las tres de O-128-4), 4 de 4 del selector y 4 de 15 de la Lista (las dos de O-120-5 y dos de las tres de O-120-4);
+- **el código:** los cuatro archivos de `lib/` hacen lo que dice el informe, y nada más. Nadie escucha con `addListener` los desplazamientos del plano, y `_dejarQuieto` solo corre cuando la escala cambió;
+- **O2 en Windows:** los dos árboles, de 500 líneas, difieren en 10: los cinco segmentos, en UIA y en MSAA. En los dos, la ayuda de UIA y la descripción y la ayuda de MSAA vienen vacías;
+- **O-128-4 en la app:** en Windows, en el banco de la punta el pellizco sigue abierto después de perder el foco y la rueda no mueve la columna (37.2 → 37.2); en el de la entrega se suelta y la mueve (37.2 → 137.2). En la Web se suelta igual; ahí la punta no se corrió;
+- **la Web:** en las siete corridas, el `main.dart.js` que cargó la página es el de la carpeta que se sirve, y cada una fue con su perfil. El `lib/` del banco es el de la carpeta, salvo un comentario;
+- **la pantalla:** Yov abrió las cuatro hojas de cuadros de O-120-4 y 9 de las 165 capturas. Antes, entre Estadísticas y el título sale un cuadro con el resumen del viaje, los botones y los filtros; después no sale, ni en Windows ni en la Web. A 360 × 800, las tres cargas van una por renglón, de día con la letra a 1.0 y de noche a 2.0. La lista corta de VELAG, a 360, y la de «Sin destino», a 1366 de noche, enseñan el título y sus dos tarjetas enteras. Con la matrícula repetida, el aviso «Matrículas repetidas en EQD: 1 contenedor · revisa esas celdas con quien hizo el plan» está arriba, en el resumen;
+- **nombres y matrículas reales:** ninguno en las 18 rutas.
+
+**Lo que la revisión deja anotado, y no detiene la aceptación:**
+- **O-119-1 quedó corregido en las pruebas, no visto en la app.** En el banco, con eventos sintéticos, la punta y la entrega dan las mismas cifras (0.52, 0.28 y 0.50 dp): el instrumento no las distingue. Y los 1.9 dp que midió Codex en Chrome (10.81) no se reprodujeron: el pellizco de la Web ya daba 0.000 en las pruebas. Lo dice un pellizco de verdad, con la mano de Carlos: el escenario `mano` del banco;
+- **`correctPixels`:** la documentación del SDK lo reserva para corregir durante la disposición. Aquí se usa justo antes del cuadro que vuelve a medir, y las pruebas lo fijan cuadro por cuadro. Se mira otra vez cuando cambie la versión de Flutter;
+- **O-120-4 cambia un cuadro con la Lista arriba por un cuadro con la columna vacía.** En la grabación de Windows ocupa dos cuadros, con el conductor capturando por dentro; sin esa captura no se midió. En ese cuadro la Lista tampoco está en el árbol accesible: lo dice el código, y nadie lo ha medido;
+- **la descripción emergente de los segmentos** sale ahora sobre el icono y sobre el rótulo, no sobre todo el segmento. Su prueba comprueba que está, no que salga al pasar el mouse, y no hay captura. En la Web no se midió qué recibe el lector;
+- **`test/t120_filtros_matriz_test.dart`** cambia por O-120-5: en el teléfono esperaba tres filas en dos líneas y ahora, dos. De sus seis casos rojos contra la punta no quedó registro;
+- **O-120-5 hace más alta la fila** con la letra a 1.0: tres renglones en vez de dos, unos 56 dp, según Timonel. Suma a O-120-2. Con las tres cargas en cero ocupa lo mismo;
+- **Android no se tocó ni se miró.** Y la corrida `windows/punta-foco`, que no terminó, no está en el informe;
+- **`DESIGN.md`:** además de 18.5 y de lo que decía 1.11 (14.6, 16.2 y 16.3), Timonel puso al día 18.3, que es de T-120 y describe la fila que O-120-5 cambia. Se acepta. 14.9 espera a los monitores;
+- **las horas,** por los archivos: de las 22:16 a las 23:35.
+
+**O-120-6 (nueva, P3) · La tarjeta de una matrícula repetida no lo dice.** Con un plan que trae una matrícula en dos celdas, la Lista enseña dos tarjetas, una por celda, cada una con su naviera y su posición. El título cuenta las celdas («Contenedores (12)»), y el aviso del lector está arriba, en el resumen. Ninguna tarjeta dice que su matrícula está repetida, y las dos llevan la misma clave; la lista es perezosa y se reconstruye bien, y la prueba lo fija. La anotó Timonel, que no lo toma como defecto: la Lista enseña lo que trae el archivo, y el plano marca las dos celdas desde T-147. Va con O-120-1, al bloque 4.
+
+**La ayuda de los segmentos en Windows: decide Carlos.**
+- **Lo que pasa:** la ayuda de cada modo («El puerto de descarga de cada contenedor», «Toca un contenedor o busca su OR para cargarlo») iba en la descripción emergente, y Windows la pegaba al nombre: por eso el nombre se oía dos veces, y por eso mismo se oía la ayuda. La propuesta la pasó a la pista, contando con que Windows la diera como descripción. No la da. Hoy, en Windows, la ayuda queda solo en la descripción emergente, con el mouse.
+- **Opción 1, la que recomienda Yov:** en Windows, la ayuda va una vez detrás del nombre: «Destino. El puerto de descarga de cada contenedor». Lo aprobado en la 10.148 era quitar la repetición, no la ayuda. Son cinco textos, y son lo que le dice a quien usa el lector qué enseña o qué hace cada modo. La 1.0.2, la publicada, sí los dice. Con «Acciones» (10.45) no se perdía nada: su descripción solo repetía el nombre. Es un cambio chico, y va en la corrección de esta entrega.
+- **Opción 2:** se queda como está, igual que «Acciones». Con el lector de Windows, la ayuda no se oye.
+- En las dos, lo medido es el árbol accesible, no un lector de pantalla hablando.
+
+**Los dos monitores siguen pendientes:** Carlos no pudo en esa sesión. `tool/t120_monitores.ps1` está listo. Yov lo leyó: solo abre el banco que se le da; exige que el banco, su almacén y el caso estén en `%TEMP%`, y escribe dentro de `build\t120\e2`. Falta compilar el banco en depuración, que ocupa unos 9 GB, y unos 30 minutos de Carlos, con Timonel en su mismo chat. En esa sesión cabe también el pellizco de verdad, en Windows y en Chrome.
+
+**Lo que sigue:**
+1. Carlos: dos bloques en `sprint-4`, la entrega de Timonel (18 rutas) y esta decisión; y uno en `baystream-qa-r4`, que pasa a la punta de `sprint-4`.
+2. GLM 5.3 Flash, en Max, en un chat nuevo: la aceptación, sobre esa punta (10.137). No espera a O2 ni a los monitores. El prompt está en el documento del proyecto `BayStream_T120_e2_revision_22nov.md`.
+3. Después, una sola corrección de la entrega 2, con Timonel en su mismo chat: lo que encuentre GLM, la ayuda en Windows si Carlos elige la opción 1, y los dos monitores, con Carlos. Mientras GLM acepta, Timonel no toca la carpeta.
+4. La entrega 3 de T-147, si Carlos aprueba el corte de la 10.168, y la versión.
+
+**`DESIGN.md` 17.7 sigue pendiente de Yov** (10.168). El archivo va en la entrega de Timonel, con su huella en el bloque: Yov lo edita cuando ese commit esté hecho.
+
+**Siguen pendientes de Carlos:** la ayuda de los segmentos en Windows; el corte de la próxima versión (10.168); los 30 minutos de los monitores; si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+**El disco de la laptop** está al 94 %, con 62 GB libres. `%TEMP%\t120-e2\`, de 13 GB, se queda hasta los monitores. Lo de T-147 que listaba la 10.168, unos 16 GB, ya se puede borrar.
+
+### 10.170 · T-120, entrega 2: aceptada por GLM, con un hallazgo nuevo (T120-E2-01, P3) que entra a la corrección; `DESIGN.md` 17.7, puesto (22-nov, 12:40)
+
+**Carlos corrió los tres bloques de la 10.169** (22-nov, 09:56): la entrega 2 de T-120 quedó en `sprint-4` (`7ace4b4`); la decisión, en `fcc8302`, y `baystream-qa-r4`, en esa punta. De la ayuda de los segmentos en Windows y del corte de la versión todavía no ha dicho nada.
+
+**GLM aceptó la entrega 2 de T-120** el 22-nov, de las 10:00 a las 11:28, en un chat nuevo (`docs/t120/entrega2/aceptacion-glm.md`, con su evidencia en `build/t120/glm-e2/` de `baystream-qa-r4`: 157 MB en 1072 archivos). **Su dictamen: PASA, con un hallazgo nuevo, T120-E2-01 (P3), que no detiene.**
+
+**Lo que GLM corrió y vio:**
+- la punta `fcc8302`, con las 18 rutas de la entrega en `7ace4b4`;
+- `analyze` en cero, en una copia limpia y en la carpeta, y la suite, 2558 de 2558 en una corrida, sin omitidas;
+- las 13 rojas contra `261ee4b`, cada una en su comprobación. Y las seis del teléfono de `test/t120_filtros_matriz_test.dart`, de las que no había registro: esperan dos renglones, y la punta de antes da tres;
+- cinco corridas en Windows y cinco en la Web, todas terminadas, sin errores ni textos que no caben. En la Web, cada una con el programa de la carpeta que se sirve;
+- O-120-5, D9 y la matrícula repetida, de día y de noche;
+- **O-120-4: ningún cuadro enseña la Lista arriba.** En la grabación de Windows, dos de los cuatro toques dejan uno y dos cuadros con la columna vacía, y en los otros dos la grabación tiene huecos. En la de Chrome sale un cuadro vacío en tres de los cuatro toques;
+- **O-128-4, con una pérdida de foco de verdad:** el pellizco se suelta y la rueda vuelve a mover la columna, en Windows y en la Web;
+- **O2:** los cinco segmentos, una vez, en UIA y en MSAA. Contra la punta de antes cambian los 10 renglones de esos segmentos y nada más, y la ayuda viene vacía;
+- **las sondas:** O-119-1 da 0.000 dp en pasos de 0.5 % y de 3 %, alejando desde el 300 %, en los topes, con la rejilla en su extremo y con la letra a 2.0. El ciclo de vida no lanza nada; la Lista nunca se queda sin pintar; y a 320 dp, y con la letra a 1.45, la fila de carga no se desborda;
+- **O-120-2, con la misma sonda en los dos lados:** la primera tarjeta queda 56.0 dp más abajo con la letra a 1.0 (de 1053.0 a 1109.0) y 66.6 con la letra a 2.0 (de 1964.6 a 2031.2). Es el renglón de O-120-5.
+
+**T120-E2-01 (P3) · Dos tarjetas con la misma clave rompen el rearme de la Lista.** Con una matrícula en tres celdas, el filtro de su naviera deja a la vista dos tarjetas de esa matrícula. Al soltarlo, la lista perezosa lanza una aserción del framework (`indexOf(child) > index`) y, detrás, otras dos. En release la aserción no corre, pero el orden de las tarjetas queda inconsistente. **Yov leyó la causa en el código:** `ContainersSliverList` le da a cada tarjeta la clave de su matrícula y la busca por ella (`findChildIndexCallback`); con una matrícula repetida, dos tarjetas comparten clave. Es la otra mitad de O-120-6, y la prueba de Timonel solo cubría el filtro que deja una de las dos. La salida es que la clave lleve la celda. **Entra a la corrección.**
+
+**Lo que Yov comprobó de la aceptación:**
+- `baystream-qa-r4` sigue igual a `fcc8302` en sus 2182 archivos, y lo único nuevo es el informe;
+- los registros dicen lo que el informe: la suite, `analyze`, las rojas (5 de 8, 4 de 4, 4 de 15 y 6 de 17) y las diez corridas, con sus capturas (30, 8, 12, 8 y 1) y su «fin»;
+- **en la Web corrió el mismo programa que probó Timonel:** el `main.dart.js` que compiló GLM tiene la huella del de Timonel. Sus perfiles de Chrome ya no están, y los de Timonel siguen;
+- el árbol de Windows de GLM es igual, línea por línea, al de la entrega de Timonel, y difiere del de la punta en 10;
+- Yov abrió dos hojas de cuadros y una captura: el toque 3 de Windows, con sus dos cuadros vacíos; el toque 1 de la Web, con uno, y la lista corta de VELAG a 1366. Dicen lo del informe;
+- las horas salen de sus archivos: de las 10:00:09 a las 11:28.
+
+**Cinco cosas del informe que no son como dice.** El dictamen y las cifras no cambian, y quedan anotadas aquí:
+- **la sonda corrió diez veces, y el informe cita la sexta** (`e/sonda-salida-6.txt`). En esa fallan tres pruebas: dos por errores de la propia sonda y la del hallazgo. La última, con las 20 en verde y las mismas cifras, es `e/sonda-salida-10.txt`;
+- **«un dedo vuelve a desplazar la rejilla» no lo comprobó nadie.** En el teléfono, después de perder el foco con dos dedos puestos, la sonda de GLM movió la rejilla 0.0 dp. GLM lo atribuye a su instrumento, y es lo probable: manda el arrastre en un solo paso. Pero la prueba de Timonel que lleva esa frase en el nombre tampoco arrastra: solo comprueba que la rejilla vuelve a ser desplazable. Va a la corrección;
+- **las hojas de cuadros de Windows no están en la evidencia.** El informe remite a `d/cuadros-web/`, que tiene las de la Web; las de Windows están en `%TEMP%\t120-glm2\cuadros-o1204\`. La grabación, `ventana.mkv`, sí está;
+- de MSAA, GLM midió la ayuda, no la descripción. La descripción la midió Timonel;
+- de la lista corta dice que el título queda «arriba». La captura lo enseña a media vista, con toda la lista a la vista, que es lo que pide D9.
+
+**Lo que GLM no hizo, y lo dice:** el banco sin la captura por dentro, a 60 cuadros; la descripción emergente con el mouse y el árbol de accesibilidad de Chrome, y Android. Eran opcionales. Sigue sin medirse qué recibe el lector en la Web, y dónde sale la descripción emergente.
+
+**Una incidencia de la máquina:** la primera compilación del banco de GLM falló, porque el SDK de C++ de Firebase quedó extraído a medias. GLM completó la extracción dentro de su copia, desde el zip ya descargado, y la segunda compiló. Ese SDK ocupa 8.5 GB extraído, en cada banco nuevo.
+
+**La entrega 2 de T-120 queda aceptada, con observaciones.** El piso de `sprint-4` es **2558**.
+
+**`DESIGN.md` 17.7, puesto.** Estaba pendiente desde la 10.168: lo que cambia en pantalla con la entrega 2 de T-147, en sus dos partes, con los textos de E2a-10.1, E2b-10.1 y E2b-18.8 del informe de Timonel. Yov cotejó contra el código de la punta cada texto entre comillas, y coinciden. Dos ajustes: la tercera ficha de la tarjeta de las celdas sin dueño es «No», como quedó en la 2b, y no «No: piden motivo»; y se suma lo que lee el muelle con la operación cerrada. Va en el commit de esta decisión.
+
+**Sigue la corrección 1 de la entrega 2 de T-120,** con Timonel, en su mismo chat:
+- **A · T120-E2-01:** la clave de la tarjeta, con su celda, y las pruebas con la matrícula en dos y en tres celdas;
+- **B · la ayuda de los segmentos en Windows,** una vez, detrás del nombre: la opción 1 de la 10.169. **La decide Carlos al pasar el prompt:** si no la quiere, borra ese punto;
+- **C · los dos monitores y el pellizco de verdad,** con unos 30 minutos de Carlos. Si no puede en esa sesión, Timonel entrega lo demás;
+- **D · lo que dejaron las dos revisiones:** que la prueba de los dos contactos arrastre de verdad; qué recibe el lector en la Web; dónde sale la descripción emergente, con el mouse, y cuántos cuadros dura la columna vacía de O-120-4 sin la captura por dentro.
+
+El prompt está en el documento del proyecto `BayStream_T120_e2_aceptada_22nov.md`. La corrección la acepta GLM, en un chat nuevo. Después, la entrega 3 de T-147, si Carlos aprueba el corte, y la versión.
+
+**Los bloques:** uno en `baystream-qa-r4`, con el informe de GLM, que sube a `sprint-4`; y uno en `baystream-rediseno`, que trae ese commit y sube esta decisión con `DESIGN.md`.
+
+**Siguen pendientes de Carlos:** la ayuda de los segmentos en Windows, al pasar el prompt; el corte de la próxima versión (10.168); los 30 minutos de los monitores; si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+**El disco de la laptop** está al 96 %, con 46 GB libres: la aceptación se llevó 16 GB. Ya se pueden borrar:
+- `%TEMP%\t120-glm2\`, de GLM, de 12 GB;
+- lo de T-147 que listaba la 10.168, unos 16 GB;
+- lo de la entrega 1 de T-120: `%TEMP%\t120-ram\`, de 3.3 GB, y sus copias (`t120-antes`, `t120-glm-*`, `t120-limpia-*`, `t120-e1c1-*` y `t120-cache-*`), cerca de 1.6 GB entre todas.
+
+`%TEMP%\t120-e2\`, de 13 GB, se queda hasta los monitores, que piden unos 9 GB más. Mejor borrar desde el Explorador: esas carpetas traen enlaces al caché de paquetes, y el Explorador borra el enlace, no lo enlazado.
+
+### 10.171 · T-120, corrección 1 de la entrega 2: entregada y revisada, coincide con la carpeta y pasa a la aceptación de GLM; el arrastre de una celda al perder el foco queda por comprobar (O-120-7) (22-nov, 15:10)
+
+**Carlos corrió los dos bloques de la 10.170** (22-nov, 12:37): el informe de GLM quedó en `b1d7dae`, y la decisión con `DESIGN.md` 17.7, en `1a7b03b`. Le pasó el prompt a Timonel con el punto B, y con eso **aprobó la ayuda de los segmentos en Windows,** la opción 1 de la 10.169. Del corte de la versión todavía no ha dicho nada.
+
+**D1 fue un hallazgo, a media corrección** (13:51). Timonel hizo que la prueba de los dos contactos arrastrara de verdad, en seis pasos, y el producto no se movió: después de dos contactos que nunca se levantan y una pérdida de foco, un dedo nuevo desplazaba la rejilla 0.0 dp. Lo dijo antes de corregirlo, como pedía el prompt. Yov recomendó corregirlo ahí mismo, con un tope de 30 minutos y una pista: cancelar esos contactos también en Flutter. Carlos eligió eso. **En la 10.170, Yov dio por probable que ese 0.0 fuera del instrumento de GLM. No lo era: el producto no se movía.**
+
+**Timonel terminó la corrección a las 14:40,** sobre `1a7b03b` y sin commit (`docs/T120-RESULTADOS.md`, «Corrección 1 de la entrega 2», C2.1 a C2.12). Carlos pasó su mensaje a las 14:48.
+
+**Lo que trae:**
+- **A · T120-E2-01, la clave de la tarjeta.** La prueba salió roja antes de cambiar nada con la matrícula en tres celdas, que es el caso de GLM, y **también con dos,** que es lo que traería un plan de verdad. Ahora la clave de cada tarjeta lleva su celda (`tarjeta-TSTU0000003-0020382`), y la Lista la busca por ella. Lo que se ve no cambia. La prueba va en su propio archivo: contra el código de antes deja el árbol roto, y hacía fallar a las que venían después.
+- **B · la ayuda de los segmentos en Windows.** En la app de Windows, el nombre de cada segmento lleva su ayuda una vez, detrás: «botón Destino. El puerto de descarga de cada contenedor». En las demás plataformas, también en la Web, la ayuda sigue como pista.
+- **D1 · un dedo vuelve a desplazar la rejilla.** Los contactos que siguen puestos al perder el foco se cancelan también en Flutter (`cancelPointer`, como hace el `Navigator` al cambiar de ruta). Con eso, el dedo nuevo mueve la rejilla 60 dp, igual que cuando el sistema cancela los contactos. El cambio tomó dos minutos, de las 14:05 a las 14:07. **Cambia el arrastre de una celda:** si la ventana pierde el foco a medio arrastre, ese arrastre ya no sigue. Va abajo, en O-120-7.
+- **D2 · lo que recibe el lector en la Web.** En el árbol de accesibilidad de Chrome, cada segmento es un `radio`, con su nombre una vez y la ayuda como descripción. En la Web la pista sí llega, y por eso ahí no cambia nada.
+- **D3 · la descripción emergente, con el mouse.** Sale sobre el icono y sobre el rótulo. Sobre el borde del segmento no sale. No se cambió.
+- **D4 · O-120-4, sin la captura por dentro.** La columna vacía dura dos cuadros de 60, unos 33 ms, en tres de los seis toques, y hasta tres en los otros, donde la grabación pierde cuadros. El código esperaba uno.
+- **C · los dos monitores y el pellizco de verdad siguen pendientes.** Carlos no pudo en esa sesión.
+- **Cifras:** la suite, 2563 de 2563 (2558 + 5), sin omitidas, y `analyze` en cero, en la carpeta y en una copia limpia. Contra `1a7b03b` fallan 8 de las 32 pruebas de los cuatro archivos. `pubspec.*` no cambia. El piso de `sprint-4` sigue en 2558 hasta que GLM acepte.
+
+**Lo que Yov comprobó contra la carpeta y la evidencia:**
+- **el árbol:** contra `1a7b03b` cambian 13 archivos y hay uno nuevo, los 14 de su bloque. De `DESIGN.md` cambian 14.6 y 18.4; 17.7 está intacta. No cambian `pubspec.*`, `lib/main.dart`, los congelados ni los archivos de T-147, y no hay ningún `// ignore:`. Las dos sondas temporales ya no están;
+- **los registros:** `analyze` y la suite de la carpeta (14:28:50 a 14:31:09), y los de la copia limpia (14:31:39 a 14:34:12). El último cambio de código es de las 14:22:05, antes de todos ellos. El manifiesto de la copia limpia coincide con la carpeta en sus 13 rutas, por su huella;
+- **las rojas,** cada una en su comprobación y ninguna de compilación: las tres de Windows del selector, las dos de T120-E2-01, las dos de la matrícula repetida y la de los dos contactos. Con dos celdas sale la misma aserción del framework que con tres;
+- **el código:** los tres archivos de `lib/` hacen lo que dice el informe, y nada más. En el repositorio, nadie más buscaba la clave vieja. La sonda de GLM, que está fuera, sí: busca `tarjeta-TSTU0000001`, y ya no la encuentra;
+- **B en Windows:** el árbol de la corrección y el de la entrega 2, de 500 líneas, difieren en 10: los cinco segmentos, en UIA y en MSAA;
+- **la Web:** en las dos corridas, el `main.dart.js` que cargó la página es el de la carpeta que se sirve, y cada una fue con su perfil nuevo. El `lib/` del banco es el de la carpeta. En el árbol de Chrome están los cinco segmentos, con el nombre y la descripción que dice el informe;
+- **D1:** antes del cambio, la sonda da 0.0 dp en la rejilla con dos contactos viejos, y 0.0 en la columna con uno solo. Después da 60 en sus ocho casos. Las 59 pruebas vecinas, las de T-119, las del pellizco y las del arrastre, siguen en verde;
+- **la pantalla:** Yov abrió seis imágenes. Con el filtro de LNB, en Windows a 1366 de día y en la Web a 360 de noche, se lee «Contenedores (4), naviera LNB», con las dos tarjetas de TSTU0000003 seguidas, en Fila 03 y en Fila 04. Al soltarlo, «Contenedores (13)», en su orden. En la hoja del mouse, la descripción sale sobre el icono y sobre el rótulo, y en los tres bordes que enseña, no. En la del toque 1, los cuadros 48 y 49 traen la columna vacía, y el 50, el título;
+- **las claves, en los pasos del conductor:** en Windows y en la Web, de día y de noche y en los dos tamaños, las tarjetas van en su orden, cada una con su celda, y sin errores de Flutter;
+- **nombres y matrículas reales:** ninguno en las 14 rutas;
+- **las horas,** por los archivos: de la primera roja, a las 13:41, al informe, a las 14:36.
+
+**O-120-7 (nueva, P3, por comprobar) · Un arrastre de celda cancelado puede tomarse como soltado.**
+- **Lo que dice el informe:** si la ventana pierde el foco a medio arrastre de una celda, el arrastre se cancela, y al soltar no sale nada ni se registra nada.
+- **Lo que Yov leyó, sin correrlo,** en el código de Flutter y en el del plano: Flutter avisa del final de un arrastre igual cuando se cancela que cuando se suelta (`onDragEnd`), y el plano no los distingue (`_PlanDragSource._soltar`, de T-122): toma como destino la celda que quedó bajo el puntero. Si es así, al perder el foco con el puntero sobre otra celda saldría en ese momento la hoja que confirma el movimiento, o el aviso de que no se puede, sin que nadie haya soltado.
+- **Lo que no pasa:** nada se guarda sin pulsar «Confirmar».
+- No sería nuevo del todo: es lo que ya haría cuando el sistema cancela un contacto. La corrección lo extiende a perder el foco.
+- La salida de la sonda con la que Timonel lo miró no quedó en la evidencia, y ninguna prueba de la suite fija este caso.
+- **Lo mide GLM en la aceptación,** con el puntero sobre otra celda, sobre la de origen y fuera de las celdas. Si se confirma, la salida es que un arrastre cancelado no proponga nada, con su prueba. Iría en la sesión de los monitores.
+
+**Lo que la revisión deja anotado, y no detiene la aceptación:**
+- **cancelar todos los contactos es lo prudente.** Cancelar solo cuando hay dos dejaría como estaba el caso de un contacto viejo, que no dejaba mover la columna;
+- **la clave nueva se repite si un archivo trae la misma matrícula dos veces en la misma celda.** El lector guarda los dos contenedores. Nadie lo ha probado: lo prueba GLM. Si falla, la clave lleva el identificador del contenedor, que es único;
+- **lo medido es el árbol accesible,** en Windows y en Chrome, no un lector de pantalla hablando;
+- **en `columna-vacia.json`, los campos que terminan en `_ms` traen marcas de cuadro,** de un sesentavo de segundo, no milisegundos. El informe las lee bien;
+- **el informe dice que las salidas de las dos sondas quedaron en la evidencia.** Está la del dedo; la del arrastre, no;
+- **O-120-4 queda como está:** dos cuadros con la columna vacía donde salía uno con la Lista arriba.
+
+**Lo que sigue:**
+1. Carlos: dos bloques en `sprint-4`, la corrección de Timonel (14 rutas) y esta decisión; y uno en `baystream-qa-r4`, que pasa a la punta.
+2. GLM 5.3 Flash, en Max, en un chat nuevo: la aceptación de la corrección. El prompt está en el documento del proyecto `BayStream_T120_e2c1_revision_22nov.md`. GLM pone al día su banco de `%TEMP%\t120-glm2\`, sin extraer otra vez el SDK de Firebase.
+3. Con Timonel, en su mismo chat, cuando Carlos tenga los 30 minutos: los dos monitores y el pellizco de verdad. En esa sesión entra lo que confirme GLM. Mientras GLM acepta, Timonel no toca la carpeta.
+4. La entrega 3 de T-147, si Carlos aprueba el corte de la 10.168, y la versión.
+
+**Siguen pendientes de Carlos:** el corte de la próxima versión (10.168); los 30 minutos de los monitores; si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+**El disco de la laptop** sigue al 96 %, con 44 GB libres. De lo que listaba la 10.170 no se ha borrado nada. **`%TEMP%\t120-glm2\` ahora se queda** hasta que GLM acepte la corrección: ahí está su banco. Lo demás de esa lista se puede borrar, desde el Explorador: lo de T-147, unos 16 GB, y lo de la entrega 1 de T-120, cerca de 5 GB. De `%TEMP%\t120-e2\`, de 13 GB, se quedan `banco\` y `caso\` para los monitores; lo demás se borra cuando GLM acepte.
+
+### 10.172 · T-120, corrección 1 de la entrega 2: aceptada por GLM, con O-120-7 confirmada y dos hallazgos nuevos (T120-E2-02 y T120-E2-03, P3); sigue la corrección 2 (22-nov, 17:25)
+
+**Carlos corrió los tres bloques de la 10.171** (22-nov, 15:21): la corrección 1 de Timonel quedó en `sprint-4` (`07d8236`); la decisión, en `ed1255e`, y `baystream-qa-r4`, en esa punta. Le pasó el prompt a GLM.
+
+**GLM aceptó la corrección 1** el 22-nov, de las 15:26 a las 16:22, en un chat nuevo (`docs/t120/entrega2/aceptacion-glm-c1.md`, con su evidencia en `build/t120/glm-e2c1/` de `baystream-qa-r4`: 8.5 MB en 120 archivos). Carlos pasó su mensaje a las 17:04. **Su dictamen: PASA, con dos hallazgos nuevos, los dos P3 y los dos de antes de la corrección. Y O-120-7 queda confirmada.**
+
+**O-120-7, confirmada: un arrastre de celda cancelado se toma como soltado.** GLM lo midió con una sonda sobre el arnés de T-105, con el dedo y con el mouse, en la punta y contra `1a7b03b`: 16 escenarios en cada lado.
+- **En la punta,** al perder el foco con el puntero sobre una celda válida sale en ese momento la hoja que confirma el movimiento, sin que nadie suelte. Sobre una celda que no lo admite, o sobre la de origen, sale el aviso. Fuera de las celdas no sale nada.
+- **Contra `1a7b03b`,** al perder el foco el arrastre seguía, y la hoja o el aviso salían al soltar. Con la cancelación del sistema ya salían al momento: eso viene de T-122, y la corrección lo extendió a perder el foco.
+- **En ningún caso se registró nada** sin pulsar «Confirmar», y un arrastre nuevo de la misma celda termina en su hoja.
+
+Es lo que Yov había leído en la 10.171. El informe de Timonel decía que al soltar no salía nada: es cierto, porque la hoja o el aviso ya habían salido antes, al perder el foco.
+
+**Lo que GLM corrió y vio, además:**
+- la punta `ed1255e`, con las 14 rutas de la corrección en `07d8236`;
+- `analyze` en cero, en una copia limpia, y la suite, 2563 de 2563 en una corrida, sin omitidas;
+- las 8 rojas contra `1a7b03b`, cada una en su comprobación: las dos de las claves, con la aserción de T120-E2-01; las tres de Windows del selector; las dos de la matrícula repetida, y la de los dos contactos, con 0.0 dp;
+- **D1:** después de dos contactos sin levantar, o de uno, y del ciclo de vida entero, un dedo nuevo mueve la rejilla y la columna 60 dp. El «up» de los contactos viejos no lanza nada, la rueda mueve la columna y un clic abre el detalle de una celda;
+- **la clave de la tarjeta:** con la matrícula en dos celdas de navieras distintas, y en cuatro celdas, hay una clave por tarjeta y la Lista se rearma sin errores;
+- **B en las demás plataformas:** en iOS, macOS y Linux la ayuda va como pista, igual que en Android;
+- **Windows:** tres corridas terminadas, sin errores de Flutter, con 20, 1 y 8 capturas. El árbol accesible cambia en 10 líneas contra el de la mañana, las de los cinco segmentos, y nada más;
+- **la Web:** tres corridas, con el programa de la carpeta que se sirve. En el árbol de Chrome, los cinco segmentos son `radio`, con la ayuda como descripción. La descripción emergente sale sobre el icono y sobre el rótulo, y sobre el borde no.
+
+**T120-E2-02 (P3) · Después de dos contactos y de perder el foco, un pellizco del touchpad no amplía.**
+- **Lo medido:** con dos contactos sin levantar y el ciclo de vida entero, un pellizco del touchpad deja la escala en 1.000. La rueda sí mueve la columna.
+- **No lo trajo la corrección:** contra `1a7b03b` falla igual, y además fallaba con un solo contacto, que la corrección arregló.
+- **La causa no está leída.** Con los mismos dos contactos cancelados directo, sin el ciclo de vida, el pellizco amplía: lo que lo deja así es el camino de perder el foco, no la cancelación.
+- Es una sonda de widgets, con eventos sintéticos y un solo paso de pellizco. En un equipo pide una pantalla táctil y un touchpad a la vez, y dos contactos que no se levanten: es raro.
+- **Va a la corrección,** primero con su prueba roja y su causa.
+
+**T120-E2-03 (P3) · Elegir en el buscador una matrícula repetida rompe el armado del Plano.**
+- **Lo medido:** con una matrícula en dos celdas del mismo nivel de una bahía, el buscador da dos resultados. Al elegir uno, el Plano lanza «Duplicate keys found». Contra `1a7b03b` pasa igual.
+- **La causa, leída por Yov en el código:** el buscador resalta por matrícula, y cada celda resaltada va dentro de un `_RevealPosition` con la clave de la matrícula (`bay_plan_view.dart`). Las celdas de un nivel son hijas de una misma fila, así que dos resaltadas comparten clave. Es la familia de T120-E2-01, en el Plano.
+- El plan de prueba de la matrícula repetida de T-147 tiene esa forma: 018-01-82 y 018-00-82.
+- En release la aserción no corre, y nadie ha mirado qué se ve ahí.
+- **Va a la corrección:** la clave, por contenedor.
+
+**Lo que Yov comprobó de la aceptación:**
+- `baystream-qa-r4` es igual a `ed1255e` en sus 2184 archivos, y lo único nuevo es el informe;
+- los registros dicen lo que el informe: `analyze`, la suite, las rojas (2 de 2, 3 de 7, 2 de 15 y 1 de 8), las tres corridas de Windows y las tres de la Web;
+- **la sonda de O-120-7,** leída: manda los eventos crudos, comprueba que el arrastre empezó, y mira la hoja, el aviso y la bitácora del arnés antes y después de soltar. Sus dos salidas dicen lo que dicen las tablas del informe;
+- **en la Web corrió el mismo programa que probó Timonel:** el `main.dart.js` que compiló GLM tiene su misma huella;
+- el árbol de Windows de GLM es igual, línea por línea, al de la corrección de Timonel;
+- el banco de GLM quedó con el `lib/` y el `tool/` de la punta, y sus perfiles de Chrome ya no están;
+- Yov abrió tres imágenes de GLM: la Lista con el filtro de LNB en Windows, de noche, y dos del mouse sobre el selector, en la Web. Dicen lo del informe;
+- las horas salen de sus archivos: de las 15:26 a las 16:22, y el informe, a las 16:26.
+
+**Tres cosas del informe que no son como dice.** El dictamen no cambia:
+- **«con la misma matrícula dos veces en la misma celda, la Lista enseña una tarjeta».** La sonda cuenta las tarjetas por su texto, y dos tarjetas iguales le cuentan como una. La Lista recibe los dos contenedores del lector, con la misma clave. Y el archivo de esa sonda trae solo esos dos, así que el filtro no mueve ninguna tarjeta, que es lo que rompía en T120-E2-01. **Ese caso sigue sin probar,** y va a la corrección;
+- **de T120-E2-02 dice que pasa «lo mismo con el ciclo corto».** La sonda define ese ciclo y no lo usa: ninguna salida lo dice;
+- **de T120-E2-03 dice que es una fila con la clave de la matrícula, y que los dos resultados llevan a lo mismo.** La evidencia trae solo la primera línea de cada error, y el segundo resultado se midió después de volver a montar la página, con errores de ese remonte. La causa es la que leyó Yov, arriba.
+
+Y en su mensaje, no en el informe, GLM dice que la salida de T120-E2-02 es la de O-120-7. No lo es: son dos cosas distintas.
+
+**Lo que GLM no hizo, y lo dice:** los dos monitores y el pellizco de verdad, que no eran suyos; Android, y un lector de pantalla hablando.
+
+**La corrección 1 de la entrega 2 de T-120 queda aceptada, con observaciones.** El piso de `sprint-4` sube a **2563**.
+
+**Sigue la corrección 2 de la entrega 2,** con Timonel, en su mismo chat. **La aprueba Carlos al pasar el prompt:**
+- **A · O-120-7:** un arrastre de celda cancelado no propone nada, ni la hoja ni el aviso, lo cancele el sistema o el plano al perder el foco. Con su prueba, que hoy no existe;
+- **B · las claves, por contenedor:** la del Plano (T120-E2-03) y, si la prueba de la misma celda falla, la de la tarjeta de la Lista;
+- **C · T120-E2-02:** primero la prueba roja y la causa. Se corrige si es chico; si no, Timonel lo dice antes de tocar nada;
+- **D · los dos monitores y el pellizco de verdad,** con unos 30 minutos de Carlos. Si no puede en esa sesión, Timonel entrega lo demás.
+
+No entra que cada resultado del buscador resalte solo su celda: hoy resalta la matrícula, en todas sus celdas. Va con O-120-6, al bloque 4.
+
+El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov.md`. La corrección 2 la acepta GLM, en un chat nuevo. Después, la entrega 3 de T-147, si Carlos aprueba el corte, y la versión.
+
+**Los bloques:** uno en `baystream-qa-r4`, con el informe de GLM, que sube a `sprint-4`; y uno en `baystream-rediseno`, que trae ese commit y sube esta decisión.
+
+**Siguen pendientes de Carlos:** el corte de la próxima versión (10.168); los 30 minutos de los monitores; si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+**El disco de la laptop** sigue al 96 %, con 43 GB libres. `%TEMP%\t120-glm2\`, de 12 GB, se queda hasta que GLM acepte la corrección 2. Ya se puede borrar, desde el Explorador: de `%TEMP%\t120-e2\`, todo menos `banco\` y `caso\`; lo de T-147, unos 16 GB, y lo de la entrega 1 de T-120, cerca de 5 GB.
+
+### 10.173 · T-120, corrección 2 de la entrega 2: entregada y revisada, coincide con la carpeta y pasa a la aceptación de GLM; T120-E2-02 queda como observación con su causa, y sale O-120-8 (22-nov, 20:35)
+
+**Carlos corrió los dos bloques de la 10.172** (22-nov, 17:40): el informe de GLM quedó en `6aaefa9`, y la decisión, en `f828860`. Le pasó el prompt a Timonel, y con eso **aprobó la corrección 2.** Del corte de la versión todavía no ha dicho nada.
+
+**La consulta de C, a media corrección** (18:37). Timonel leyó la causa de T120-E2-02 dentro de su tope y preguntó antes de tocar nada, como pedía el prompt. Dio tres salidas: un arreglo chico (que al perder el foco se cancelen todos los contactos de la ventana, con una ruta global de punteros), el arreglo de fondo, o dejarlo como observación. Carlos le pasó la pregunta a Yov desde el teléfono, con la laptop sin enlazar: Yov respondió con lo que tenía a mano, sin leer la carpeta, y no escribió nada en este archivo. **Recomendó dejarlo como observación,** con su causa, sus pruebas y una nota del arreglo de fondo, y Carlos eligió eso. Las razones:
+- el arreglo chico cierra solo una esquina rara, la de dos dedos puestos y perder el foco, y mete un efecto en toda la ventana, también en los teléfonos del muelle, sin medirlo;
+- el de fondo cambia el gesto táctil del plano, y eso pide una pantalla táctil de verdad.
+
+**Timonel terminó la corrección a las 19:58,** sobre `f828860` y sin commit (`docs/T120-RESULTADOS.md`, «Corrección 2 de la entrega 2», E2c2.1 a E2c2.12). Carlos pasó su mensaje a las 20:05.
+
+**Lo que trae:**
+- **A · O-120-7, corregida.** Un arrastre de celda cancelado ya no propone nada: ni la hoja ni el aviso, lo cancele el sistema o el plano al perder el foco. La celda que se arrastra va dentro de un `Listener`, que ve la cancelación antes que el arrastre; si el contacto se canceló, el plano no busca destino. `wasAccepted` no servía: también es falso con la regla de T-122. Soltar de verdad no cambia. La prueba nueva tiene 12 casos: el dedo y el mouse; sobre una celda válida, una que no lo admite y la de origen; y la cancelación del sistema y la pérdida de foco.
+- **B1 · T120-E2-03, corregida.** La clave de la celda resaltada es ahora de la celda y la matrícula (`revelar-0020382-TSTU0000003`). Con cualquiera de los dos resultados del buscador, el Plano se arma sin errores, en su bahía, con las dos celdas resaltadas, porque el buscador resalta por matrícula. Ninguna otra clave del Plano se puede repetir entre celdas hermanas.
+- **B2 · la misma matrícula dos veces en la misma celda sí rompía la Lista,** igual que T120-E2-01. La clave de la tarjeta lleva ahora también el identificador del contenedor, que el lector da a cada uno (`tarjeta-<matrícula>-<celda>-<id>`). La Lista enseña 13 tarjetas, contadas por elemento, y dice «Contenedores (13)»; con el filtro de LNB, «Contenedores (4), naviera LNB».
+- **C · T120-E2-02, sin tocar el código.** Queda como observación, con su causa, y de la misma causa sale O-120-8. Van abajo.
+- **D · los dos monitores y el pellizco de verdad siguen pendientes.** Carlos no pudo en esa sesión.
+- **Cifras:** la suite, 2586 de 2586 (2563 + 23), sin omitidas, y `analyze` en cero, en la carpeta y en una copia limpia. Contra `f828860` fallan 19 de las 48 pruebas de los seis archivos. `pubspec.*` no cambia. El piso de `sprint-4` sigue en 2563 hasta que GLM acepte.
+
+**T120-E2-02 (P3), la causa. No está en el ciclo de vida.**
+- En la oficina, el plano va dentro de la columna que se desplaza. Al 100 % la bahía cabe a lo ancho y la rejilla no se desplaza, así que a un dedo que cae en una celda vacía solo lo quiere un arrastre: el de la columna. Flutter se lo da en cuanto el dedo se apoya.
+- Mientras la columna arrastra, tapa todo lo que lleva dentro, y el plano con ello. El segundo dedo ya no le llega al plano, y un pellizco del touchpad tampoco.
+- Al perder el foco, el plano cancela el contacto que conoce, el primero. El segundo sigue puesto en la columna, que se queda arrastrando y tapando el plano hasta que ese contacto termine.
+- Con un solo contacto, el plano lo conoce y lo cancela: es lo que arregló la corrección 1. Y cancelando los dos directo, como hizo GLM, se suelta también el de la columna.
+- **La 10.172 decía que lo que lo dejaba así era el camino de perder el foco. No era eso:** el plano nunca vio el segundo contacto.
+- **Es del producto, no de la sonda:** pasa con el ciclo corto y con el entero, con cuatro pasos de pellizco, con medio segundo entre el ciclo y el gesto, y en un segundo gesto.
+- **Lo que no se sabe:** si Windows, después de un Alt + Tab con dos dedos puestos, manda el final del segundo contacto. Si lo manda, la columna se suelta sola.
+
+**O-120-8 (nueva, P3 por ahora) · En la oficina, al 100 %, el pellizco de dos dedos de una pantalla táctil no amplía si empieza en una celda vacía.**
+- **Lo medido,** en pruebas de widgets: a 1366 × 690, dos dedos que se separan de 40 a 160 dp sobre una celda vacía dejan la escala en 1.000. Con la escala en 2, la rejilla también se desplaza, el plano ve los dos dedos y amplía hasta el tope, 3.000. En el teléfono, a 360 × 800 y a 412 × 915, amplía hasta el tope.
+- **No lo trajo T-120:** viene de la oficina de T-117. Por lectura, la 1.0.2 publicada lo tiene: en `master`, el plano y la columna están armados igual. Ahí no está medido.
+- **A quién le toca: no es solo una laptop táctil.** La app arma la oficina desde 600 dp de ancho, sin mirar el alto, y en Android no fija la orientación. Así que, por lectura, le toca también a una tableta y a un teléfono acostado. Ni este archivo ni `DESIGN.md` dicen nada del teléfono acostado: en el rediseño no lo ha mirado nadie.
+- **Lo que no está medido:** el pellizco que empieza sobre un contenedor; una bahía que quepa entera en el teléfono; el teléfono acostado, y nada de esto en una pantalla táctil de verdad. Lo que se puede medir en pruebas de widgets lo mide GLM en la aceptación.
+- **Lo que sigue sirviendo:** el control del zoom de la barra y el pellizco del touchpad.
+- **Las pruebas que fijan los dos defectos lo dicen en su nombre:** «DEFECTO CONOCIDO, sin corregir». Cuando se arregle, cambian.
+- **El arreglo de fondo va en su propia entrega.** La nota de Timonel queda en su informe (E2c2.3): que el plano vea todos sus contactos aunque la columna los tape; que con dos dedos sobre el plano la columna se detenga, y que al perder el foco el plano los cancele todos. Se mide con una pantalla táctil de verdad.
+
+**Lo que Yov comprobó contra la carpeta y la evidencia:**
+- **el árbol:** contra `f828860` cambian 12 archivos y hay 3 nuevos, los 15 de su bloque. De `DESIGN.md` cambian 16.2 y 18.4; 17.7 y 14.9 están intactas. No cambian `pubspec.*`, `lib/main.dart`, los congelados ni los archivos de T-147, y no hay ningún `// ignore:`. Las sondas temporales ya no están en `test/`: sus fuentes y sus salidas quedaron en la evidencia;
+- **los registros:** `analyze` y la suite de la carpeta (19:51 a 19:53), y los de la copia limpia (19:54 a 19:57). El último cambio de `lib/` es de las 19:36, y el de las herramientas, de las 19:43. El manifiesto de la copia limpia coincide con la carpeta en sus 14 rutas, por su huella;
+- **las rojas,** cada una en su comprobación y ninguna de compilación: las 12 del arrastre, con la hoja o con el aviso; las 2 del Plano, con «Duplicate keys found»; la de la misma celda, con la aserción de T120-E2-01 al quitar el filtro, y 4 de la Lista, porque la clave cambió de texto. Las 16 del pellizco pasan también contra la punta, porque C no cambia código;
+- **el código:** los tres archivos de `lib/` hacen lo que dice el informe, y nada más;
+- **A, en el código de Flutter:** un evento pasa por los `Listener` del camino antes de llegar a los reconocedores. La marca de cancelado se queda puesta hasta el siguiente «up» sobre esa celda, y un arrastre que se suelta de verdad entrega su «up» antes de proponer: no le estorba;
+- **B1, las demás claves:** con una operación de carga, cada celda va dentro de su `PlanDragCell`, con la clave de su celda, y la descarga pendiente solo sale ahí. La única clave por matrícula que quedaba entre hermanas era la que cambió;
+- **B2:** la Lista arma la clave y la busca con la misma función. El lector da un identificador a cada contenedor, y los vacíos asignados llevan el suyo. En el repositorio nadie más busca el texto de la clave: el conductor la busca por su comienzo;
+- **C, las sondas:** después del primer contacto, la columna pasa a arrastrar y a ignorar los punteros, y el camino de un toque sobre el plano baja de 88 entradas a 55, sin el `Listener` del plano. Coincide con el código de Flutter, que Yov leyó: una arena con un solo miembro se resuelve al cerrarse, y un desplazable que arrastra tapa su contenido;
+- **el banco:** las cuatro corridas, dos en Windows y dos en la Web, terminan en «fin», sin errores de Flutter. En las cuatro, el buscador da dos resultados, el Plano queda en la bahía 2 y las dos celdas quedan resaltadas, a 1366 × 690 y a 360 × 800. En la Web, el `main.dart.js` que cargó la página es el de la carpeta que se sirve, distinto antes y después, y cada corrida fue con su perfil nuevo. El `lib/` del banco es el de la carpeta, en sus 212 archivos;
+- **la pantalla:** las 16 capturas son cuatro imágenes distintas, una por plataforma y tamaño: antes y después, y con uno y otro resultado, son iguales byte a byte. Yov abrió las cuatro. En las de 1366, el nivel 82 de la bahía 02 trae sus nueve celdas en orden, con las de las filas 03 y 07 marcadas con el borde de resaltado. En las de 360, la rejilla está corrida a estribor, con las dos marcadas a la vista. No hay ninguna pantalla de error;
+- **nombres y matrículas reales:** ninguno en las 15 rutas;
+- **las horas,** por los archivos: de la primera roja, a las 17:50, al informe, a las 20:03.
+
+**Lo que la revisión deja anotado, y no detiene la aceptación:**
+- **en release, el banco enseña lo mismo antes y después del cambio de B1.** Lo que prueba la corrección es la prueba de widgets, que corre con las aserciones;
+- **B2 no se miró en pantalla en esta corrección.** No estaba pedido. GLM corre en el banco el escenario de la matrícula repetida, con la clave nueva;
+- **el informe pone el modo Orden entre los que no tienen operación de carga.** Con puerto de escala sí la tiene, y ahí sus celdas van dentro de `PlanDragCell`. La conclusión no cambia;
+- **la sonda de claves de GLM vuelve a quedar vieja:** busca el texto entero de la clave, que ahora termina en el identificador;
+- **`banco\` y `limpia\`, de `%TEMP%\t120-e2\`, comparten el SDK de Firebase por enlaces,** según el informe. Cada una mide unos 10 GB, y las dos juntas, poco más: borrar `limpia\` libera poco mientras `banco\` siga.
+
+**Lo que decide Carlos: cuándo va el arreglo de fondo de O-120-8.** La recomendación de Yov:
+- va en su propia entrega, con Timonel, después de que GLM acepte esta corrección, y en la misma sesión que los monitores y el pellizco de verdad;
+- **no detiene la versión, salvo que le pegue al muelle.** Eso lo dicen dos cosas: lo que mida GLM con el teléfono acostado, y una prueba de un minuto de Carlos en un teléfono de verdad, con la app publicada o con la Web: acostarlo, abrir un plano al 100 % y separar dos dedos empezando en una celda vacía;
+- **falta saber con qué pantalla táctil se mide.** Para el banco sirve una laptop o un monitor táctil con Windows: los agentes no instalan nada en el Honor. Yov se lo pregunta a Carlos.
+
+**Lo que sigue:**
+1. Carlos: dos bloques en `sprint-4`, la corrección de Timonel (15 rutas) y esta decisión; y uno en `baystream-qa-r4`, que pasa a la punta.
+2. GLM 5.3 Flash, en Max, en un chat nuevo: la aceptación de la corrección 2. El prompt está en el documento del proyecto `BayStream_T120_e2c2_revision_22nov.md`. GLM pone al día su banco de `%TEMP%\t120-glm2\`. Mientras acepta, Timonel no toca la carpeta.
+3. Con Timonel, cuando Carlos tenga el tiempo y diga cuándo: el arreglo de fondo de O-120-8, con los dos monitores y el pellizco de verdad.
+4. La entrega 3 de T-147, si Carlos aprueba el corte de la 10.168, y la versión.
+
+**Siguen pendientes de Carlos:** el corte de la próxima versión (10.168); los 30 minutos de los monitores; si Antigravity queda de respaldo (10.137), y desactivar las cuentas de demostración, que vencían el 14-nov (10.113).
+
+**El disco de la laptop** sigue al 96 %, con 42 GB libres. `%TEMP%\t120-glm2\`, de 12 GB, se queda hasta que GLM acepte la corrección 2. De `%TEMP%\t120-e2\`, de unos 14 GB, se quedan `banco\` y `caso\`; lo demás, unos 3 GB según el informe, se borra cuando GLM acepte. Ya se puede borrar, desde el Explorador: lo de T-147, unos 16 GB, y lo de la entrega 1 de T-120, cerca de 5 GB.
+
+### 10.174 · La 1.0.3, publicada y probada en los tres clientes; relevo de coordinación a Gemini + GLM y arranque de la aceptación de la corrección 2 de T-120 (29-nov a 1-dic)
+
+**Carlos publicó la 1.0.3 el 29-nov** desde `C:\Proyectos\proyecto-baystream`, con `docs/piloto/PUBLICACION-1.0.3.md` (`528ea3b`, entrega 2 completa de T-147 aceptada por GLM en `8602770`):
+- **Git:** `master` en `0a843d2` con la etiqueta `v1.0.3`, y mezclada de vuelta en `sprint-4` el 1-dic (`91a9f42`, sin conflictos). La carpeta `build\` de la 1.0.2 quedó apartada en `C:\Proyectos\baystream-publicaciones\build-1.0.2`, con su MSIX y su Web.
+- **Android:** AAB `1.0.3` (`versionCode` 12), `54 214 064` bytes, SHA-256 `5A4DC7A4FB29E1C1422725AC93514BFDF0ABE226060A4F8AA48172726BAEC645`, subido a la prueba interna de Play y probado en Android sin complicaciones.
+- **Windows:** Release `1.0.3.12 (1.0.3+12)` con Firebase C++ `13.13.1`.
+  - MSIX `1.0.3.0`: `26 789 334` bytes, SHA-256 `F1F6941B1412F81671856973AED401751D3569D3230CB6ADAF2C2596F4D8BF98`, instalada encima de la `1.0.2.0` previo respaldo en `C:\Proyectos\respaldo-almacen-20261129-1234`.
+  - Asistente `1.0.3.12`: `18 495 545` bytes, SHA-256 `CE3F2D512C0A874C2B98F97B469BEDF60CD9AE991A3DB909BD22B15A6AD5DCDF` (24 archivos, 5 excluidos, 0 avisos), copiado a `C:\Users\Public\BayStream-1.0.3`. Queda pendiente de confirmar su paso por «BayStream Prueba» antes de repartirse.
+- **Web (Hosting):** `1.0.3` (`12`), publicada el 29-nov a las 12:37:11 con `--only hosting --project baystream-app`, cinco cabeceras de seguridad y un solo HSTS. Huellas en vivo cotejadas contra el registro: `version.json` `D47BAE48F47B17D7671AC3DF5BF291158B8B3AA8CD03910D8BFB58DB5BF2163D`, `main.dart.js` `8C0DC24AE15EA7888A2F0BF755CB178DC595E9952215116DA5BE41116E23D2B4`, `flutter_bootstrap.js` `C29FD47C4117F0E93182BF3CD51E9F2084A9510407E97DE92A27664A6C51619A`.
+- **Prueba corta:** completada sin complicaciones en los tres clientes.
+- **Reglas de Firestore:** sin cambios (siguen las de T-130).
+- **Siguiente versión desde `sprint-4`:** pasará a **`1.0.4+13`** (`msix_version: 1.0.4.0`), ya que `1.0.3+12` salió desde `t147-piloto4`.
+
+**Piloto 5 (22-nov, con la 1.0.2):** Carlos no lo concluyó porque al buscar vacíos la hoja seguía demorando en el teléfono (el ajuste del teclado de la parte 2b recién entró con la 1.0.3). Queda anotado como hallazgo leído en código a verificar o corregir después: cuando la oficina amplía el perfil del buque al agregar un plan de carga (por ejemplo un nivel nuevo, como el 90 en bahía 30), esa ampliación no viaja con el plan al muelle.
+
+**Relevo de trabajo:** a partir de aquí, la coordinación, auditoría, decisiones y redacción de prompts se llevan con Gemini en el papel de Yov, y las tareas de implementación y aceptación se delegan a **GLM** (5.4 / 5.4 Flash en ZCode).
+
+**Lo que sigue:**
+1. GLM 5.4 Flash (esfuerzo alto) en `C:\Proyectos\baystream-qa-r4` acepta la corrección 2 de la entrega 2 de T-120 (`52ec877`, 10.173).
+2. Con esa aceptación en verde, Carlos decide el corte de la `1.0.4+13`: si entra solo T-120 (más los dos monitores y el pellizco real si hay ventana) o también una entrega 3 corta de T-147 (O-147-12, O-147-13 y la ampliación de perfil del piloto 5).
+
+### 10.175 · T-120, corrección 2 de la entrega 2: aceptada por GLM (PASA); piso 2586, dos observaciones P3 nuevas y alcance de O-120-8 medido (1-dic)
+
+**GLM (identificado como `GLM-5.4` en ZCode) aceptó la corrección 2 el 23-nov** sobre `58c677f` (`52ec877`), con dictamen **PASA** (`docs/t120/entrega2/aceptacion-glm-c2.md`, evidencia en `build/t120/glm-e2c2/` de `baystream-qa-r4`). El informe había quedado sin commitear en `baystream-qa-r4` y se integró hoy a `sprint-4` tras verificar sus registros clave:
+- **Validaciones:** `flutter analyze --no-pub` en cero en copia limpia; suite **2586 de 2586** en una sola corrida sin omitidas; **19 de 48** pruebas rojas contra `f828860`; `pubspec.yaml` y `pubspec.lock` intactos.
+- **A · O-120-7, cerrada:** los 16 escenarios de la sonda original (dedo y mouse; cancelación por sistema y por foco) salen limpios sin hoja, sin aviso y con 0 registros; soltar de verdad sigue intacto (6 de 6) y las 120 pruebas vecinas en verde. En 10 casos adicionales para romper la marca de cancelado, no se rompió.
+- **B1 y B2, cerradas:** 16 casos del Plano sin `Duplicate keys found` en Contenido, Orden, Carga y Descarga (3 celdas, 2 niveles, 2 bahías y seguidos); en la Lista, 2 y 3 tarjetas idénticas contadas por elemento sin errores al filtrar y soltar. En Windows y en la Web (`main.dart.js` `155e65b7…`, idéntico al de Timonel), `buscador` y `capturas` terminan en «fin» sin errores.
+- **C · Causa y alcance de O-120-8:** confirmada (`DragScrollActivity` en la columna sobre celda vacía). Medido en pruebas de widgets: en el teléfono vertical (`360×800`, también con bahía chica de un contenedor) amplía a `3.000`; en **teléfono acostado (`915×412`) y tableta (`1280×800`)**, donde se arma el layout de oficina (ancho ≥ 600 dp), el pellizco que empieza en celda vacía deja la escala en `1.000`. Empezando sobre un contenedor amplía a `3.000` en todos los tamaños.
+- **Dos observaciones P3 nuevas (de antes de esta corrección):**
+  - **T120-E2-04:** en teléfono acostado (`800×360`, Android), el layout de oficina se arma sin errores pero al montar muestra 0 celdas (la silueta y la barra ocupan los 232 dp de alto).
+  - **T120-E2-05:** con un arrastre en curso, un segundo contacto que baja y sube sobre la celda de origen abre su detalle y corta el arrastre (0 registros).
+- **Notas de la sesión:** GLM reportó que su consola corrió como `GLM-5.4`, ejecutó `flutter --version` antes del primer `SEMÁFORO:` y avanzó por ventanas al no recibir respuesta inicial del semáforo (sin conflicto, con los demás agentes detenidos). **D** (dos monitores y pellizco real `mano`) sigue pendiente de Carlos.
+
+**Con esto queda aceptada la entrega 2 de T-120 (con sus dos correcciones).** El piso de `sprint-4` sube a **2586**.
+
+**Lo que sigue:** Carlos decide el alcance de la **`1.0.4+13`** antes de enviar el siguiente encargo de programación a GLM 5.4 (entrega 3 corta de T-147 con el hallazgo del piloto 5, arreglo de fondo de O-120-8, o publicar T-120 tal cual).
+
+### 10.176 · T-147, entrega 3 + hallazgo del piloto 5: propuesta revisada y aprobada (D1–D4); arranca la fase 2 con GLM 5.4 (1-dic)
+
+**GLM 5.4 entregó la fase 1** (`docs/T147-ENTREGA3-RESULTADOS.md`, sobre `967b5d3`, sin tocar código ni reglas). Se comprobó el árbol (`git diff --stat --ignore-cr-at-eol` sin cambios en `lib/`, `test/` ni `tool/`) y el diagnóstico contra el código y `docs/T130-firestore.rules.propuesta` (`validPlanAddition()` solo permite modificar `sources`).
+
+**Carlos aprueba D1 a D4 con cuatro precisiones:**
+- **D1 · Piloto 5 (Opción A):** `VesselGeometry.expandToCover` en `domain/` para ampliar la rejilla efectiva al proyectar un plan de carga adjunto (`bay_plan_view.dart`) y al abrir la fuente publicada (`openOperationSource` en `cloud_page.dart`), sin tocar reglas de Firestore y compatible con `1.0.3`. **Guardia:** conservar `stackWeightLimitKg`, tomas refrigeradas, tapas de escotilla y anclas declaradas, sin sobrescribir `declaredByUser` ni desactivar la detección de «El perfil guardado no cubre esta carga» en el previo normal de oficina.
+- **D2 · O-147-13 y O-143-1:** helper único `isOperationClosed(operation, syncStatus)` en `operation_text.dart` para bloquear registros y «Deshacer» en los seis puntos (`discharge_controls`, `loading_controls`, `hatch_operation_controls`, `office_plan_controls`, `change_requests_page`, `plan_drag_confirmation`) mostrando aviso de solo consulta, dejando intactos detalle, avance, estadísticas, búsqueda y BAPLIE de salida. **Guardia:** blindar también el callback de «Deshacer» en avisos visibles, preservar intacto el flujo offline de T-143 (registro antes de conocer el cierre → rechazo en nube) y declarar cualquier ajuste de pruebas existentes sin aflojar el caso offline.
+- **D3 · O-147-12:** sustituir el `SnackBar` de 4 s por un `AlertDialog` diferenciado por rol (oficina vs muelle) con botón directo «Ir a Nube y cuenta», más duración automática de `10 s` en `avisoDelViaje` para textos largos (`> 120` caracteres) sin `duracion` explícita. **Guardia:** identificar el rechazo por campo/código estructurado en `ValidationFailure` (conservando `OperationSources.closedMessage` para tests unitarios de T-147 2b) y confirmar que no se rompen la guarda de `SnackBar(` ni las pruebas de temporizadores de `t114_candidata_*`.
+- **D4 · Detalles de la 10.165 y alcance:** entran `tool/t147_web.py` (`programa_cargado` solo lee la primera respuesta) y la actualización del comentario en `test/t147e2b_otra_operacion_test.dart`. `O-147-11` queda fuera de alcance. **`pubspec.yaml` y `pubspec.lock` no cambian en esta entrega** (la subida a `1.0.4+13` se hace en el paso de candidata).
+
+**Lo que sigue:** GLM 5.4 (esfuerzo alto) implementa la fase 2 en `C:\Proyectos\baystream-rediseno` sobre el commit de esta decisión (piso 2586). Después: revisión de Yov y aceptación independiente en `C:\Proyectos\baystream-qa-r4`.
+
+### 10.177 · T-147, entrega 3 + hallazgo del piloto 5: entregada y revisada (1323cdc); pasa a aceptación independiente de GLM (1-dic)
+
+**GLM 5.4 entregó la fase 2** (`1323cdc`, sobre 14334fb, docs/T147-ENTREGA3-RESULTADOS.md) con 20 rutas exactas (19 modificadas y 	est/t147e3_piloto5_y_cierre_test.dart nueva). Se revisó el árbol, el diff completo de las piezas críticas y el cumplimiento de las cuatro guardias de la 10.176:
+- **D1 · Piloto 5:** VesselGeometry.expandToCover conserva stackWeightLimitKg y anclas declaradas; BayPlanView amplía solo la proyección en vista (loading != null) y cloud_page.dart amplía en openOperationSource antes de confirmGeometry, sin tocar reglas de Firestore ni alterar el previo normal de oficina.
+- **D2 · O-147-13 y O-143-1:** isOperationClosed(operation, syncStatus) en operation_text.dart, bloqueo en los seis controles y guarda en ppendMovement (que protege también «Deshacer» en avisos visibles). Flujo offline de T-143 preservado; ninguna prueba existente modificada.
+- **D3 · O-147-12:** código estructurado OperationSources.closedOperationCode en ValidationFailure, mostrarDialogoOperacionCerrada diferenciado por rol con acceso directo a «Nube y cuenta», y duración automática de 10 s en visoDelViaje para textos mayores a 120 caracteres. Cero SnackBar( fuera de visoDelViaje.
+- **D4 · Detalles de 10.165 y DESIGN.md:** 	ool/t147_web.py solo inspecciona espuestas[0], comentario de 	est/t147e2b_otra_operacion_test.dart actualizado y subsección 17.8 agregada en DESIGN.md. pubspec.yaml y pubspec.lock intactos; cero // ignore:.
+- **Cifras declaradas por la entrega:** 15 pruebas nuevas (+2601: All tests passed!, lutter analyze --no-pub en cero en carpeta y copia limpia; 2 rojas contra 14334fb de las que compilan sin símbolos nuevos; 8 capturas PNG en uild/t147/e3/capturas/). Nota de auditoría: uild/t147/e3/ no conservó los .txt de suite/analyze/rojas, así que la aceptación independiente los genera y archiva en uild/t147/glm-e3/.
+
+**Lo que sigue:** aceptación independiente con **GLM 5.4 Flash (esfuerzo alto)** en C:\Proyectos\baystream-qa-r4, poniendo foco adicional en: (a) centerRowOnDeck/centerRowInHold nulos vs falsos en expandToCover y la vista de bahía 30 nivel 90 en Carga, Orden y Contenido; (b) bloqueo de los 6 puntos + «Deshacer» + flujo offline de T-143; y (c) compatibilidad de 	ool/t147_conductor.dart y pruebas de T-147 2b con el nuevo AlertDialog. El piso de sprint-4 sigue en 2586 hasta cerrar la aceptación.
+
+### 10.178 · T-147, entrega 3 + hallazgo del piloto 5: aceptada por GLM (PASA, 4 observaciones P3); piso 2601 (2-dic)
+
+**GLM (`GLM-5.4` en ZCode) aceptó la entrega 3** (`1323cdc`, sobre `14334fb`, punta `acc7be6`) entre las 23:33 del 1-dic y las 00:18 del 2-dic, con dictamen **PASA** (`docs/t147/entrega3/aceptacion-glm.md`, evidencia en `build/t147/glm-e3/` de `baystream-qa-r4`):
+- **Alcance y validaciones en copia limpia:** 20 rutas exactas, 6 archivos restringidos/congelados con SHA-256 idéntico, cero `// ignore:` nuevos; `flutter analyze --no-pub` en cero (`No issues found!`) y suite **2601 de 2601** en una sola corrida, sin omitidas ni fallidas.
+- **Rojas contra `14334fb`:** 3 de 5 pruebas verbatim compilables fallan por comportamiento, y 9 de 9 en sonda independiente (las mismas 9 en verde en HEAD). Vecinas de D3 (`t114_candidata_correccion2/3` y `t147e2b`): 46 de 46 intactas.
+- **D1 · Piloto 5:** `expandToCover` cubre fila `00` con `centerRow == null` (sin promover a declarado) y con `false` (activando solo la zona observada). Nivel `90` en bahía `30` visible sin aviso en **Carga** y en **Orden** (en Contenido no se proyecta, esperado porque muestra el viaje abierto). `openOperationSource` conserva `stackWeightLimitKg`, `reeferSlots` y `hatchCovers`, y el previo normal de oficina sigue detectando `fueraDelPerfil`.
+- **D2 · O-147-13 y O-143-1:** los 6 puntos bloquean con `SyncStatus.closed`, dejando intactos detalle, avance, estadísticas, búsqueda, BAPLIE de salida y el flujo offline de T-143.
+- **D3 · O-147-12:** textos diferenciados por rol, «Ir a Nube y cuenta» navega a `CloudPage`, regla de `10 s` en textos `> 120` caracteres verificada; `tool/t147_conductor.dart` no esperaba `SnackBar` donde ahora sale el `AlertDialog`.
+- **D4 · 10.165:** `programa_cargado` en Python pasa 5 de 5 (falso positivo de `14334fb` reproducido; en HEAD devuelve `None`/`False`). 8 capturas PNG con fuentes reales revisadas sin recortes ni desbordes.
+- **Cuatro observaciones P3 (ninguna escribe datos en el flujo normal ni bloquea publicación):**
+  - **T147-E3-01:** «Deshacer» en un `SnackBar` visible escribe la anulación si `SyncStatus.closed` llega antes de que el cierre se persista en la bitácora (caso de fallo de disco de T-143 c2).
+  - **T147-E3-02:** `lastErrorWasClosedOperation` queda pegajoso tras un retorno temprano de `confirmGeometry`.
+  - **T147-E3-03:** con buques homónimos (`resolveIdentity`), el rechazo por escala cerrada sale como `SnackBar` de `10 s` en vez del `AlertDialog`.
+  - **T147-E3-04:** «Deshacer conflicto» en tapas no se deshabilita visualmente (aunque al tocarlo no escribe).
+- **Alcance no probado en esta aceptación:** emulador/Firebase, bancos reales de Windows/Web/Android, MSIX y corpus real (solo datos sintéticos `TSTU…`).
+
+**Con esto quedan aceptados tanto T-120 completo como T-147 entrega 3.** El piso de `sprint-4` sube a **2601**.
+
+**Lo que sigue:** Carlos decide si los 4 P3 entran en una corrección corta antes de la candidata **`1.0.4+13`**, o pasan al backlog para sacar la **`1.0.4+13`** de inmediato (con T-120 + T-147 entrega 3).
+
+### 10.179 · T-148, candidata `1.0.4+13` y lista de publicación: revisada y lista para publicar desde `sprint-4` (2-dic)
+
+**Carlos eligió ir directo a la candidata `1.0.4+13`** (dejando en backlog las 4 observaciones P3 de `10.178`: T147-E3-01 a T147-E3-04). **GLM 5.4 Flash entregó T-148** (`f6ccefb`, sobre `f3135bf`, `docs/T148-RESULTADOS.md`) tocando exactamente 3 rutas:
+- `pubspec.yaml`: solo `version: 1.0.4+13` y `msix_version: 1.0.4.0` (`pubspec.lock` intacto, SHA-256 `B035F52C…962BCBD`).
+- `docs/piloto/PUBLICACION-1.0.4.md`: lista completa de publicación desde `origin/sprint-4` (último código aceptado `1323cdc`) hacia `master` (`0a843d2`, `v1.0.3`), con las huellas verificadas de la `1.0.3`, la vuelta atrás en `build-1.0.3`, la prueba corta actualizada para T-120 + T-147 entrega 3 y sus bloques PowerShell validados por el parser real de PowerShell sin errores de sintaxis.
+- **Validaciones auditadas (`build/t148/`):** `test/t93_msix_config_test.dart` en verde (`+6`), `flutter analyze --no-pub` en cero (`No issues found!`), suite completa **`+2601: All tests passed!`** sin omitidas ni fallidas, y cero choques con los `.docx`/`.pdf` de `proyecto-baystream`.
+- **Qué lleva la `1.0.4+13`:** todo **T-120** (filtros por naviera, destino y carga especial con cuentas cruzadas, salto desde Estadísticas, buscador RF-018 `reefer`/`imo`/`oog`, Lista perezosa de 512 a 152 MB, pellizco al perder el foco, segmentos de Windows y claves por contenedor) **+** **T-147 Entrega 3 + Piloto 5** (ampliación efectiva de perfil en proyección y apertura en muelle sin bucle, bloqueo solo consulta en operaciones cerradas, diálogo legible diferenciado por rol, regla de `10 s` en avisos largos y los dos detalles de `10.165`). Reglas de Firestore sin cambios (T-130).
+
+**Lo que sigue:** Carlos publica la **`1.0.4`** en las tres plataformas desde `C:\Proyectos\proyecto-baystream` siguiendo `docs/piloto/PUBLICACION-1.0.4.md` (bloques `0.6` a `5.2`), corre la prueba corta y el asistente, y pasa `build\t148\publicacion-1.0.4\registro.txt` para el cotejo en vivo y la decisión `10.180`.
+
+La siguiente decisión es la **10.180**.

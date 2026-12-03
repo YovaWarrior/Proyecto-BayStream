@@ -344,23 +344,30 @@ SnackBar avisoDelViaje({
   String? corto,
   String? accion,
   VoidCallback? onAccion,
-  Duration duracion = const Duration(milliseconds: 4000),
+  Duration? duracion,
   Color? fondo,
-}) =>
-    SnackBar(
-      key: key,
-      duration: duracion,
-      backgroundColor: fondo,
-      behavior: SnackBarBehavior.floating,
-      // El relleno lo pone el contenido, que mide lo que ocupa.
-      padding: EdgeInsets.zero,
-      content: _ContenidoDelAviso(
-          texto: texto,
-          corto: corto,
-          accion: accion,
-          onAccion: onAccion,
-          fondo: fondo),
-    );
+}) {
+  // T-147, entrega 3 (O-147-12; 10.176, D3): un aviso largo sin duración
+  // explícita dura 10 s para dar tiempo de lectura.
+  final duracionEfectiva = duracion ??
+      (texto.length > 120
+          ? const Duration(seconds: 10)
+          : const Duration(milliseconds: 4000));
+  return SnackBar(
+    key: key,
+    duration: duracionEfectiva,
+    backgroundColor: fondo,
+    behavior: SnackBarBehavior.floating,
+    // El relleno lo pone el contenido, que mide lo que ocupa.
+    padding: EdgeInsets.zero,
+    content: _ContenidoDelAviso(
+        texto: texto,
+        corto: corto,
+        accion: accion,
+        onAccion: onAccion,
+        fondo: fondo),
+  );
+}
 
 /// T-61: al reabrir un viaje, los parámetros del perfil vigente que no se
 /// aplicaron ([parametros]). Se ve sobre el plano, también cuando se reabre

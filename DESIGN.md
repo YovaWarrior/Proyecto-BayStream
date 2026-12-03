@@ -17,7 +17,7 @@ lleva a `lib/core/design/` y a `lib/core/app.dart`: la noche, los estados de la 
 Estado, las fichas y la tabla reordenada, el tema por omisión según el equipo y las
 piezas nuevas. Donde la sección 13 y las secciones 4 y 5 digan cosas distintas, manda
 la 13. T-117 y T-118 (10.36 a 10.39) suman la sección 14: la oficina con más plano, el
-panel lateral que se oculta y el selector de modo único. T-119 (10.76) suma la sección 16: la rueda en la silueta, el zoom con el touchpad y Ctrl + rueda, y la barra horizontal de la rejilla. La evidencia de contraste está en `docs/rediseno/fase2bis/contraste.md`, generada
+panel lateral que se oculta y el selector de modo único. T-119 (10.76) suma la sección 16: la rueda en la silueta, el zoom con el touchpad y Ctrl + rueda, y la barra horizontal de la rejilla. T-120 (10.146 a 10.148) suma la sección 18: los filtros de la Lista, la Lista perezosa y el buscador que entiende la carga especial (RF-018). La evidencia de contraste está en `docs/rediseno/fase2bis/contraste.md`, generada
 por `tool/rediseno_contraste.py`, y la del contraste compuesto de la celda en
 `test/t114_celda_contraste_test.dart` y `test/t114_fase2bis_test.dart`.
 Material 3 sigue siendo la base: el sistema son tokens, un `ColorScheme` ajustado,
@@ -1813,6 +1813,19 @@ Descarga / Carga de la cabecera de la oficina, y sirve también para «Colorear 
   la cuenta corta en tinta suave y cifras tabulares («Descarga 28»); el elegido va invertido
   (13.1: tinta con texto noche de noche, marca tenue de día). Mide 40 dp en la oficina y 48 en el
   muelle. El nombre entero y la ayuda van en la descripción emergente.
+- **El nombre de cada segmento, una vez** (T-120, entrega 2, O2): el segmento no lleva `tooltip`,
+  porque Windows le suma al nombre la descripción emergente, que empieza por el mismo nombre
+  («botón Destino. Destino. El puerto…», C2.9). El lector de pantalla oye el nombre entero con su
+  cuenta entera, una vez («Descarga, 28 por bajar en GTSTC»; `BsEntradaDeModo.nombreEntero`), como
+  «Acciones» (10.45), y la ayuda como pista (`hint`). La descripción emergente sigue al pasar el
+  mouse por el icono o el rótulo, fuera de la semántica. La geometría no cambia.
+  **En Windows el motor no expone la pista:** en el banco, ni el `HelpText` de UIA ni la
+  descripción ni la ayuda de MSAA la traen. Por eso, **en Windows (la app, no la Web) la ayuda va en
+  el nombre, una vez, detrás** (`BsEntradaDeModo.nombreConAyuda`; corrección 1 de la entrega 2, la
+  opción 1 de la 10.169, que aprobó Carlos): «Destino. El puerto de descarga de cada contenedor»;
+  «Carga, 977 pendientes: 977 llenos, 0 vacíos. Toca un contenedor o busca su OR para cargarlo».
+  Es lo que decía la 1.0.2, sin el nombre repetido. En las demás plataformas, también en la Web, la
+  ayuda sigue como pista.
 - **Menú:** un botón con el icono, el nombre del elegido y ⌄, que abre un `MenuAnchor` de Material
   3 con la superficie de panel, el borde en línea y el radio de hoja (10). Cada entrada mide 56 dp
   o más: el icono, el nombre, una línea con su cuenta o su ayuda en tinta suave y, en la elegida,
@@ -2206,7 +2219,7 @@ tipo oración, encabezado para el lector de pantalla) y 16 dp de aire.
 
 | Panel | Qué lleva | Reglas |
 |---|---|---|
-| **Por puerto de descarga** | Una `BsBarraDeMagnitud` por puerto: **la caja del código** (`BsCajaDeCodigo`: el rol categórico, Plex Mono), la barra en `primary` sobre su pista, la cifra y «53 %» | Ordenados de más a menos; **pasados siete, «Otros N puertos»** con la suma (si sobra uno solo, se muestra él: 15.11, punto 9). Los contenedores sin puerto, «Sin puerto», sin caja. Tocar un puerto para ir a la Lista es T-120 (entrega 3) |
+| **Por puerto de descarga** | Una `BsBarraDeMagnitud` por puerto: **la caja del código** (`BsCajaDeCodigo`: el rol categórico, Plex Mono), la barra en `primary` sobre su pista, la cifra y «53 %» | Ordenados de más a menos; **pasados siete, «Otros N puertos»** con la suma (si sobra uno solo, se muestra él: 15.11, punto 9). Los contenedores sin puerto, «Sin destino» (el nombre de la Lista, D6 de la 10.148; un código en blanco también lo es), sin caja. **Tocar un puerto abre la Lista filtrada por ese destino** (T-120, 18.5); «Sin destino» abre su chip; «Otros N puertos» no se toca. Debajo de las barras, **«Toca un puerto para verlo en la Lista»**, como en el panel de bahías (D10 de la 10.149); sin `onPuerto`, la línea no sale |
 | **Llenos y vacíos** | **El anillo de llenos** (`BsAnilloAvance` de 112 con la letra a 1.0, grosor 12, en `primary`) con «63 %» en el centro y, al lado, «612 llenos», «365 vacíos» y, si los hay, «N sin estado» | Un medidor de una razón, no una dona de dos porciones. El anillo lleva la etiqueta «63 % llenos». Su diámetro crece con la letra para que «100 %» quepa en el hueco: con 2.0 mide lo que pide el texto más el grosor y el aire |
 | **Por tamaño** | 20, 40 y 45 pies en los pasos 2, 3 y 4 de la rampa; «Otro» en el paso 1 si el tipo ISO no dice el largo | Van en orden; los rótulos dicen «20 pies», como la Lista |
 | **Carga especial** | Tarjetas de su rol (`BsTarjetaDeRol`): «Peligrosa IMDG» (`peligrosa`), «Refrigerado» (`refrigerado`) y «Fuera de medida» (`oog`), con el icono del paquete (13.11), la cifra a 28 y el rótulo en el texto del rol | Solo las que tienen carga; sin ninguna, «Sin carga especial». Los mismos nombres que el plano y la Lista: ya no «IMO / DG» ni «OOG» |
@@ -2272,7 +2285,7 @@ Tipo oración en todo («Por puerto de descarga», «contenedores a bordo»); «
 duro (`formatearPorcentaje`); «7 419.5 t» con `formatearToneladas`; Plex Mono para los
 códigos de puerto y de naviera; `formatearCuenta` donde una palabra concuerda («1 contenedor»,
 «Otros 3 puertos»). Nada por debajo de 11 en el teléfono (`labelSmall`); nada girado; ningún
-«N/A» ni mayúsculas sostenidas («Sin puerto», «Sin naviera»).
+«N/A» ni mayúsculas sostenidas («Sin destino», «Sin naviera»).
 
 ### 15.9 Wireframes
 
@@ -2405,7 +2418,7 @@ sale: su casco era otro buque (0.9.1) y lo sustituye la protagonista.
    cambia (su pie es solo el número).
 4. **«20 pies», «40 pies» y «45 pies»**, no «20'»: es como la Lista nombra el contenedor
    (13.11). «Otro» aparece solo si algún tipo ISO no dice el largo.
-5. **«Sin estado», «Sin puerto», «Sin naviera», «Sin posición»**: las cifras cuadran por
+5. **«Sin estado», «Sin destino» (antes «Sin puerto», T-120), «Sin naviera», «Sin posición»**: las cifras cuadran por
    construcción (el total es la suma de los llenos, los vacíos y los sin estado; de los
    puertos; de los tamaños; de las bahías más los sin posición) y la tabla las muestra.
    Antes, «N/A» y «SIN NAVIERA».
@@ -2560,6 +2573,34 @@ En `PlanZoomViewport`, además de los dos contactos de la pantalla:
 - **El pellizco de la Web:** el motor web de Flutter 3.38 entrega el pellizco y Ctrl + rueda como
   `PointerScaleEvent` con escala e^(−dy/200) (`pointer_binding.dart`); se multiplica por su escala.
 - La escala sigue acotada entre **75 y 300 %** por `planZoomProvider`, y el chip del zoom no cambia.
+- **Si la ventana pierde el foco a media seña** (Alt + Tab, un aviso del sistema), el final del
+  gesto puede no llegar nunca (T-120, entrega 2, O-128-4). `PlanZoomViewport` escucha el ciclo de
+  vida (`AppLifecycleListener`) y, al pasar a `inactive`, `hidden` o `paused` (en Windows, perder el
+  foco de la ventana es `inactive`; en la Web, el de la pestaña), **suelta todo**: el pellizco del
+  touchpad (la escala se queda donde quedó), la columna congelada y los contactos de la pantalla.
+  Y un gesto nuevo del touchpad con uno viejo abierto lo cierra al empezar; ese primer gesto no
+  desplaza (la columna ya lo repartió congelada), el siguiente sí.
+- **Los contactos que siguen puestos se cancelan también en Flutter** (`cancelPointer`, como hace
+  el `Navigator` al cambiar de ruta; corrección 1 de la entrega 2), y quedan como si el sistema los
+  hubiera cancelado: un dedo nuevo vuelve a desplazar la rejilla.
+- **Un arrastre de celda cancelado no propone nada** (O-120-7, corrección 2 de la entrega 2): si su
+  contacto se cancela, lo cancele el sistema o el plano al perder el foco, el arrastre termina sin la
+  hoja que confirma el movimiento y sin el aviso; la copia desaparece y no se registra nada. Flutter
+  avisa los dos finales por el mismo `onDragEnd`, y `DraggableDetails` no los distingue
+  (`wasAccepted` es falso también al soltar en el hueco entre celdas tras moverse el plano bajo un
+  dedo quieto, y ahí cuenta la celda que quedó bajo el puntero, T-122). Por eso la celda que se
+  arrastra (`_PlanDragSource`) va dentro de un `Listener` que anota si el contacto que terminó se
+  soltó o se canceló: está en el camino del contacto, por encima de la celda, y recibe su `up` o su
+  `cancel` antes que el reconocedor del arrastre, que en ese mismo evento llama a `onDragEnd`.
+  Soltar de verdad no cambia.
+- **Lo que no suelta (T120-E2-02 y O-120-8, observaciones; corrección 2 de la entrega 2).** Al
+  100 % en la oficina, la rejilla no se desplaza; el primer dedo sobre una celda vacía hace ganar al
+  arrastre de la columna, sin rival en la arena, y la columna empieza a arrastrar y tapa el plano
+  con su `IgnorePointer`. El segundo dedo no llega a `PlanZoomViewport`: el pellizco de dos dedos
+  no amplía (O-120-8), y al perder el foco el plano cancela solo el dedo que conoce; la columna
+  sigue arrastrando con el otro y el touchpad ya no llega (T120-E2-02). En el teléfono, el
+  `Listener` del plano envuelve los desplazables de la rejilla y amplía. El arreglo de fondo va en
+  una entrega aparte (`docs/T120-RESULTADOS.md`, corrección 2 de la entrega 2).
 - En el teléfono (el lienzo sin `alturaNatural`) también amplían Ctrl + rueda y el touchpad, desde
   la esquina, como el chip: ahí no hay punto fijo ni barra.
 
@@ -2577,6 +2618,14 @@ para que lo que está bajo el puntero quede donde estaba:
   punto × nueva − foco, acotado a lo que se puede desplazar.
 - Los dos se mueven **antes** del cuadro que dibuja la escala nueva, así que se ven juntos. Si una
   cuenta pasa del borde nuevo, la física lo acota al medirse.
+- **Fuera del alcance medido, sin `jumpTo`** (T-120, entrega 2, O-119-1): cuando el destino pasa
+  del alcance que el desplazamiento midió en el cuadro anterior (la bahía acaba de dejar de caber,
+  o la columna está al fondo y crece), `jumpTo` arma una simulación de la física que, en el cuadro
+  siguiente, lo devuelve al tope viejo antes de que se mida el nuevo: el punto bajo el puntero
+  saltaba medio dp o más (0.56 en horizontal y 0.74 en vertical, con el touchpad, en las pruebas).
+  Ahora va hasta el tope medido con `jumpTo` y el resto con `correctPixels`, sin simulación; al
+  medirse el alcance nuevo, la física lo acota a él. Lo fija `test/t120_pellizco_test.dart`, cuadro
+  por cuadro, con 0.25 dp.
 - Cuando la bahía vuelve a caber, la centra el ancho mínimo y el punto ya no puede quedarse:
   la bahía entera está a la vista.
 - Con el chip, el zoom sigue ampliando desde la esquina de arriba a la izquierda.
@@ -2676,3 +2725,252 @@ Los dos tipos se guardan aparte (`extraReadNotices`), para que la 1.0.0 siga abr
   - el ícono sigue a la izquierda.
 - **Con la matrícula de 11 posiciones y una naviera de seis letras,** con las fuentes del producto, solo a 360 dp con letra 2.0 baja la naviera. A 360 dp con 1.0 y 1.45, y a 600 dp con 1.0, 1.45 y 2.0, todo queda en una línea, como antes.
 - **La etiqueta accesible** lleva la matrícula completa («TSTU 144000 2»).
+
+### 17.6 Los defectos del piloto 4 (T-147, entrega 1; 10.151 y 10.157)
+
+Lo que cambia en pantalla con la entrega 1 de T-147, publicada como 1.0.2. El lector, el cruce y la medición están en `docs/T147-RESULTADOS.md`; esta sección sale de su 9.3.
+
+Dos avisos de lectura más, con el aspecto de los de 17.4 y guardados aparte como ellos (`extraReadNotices`):
+
+| Tipo | Línea de resumen | Al tocarla |
+|---|---|---|
+| `noNumber` | «Celdas sin matrícula en EQD: «NO» en 271 celdas · se leyeron como celdas reservadas» | «El archivo trae un texto donde va la matrícula. Esas celdas se leyeron como reservadas, con su tipo, sus puertos, su línea y su peso: el vacío de cada una se asigna al cargar.» y una línea por texto: ««NO» en 271 celdas» |
+| `duplicate` | «Matrículas repetidas en EQD: 1 contenedor · revisa esas celdas con quien hizo el plan» | «La misma matrícula viene en más de una celda. Un contenedor solo puede estar en una: pide el plan corregido antes de operar esas celdas.» y una línea por matrícula: «MSCU1234567: 010-02-82 y 010-04-84» |
+
+El aviso `noNumber` es uno solo por archivo y lleva la cuenta en lugar de una acción.
+
+En el listado de la agencia: bajo las agencias, «N filas traen POT y POD distintos: el cruce con el plan usa el POT, donde el contenedor baja del buque.» («1 fila trae…» con una sola); en cada fila con los dos distintos, una línea «POT … · POD …»; una identidad propuesta dice «Propuesta: el plan carga X en esta escala con ese mismo código. Ningún contenedor de X está en el listado y en el plan (N filas).»
+
+En el diálogo de la carga, bajo el grupo de la fila, «POT … · POD …» cuando son distintos. El diálogo es uno solo con tres títulos, «Confirmar carga», «Asignar vacío» y «Corregir carga»: la línea sale en los tres.
+
+La hoja «Vacíos del listado» no cambia lo que ofrece ni su orden.
+
+### 17.7 Los defectos del piloto 4, entrega 2 (T-147; 10.159 a 10.166)
+
+Lo que cambia en pantalla con la entrega 2 de T-147, aceptada en sus dos partes el 21-nov (10.163 y 10.166). Todavía no está publicada: sale con la versión que siga a la 1.0.2 (10.168). El lector, el cruce, la operación y las cifras del caso están en `docs/T147-RESULTADOS.md`; esta sección sale de sus E2a-10.1, E2b-10.1 y E2b-18.8, con los textos cotejados contra el código.
+
+**El listado de la agencia.**
+
+- El resumen separa lo que se carga de lo que la agencia cancela: «N filas en M agencias · P para cargar: X llenos y Y vacíos». Debajo, «C canceladas en el listado, que no se cargan: X llenos y Y vacíos», sus cuentas por nota y un desplegable, «Canceladas en el listado (C)», con una línea por fila. Sin canceladas, el resumen es el de siempre.
+- Las secciones no son agencias. Cada agencia lleva las suyas entre paréntesis: «AGENCIA: 334 (TRANSBORDOS 6, VACIOS 187)». «AGREGADOS» va en su línea y no cuenta como agencia.
+- Con filas canceladas, la línea del POT (17.6) cuenta las que se cargan: «169 filas que se cargan traen POT y POD distintos (y 33 canceladas)».
+- Una nota de MARCHAMO que no se reconoce va en el color de error, con su OR y qué hacer.
+
+**Las equivalencias.**
+
+- Dos orígenes más: «De la revisión anterior de este listado.» y, con el respaldo repartido, «Propuesta: 60 contenedores van a 45G1 y 10 a 45G0. 40HC llena los dos.»
+- Bajo la equivalencia, «También llena:» y una ficha por código, con su «✕». Con el lápiz, el código que deja de ser el principal de un tipo se queda en «También llena» si el plan lo respalda y ningún otro tipo lo tiene de principal.
+- Lo guardado que no se usó se dice en una línea más: «En este dispositivo estaba guardada … : no se usó.»
+- Un código que dos tipos declaran va en el color de error, arriba de las equivalencias y al pie, y apaga «Confirmar e importar».
+
+**Dos tarjetas nuevas.**
+
+- «Celdas reservadas que ningún tipo del listado llena (N)», bajo las equivalencias. Sale cuando ya no queda ningún tipo por elegir, con una línea por código y tres fichas, «Sí», «Otro tipo…» y «No», que caben en una línea a 360 dp. La descripción emergente de «No» dice «No: piden motivo al cargar».
+- «Equivalencias guardadas en este dispositivo (N)», al final de la página y recogida, con «Quitar» en cada una, «Quitar las N» para las de puerto y «Quitar todas». Sin nada guardado, no sale.
+
+**El cruce.** Con «también llena», la línea de un grupo dice de qué códigos son sus celdas: «…31 vacíos, 31 celdas (28 de 45G1 y 3 de 45G0)». Las canceladas van en su línea: «40 canceladas en el listado: el plan no carga ninguna», o, en el color de error, las que el plan todavía carga.
+
+**La carga.**
+
+- Una fila cancelada no sale en la hoja «Vacíos del listado» ni en la carga por OR. Si se la busca, sale con «Cancelado en el listado: pide motivo». El diálogo dice «Pide motivo: el listado lo marca cancelado («…»). Si sube a bordo, escribe el motivo: la oficina lo verá como conflicto.» y registra con el motivo. La celda queda con la marca «Revisar» (13.3), y el avance la lista en Conflictos.
+- El campo «Motivo (obligatorio)» va justo debajo del aviso que lo pide, antes de la hora, la fecha y el marchamo, y el diálogo lo lleva a la vista. Su ayuda es «Viaja con el movimiento.» En el detalle de la celda, la línea del conflicto no manda al detalle de la celda.
+- **La hoja «Vacíos del listado»** no ofrece un vacío donde no cabe por su largo. Primero van los del grupo de la celda y después los demás; dentro de cada parte, por OR, igual en todos los clientes. Una celda de un código que su tipo también llena es de su grupo: no dice «Otro grupo: pide motivo».
+
+**La matrícula repetida.** Un plan con una matrícula en más de una celda no entra a la nube.
+
+- En «Nube y cuenta», «Publicar operación» queda apagado y debajo va el motivo, en el color del texto: «No se publica: el plan de carga («…») trae 1 matrícula en más de una celda: … en 018-01-82 y 018-00-82. Un contenedor solo puede estar en una. Pide el plan corregido a quien lo hizo y ábrelo de nuevo.» El diálogo «Agregar el plan…» dice lo mismo con «No se agrega» y apaga su botón.
+- En Carga y en Descarga, una ficha en el color de Revisar (14.7): «Plan con 1 matrícula repetida: una carga no se puede registrar. Pide el plan corregido.» En el teléfono va en una línea propia, encima del resumen recogido.
+- La celda que la operación no guarda se dibuja con su contenedor y, al tocarla, abre un diálogo «Matrícula repetida» con «Entendido».
+- El BAPLIE de salida lo dice en «Avisos de la salida».
+- En la Lista, cada celda sale en su tarjeta, y ninguna dice que su matrícula está repetida (O-120-6).
+
+**Después de cerrar.** La operación cerrada se sigue viendo, solo para mirar.
+
+- En «Nube y cuenta», la oficina lee «Se sigue viendo, solo para mirar. Para trabajar esta escala otra vez, empieza una operación nueva con sus planos.» y tiene un botón lleno, «Empezar una operación nueva», que pide confirmar. El muelle lee «Se sigue viendo, solo para mirar. Si la oficina publica otra operación de esta escala, únete a ella desde «Operaciones abiertas en la nube».», y no tiene el botón.
+- La operación nueva lo dice con una línea: «Es una operación nueva: la anterior de esta escala se cerró el … y lo registrado se quedó en ella.»
+- Con la operación cerrada, otro BAPLIE de la misma escala no se guarda. Sale el aviso «La operación de esta escala ya está cerrada y sus BAPLIE no cambian: este archivo no se guardó. Para trabajar la escala otra vez, pulsa «Empezar una operación nueva» en «Nube y cuenta» y confirma este archivo de nuevo. En el muelle no se empieza: únete a la que publique la oficina, en «Operaciones abiertas en la nube».» Con la nueva empezada, el archivo entra a ella.
+- Al final de «Nube y cuenta», «Operaciones cerradas en este dispositivo» lista, la más reciente primero, las cerradas desde las que se puede empezar otra. Cada una va en una tarjeta con su buque, su viaje y su puerto, «Cerrada el …» y el botón lleno «Empezar una operación nueva». El muelle no la ve, y la cerrada que ya se ve arriba no se repite.
+
+**El avance y la salida.**
+
+- Bajo las notas del avance, «Listado: 40 filas canceladas, que no se cargan (37 llenos y 3 vacíos).» Con una cancelada a bordo: «Listado: 41 filas canceladas (38 llenos y 3 vacíos): 40 no se cargan y 1 está a bordo.»
+- En el BAPLIE de salida, una línea con la cuenta, «N cargas llevan su destino final (LOC+83), tomado del POD del listado.»; en «Filas del listado que no cargaron», el motivo con la nota, «cancelado en el listado («…»)»; y «1 conflicto vigente», en singular.
+
+**El lector de BAPLIE.** Un grupo sin matrícula con la posición mal formada suma un aviso de posición: «Celda reservada sin matrícula: «…»».
+
+### 17.8 Entrega 3 de T-147 y hallazgo del Piloto 5 (10.176)
+
+- **Ampliación efectiva del plan de carga adjunto (D1 · Piloto 5).** Cuando la oficina agrega un plan de carga cuyas posiciones exceden el perfil publicado (por ejemplo, un nivel 90 en bahía 30 sobre un perfil de llegada hasta nivel 88), la rejilla proyectada en `BayPlanView` y la apertura desde `openOperationSource` amplían de forma efectiva las dimensiones con `VesselGeometry.expandToCover`, preservando `stackWeightLimitKg`, anclas, tomas refrigeradas y tapas declaradas. El previo normal de oficina mantiene intacto el aviso «El perfil guardado no cubre esta carga».
+- **Operación cerrada en modo solo consulta (D2 · O-147-13 / O-143-1).** Cuando el equipo ya conoce el cierre (`isOperationClosed(operation, syncStatus)`), se bloquean registros y «Deshacer» en Descarga, Carga, Tapas, Acciones de oficina, Solicitudes de cambio y Arrastre, y también en el callback de «Deshacer» de un aviso visible, mostrando: «La operación está cerrada y es solo de consulta: no se pueden registrar ni deshacer movimientos.» La consulta de detalle, Avance, Estadísticas, Lista/búsqueda y exportación del BAPLIE de salida siguen intactas; el flujo offline previo a conocer el cierre (T-143) no cambia.
+- **Diálogo legible al abrir otro BAPLIE de una escala cerrada (D3 · O-147-12).** En lugar del `SnackBar` efímero de 4 s, se muestra un `AlertDialog` «Operación ya cerrada» sin límite de tiempo, diferenciado por rol (oficina vs muelle) y con botón directo «Ir a Nube y cuenta».
+- **Regla de 10 s para avisos largos (D3 · O-147-12).** En `avisoDelViaje`, cualquier aviso cuyo texto supere 120 caracteres y no especifique `duracion` usa `10 s` por omisión en lugar de `4 s`.
+
+## 18. La Lista y el buscador (T-120; 10.146 a 10.148)
+
+La propuesta y lo que Carlos decidió están en `docs/T120-RESULTADOS.md` (sección 1 y la 10.148);
+esta sección manda donde dicen cosas distintas. En los tres clientes. `domain/` y `data/` no
+cambian.
+
+### 18.1 Lo que se ve
+
+- **Tres filas de filtros**, encima del título de la Lista: «Filtrar por naviera» (en minúscula,
+  regla 3), «Filtrar por destino» y «Carga especial». Las navieras y los destinos llevan primero
+  «Todas» o «Todos»; la carga especial, solo las que el viaje tiene (sin ninguna, la fila no sale).
+- **El chip de un puerto** lleva su ficha (`BsCajaDeCodigo`, el relleno y el contorno de su ranura,
+  13.4) y su cuenta en cifras tabulares; el de una naviera, el código en Plex Mono sin caja; el de
+  una carga, su ícono del paquete (13.11) y su nombre: «Peligrosa IMDG», «Refrigerado», «Fuera de
+  medida» (15.5). **«Sin destino»** va al final de los destinos, solo si hay alguno: el contenedor
+  sin `LOC+11` o con el código en blanco. Es el mismo nombre en Estadísticas (D6).
+- **El elegido se distingue sin depender del color** (10.147, punto 2): su borde mide 2 dp en la
+  tinta del texto (`onSurface`), en vez de 1 en la línea, y su texto va en negrita, de día y de
+  noche. Va sin palomita, para no cambiar de ancho. Tocar el elegido lo suelta. En la carga
+  especial se eligen varias: **cualquiera de ellas** (D7).
+- **El texto y el ícono del chip toman el color que el tema le da al chip por estado** (el elegido,
+  el texto de la selección; de noche, la noche sobre la tinta). Con el color propio de `labelLarge`
+  o el de los íconos de la app, de noche el elegido quedaba tinta sobre tinta (T-120, 8.1, y la
+  corrección 1, R1). La prueba mide, de día y de noche, el texto a 4.5:1 y el ícono a 3:1 contra su
+  fondo, con una naviera, un destino y las tres cargas elegidas.
+- **El título dice qué filtra:** «Contenedores (212), naviera LNA, destino GTSTC», «Contenedores
+  (1), sin destino», «…, refrigerado o fuera de medida»; a su lado, los llenos y los vacíos con su
+  concordancia, y **«Quitar filtros»** solo con algún filtro.
+- **Con filtros y sin resultados:** «Ningún contenedor coincide con estos filtros» y «Quitar
+  filtros» (regla 8).
+- **El lector de pantalla** oye cada chip una vez, con su nombre y su cuenta («USHOU, 30
+  contenedores»), como botón conmutable con su estado; un chip en cero dice «sin contenedores con
+  estos filtros». Ningún chip lleva descripción emergente en la semántica (10.45).
+- **Las celdas reservadas** siguen aparte, en «Celdas reservadas (n)», sin filtrar ni contar. Los
+  vacíos asignados a una reserva sí cuentan (T-122): llevan el puerto y la naviera de su reserva.
+- **La tarjeta** dice «Peligrosa IMDG», «Refrigerado» y «Fuera de medida» en sus chips de abajo. **Su
+  hoja de detalle** suma las medidas del fuera de medida (`medidasFueraDeGalibo`) y, sin `TMP`,
+  «El archivo no trae temperatura» en vez de «N/A°C» (D8). El resto de esa hoja es O-120-1, del
+  bloque 4.
+
+### 18.2 Las cuentas cruzadas y el orden fijo
+
+- `cuentasDeLosFiltrosProvider` (`CuentasDeLosFiltros`, en `formatters/cuentas_de_los_filtros.dart`)
+  recorre lo que va a bordo **una sola vez**: cada chip cuenta lo que pasa **los otros dos**
+  filtros (con una naviera, cada destino cuenta los de esa naviera, y al revés); «Todas» y «Todos»
+  llevan el total de los otros dos. **Un chip en cero se apaga** y no se toca; el elegido siempre se
+  puede soltar.
+- **El orden no cambia al elegir** (10.147, punto 1): de más a menos por el total del viaje, y a
+  igual cuenta por código; «Sin destino» al final; las cargas, en el orden de 15.5. Con las cuentas
+  cruzadas solo cambian las cifras y se apagan los que quedan en cero.
+- Los filtros viven en `selectedCarrierProvider` (el de siempre), `selectedDischargePortProvider` y
+  `selectedSpecialCargoProvider`, y se sueltan donde se soltaba la naviera: al abrir un previo, al
+  abrir un viaje guardado y al saltar de Alertas a una celda.
+
+### 18.3 La oficina, el teléfono y `BsFichasEnLineas`
+
+- **En la oficina** (desde 600 dp) las filas van en una tabla de dos columnas: el rótulo a la
+  izquierda, con el ancho del más largo, y los chips en un `Wrap` que envuelve en las líneas que
+  pida. Si el rótulo pasa del 30 % del ancho (la letra a 2.0 en una ventana angosta), va encima.
+- **En el teléfono**, el rótulo arriba y los chips en **hasta dos líneas**; si no caben, los que
+  caben y «Ver los 9 destinos» («Ver las 4 navieras»), que abre una hoja con todos, su ficha, su
+  cuenta y la palomita en el elegido. Elegir en la hoja la cierra y filtra. **El elegido siempre se
+  ve:** si no es de los primeros, toma el último lugar antes de «Ver los n».
+- **«Carga especial» enseña siempre sus chips** (T-120, entrega 2, O-120-5): tiene tres como mucho,
+  y una hoja para llegar a uno solo no compensa. En el teléfono envuelve como en la oficina, sin
+  «Ver las 3 cargas»; los destinos y las navieras siguen en dos líneas.
+- **`BsFichasEnLineas({required List<Widget> fichas, required Widget verTodas, int maxLineas = 2,
+  double espacio = 8, double espacioEntreLineas = 8, int? fija})`**, en
+  `lib/core/design/componentes/bs_fichas_en_lineas.dart`: dispone las fichas como un `Wrap`
+  (centradas en vertical en cada línea) en hasta `maxLineas`; si no caben, deja las primeras que
+  caben con `verTodas` al final, medido con las fuentes y la letra de ese momento; `fija` siempre se
+  ve. Las que quedan fuera no se pintan, no se tocan, no están en la semántica y **no toman el
+  foco** (corrección 1, R3): después de cada disposición que cambia lo que se ve, el widget las
+  envuelve en `ExcludeFocus`, que no tiene render propio, así que la disposición no cambia; si una
+  tenía el foco, lo suelta. Con Tab el foco nunca cae en una que no se ve. Con su vista previa
+  («Fichas en líneas») y `test/t120_fichas_en_lineas_test.dart`.
+- Probado con las fuentes del producto a 360, 599, 800, 1366 y 1920 dp, con la letra a 1.0, 1.45 y
+  2.0: nada desbordado ni fuera de la pantalla (`test/t120_filtros_matriz_test.dart`).
+
+### 18.4 La Lista perezosa (P10; RNF-001 y RNF-007 en lo que es de la interfaz)
+
+- La pestaña es un `CustomScrollView`: lo de arriba (el resumen, los botones, las reservas, los
+  filtros y el título) en un `SliverToBoxAdapter`, como antes, y las tarjetas en un
+  `SliverList.builder` (`ContainersSliverList`) que solo construye las que se ven y las de su
+  margen. Cada tarjeta lleva la clave de su matrícula, **su celda y el identificador del
+  contenedor** (`ContainersSliverList.claveDe`: «tarjeta-TSTU0000003-0020382-» y el identificador),
+  y la lista la busca por ella. Con la clave de la matrícula sola, una matrícula en dos celdas daba
+  dos tarjetas con la misma clave, y al rearmarse la lista con las dos a la vista el framework
+  fallaba (T120-E2-01, corrección 1 de la entrega 2). Con la matrícula y la celda, un archivo que
+  repite las dos volvía a dar dos tarjetas con la misma clave (corrección 2): el lector guarda los
+  dos contenedores, y el identificador es lo único que no se repite (el lector da uno a cada
+  contenedor; los vacíos asignados llevan «assigned-» y su matrícula, cada uno en su celda). La
+  matrícula y la celda van delante para leer la clave. `ContainersListView` se queda para donde se
+  monta sola.
+- **En el Plano, lo mismo** (T120-E2-03, corrección 2): la celda que resalta el buscador va dentro
+  de un `_RevealPosition` con la clave de su celda y su contenedor («revelar-0020382-TSTU0000003»),
+  no de la matrícula sola: con una matrícula en dos celdas del mismo nivel, las dos resaltadas son
+  hermanas en la fila. Al cambiar lo resaltado, la vista sigue yendo a la celda. Las demás claves
+  de las celdas son de la celda, o van dentro de `PlanDragCell`, que lleva la de la celda.
+- Lo de arriba no se fija: se desplaza con la lista. Al cambiar un filtro, nada salta.
+- **La Lista recuerda dónde estaba** al cambiar de pestaña; al llegar desde Estadísticas, se abre
+  con su título arriba (18.5).
+- **El lector de pantalla:** el desplazable declara cuántas tarjetas hay (`semanticChildCount`), así
+  que TalkBack dice «elemento 3 de 977» y se desplaza solo. Lo que se pierde: en el modo de
+  lectura de Narrador, saltar a una tarjeta lejana sin desplazarse; para eso están los filtros y el
+  buscador.
+- La medición de memoria, antes y después, está en `docs/T120-RESULTADOS.md`.
+
+### 18.5 De Estadísticas a la Lista (10.46)
+
+- En el panel «Por puerto de descarga», **cada barra de un puerto es un botón**
+  (`BsBarraDeMagnitud.alTocar`): su zona táctil llega al objetivo táctil, se activa con Intro y
+  espacio y lleva el foco visible; su nombre para el lector de pantalla sigue siendo «GTSTC: 520
+  contenedores, 53 %», una vez, y la descripción emergente, «Ver estos contenedores en la Lista»,
+  va fuera de la semántica. «Sin destino» abre su chip; «Otros N puertos» no se toca; la tabla de
+  «Ver como tabla» tampoco.
+- **Al tocar**, el destino pasa a ese puerto, la naviera y la carga especial se sueltan (la barra
+  cuenta todas) y se va a la Lista **con su título arriba de lo que se ve, o con toda la lista a la
+  vista cuando no hay más que desplazar** («Contenedores (25), destino PAMIT», con «Quitar
+  filtros»), y las tarjetas debajo, no con el resumen del viaje (D9 de la 10.149, precisada en la
+  10.154). Con una lista corta, de «Sin destino» o de un puerto, el desplazamiento queda en su
+  tope: el título y todas las tarjetas se ven, y la última entera (`test/t120_e2_lista_test.dart`,
+  a 1366 × 690 y a 360 × 800). La Lista se dispone en el cuadro siguiente, y ahí se lleva el
+  título arriba. **Ese primer cuadro no se pinta** (T-120, entrega 2, O-120-4): enseñaba la Lista
+  arriba, con el resumen del viaje, y se veía en Windows y en la Web. Ahora la Lista se dispone
+  sin pintarse (opacidad cero) hasta que salta a su título; por el riel o la barra se ve desde
+  el primer cuadro.
+- **El panel dice que se toca:** «Toca un puerto para verlo en la Lista», debajo de las barras (D10).
+- **Cómo se vuelve:** por el riel o la barra, como siempre; y **Atrás de Android vuelve a
+  Estadísticas una vez** (se anota en `cerrablesDeAtrasProvider`, 8, y no cuenta como el primero del
+  doble Atrás); se olvida al cambiar de pestaña o de filtro. Estadísticas recuerda dónde estaba.
+
+### 18.6 El buscador entiende la carga especial (RF-018)
+
+La fuente es `docs/entrega-7nov/fuentes/DOC2.md`, la tabla «RF‑018»: «Los términos "reefer", "imo" y
+"oog" filtran los resultados del buscador»; la historia, «listar todos los reefer o IMDG del viaje
+para hacer la ronda de revisión».
+
+| Carga | Términos (palabras enteras, sin mayúsculas ni tildes) | De dónde sale |
+|---|---|---|
+| Refrigerado | reefer, reefers, refrigerado(s), refrigerada(s) | `isReefer`: el tipo ISO de refrigerado o un `TMP` |
+| Peligrosa IMDG | imo, imdg, peligrosa(s), peligroso(s) | `isDangerous`: algún `DGS`; las declaraciones, en orden (T-144) |
+| Fuera de medida | oog, sobredimensionado(s), sobredimensionada(s), «fuera de medida» | `isOverDimension`: un `DIM` 5 a 9 mayor que cero o ilegible (T-144) |
+
+- **La clase y el número ONU:** «imo 3», «imdg 3», «imo3» o «clase 3» dan las peligrosas con alguna
+  declaración de esa clase («imo 2» también la 2.1); «un 1993» u «onu 1993», las que lo declaran.
+- **La consulta se parte en dos** (`ConsultaDeBusqueda`, Dart puro, en
+  `formatters/consulta_de_busqueda.dart`): los términos y **el resto**, que se busca como siempre
+  (la matrícula sin espacios, los dos puertos y la naviera). **Varias cargas son cualquiera de
+  ellas, y el resto se cumple además** (D7). Sin términos, la búsqueda es la de antes.
+- **Arriba de los resultados**, una línea con lo que se entendió, con su concordancia: «12
+  refrigerados», «17 peligrosos o refrigerados», «3 peligrosos de clase 3», «5 refrigerados que
+  coinciden con «GTSTC»».
+- **En cada resultado, por qué salió**, solo con las cargas pedidas y con comas (regla 6):
+  «Refrigerado, −18 °C» o «Refrigerado, el archivo no trae temperatura»; «Peligrosa IMDG, IMO 3,
+  UN 1993» o «Peligrosa IMDG, IMO 3 +1»; «Fuera de medida: Frente 30 cm, Alto 25 cm». Cada motivo
+  lleva su clave (`busqueda-motivo-0`, `-1`…): un refrigerado peligroso con «reefer imo» lleva dos
+  (corrección 1, R2).
+- **El resaltado de T-146 sigue al resto**, no a la consulta entera; una consulta de solo carga no
+  resalta nada.
+- **Sin escribir nada**, una sección «Carga especial» con un chip por carga que haya («Refrigerado
+  12») escribe el término de la especificación y busca. La ayuda dice «Busca por matrícula, puerto,
+  naviera o carga especial».
+- **El campo dice «Matrícula, puerto o carga»** y, si no cabe (la letra a 2.0 en un teléfono: el
+  campo es de una línea), **«Buscar»**: la página lo elige con el ancho y la letra
+  (`ContainerSearchDelegate.ayudaPara`). El de la entrega 1, «Buscar contenedor, puerto o carga…»,
+  no cabía a 360 dp (corrección 1, al mirar).
+- **El dictado:** el buscador general no tiene dictado propio; en el teléfono, el micrófono del
+  teclado escribe los términos como cualquier texto. `VoiceSearchField` (el OR) no cambia.

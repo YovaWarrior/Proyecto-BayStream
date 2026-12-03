@@ -102,7 +102,16 @@ class _BayPlanViewState extends ConsumerState<BayPlanView> {
     final loading = porCarga && widget.voyage.portOfCall != null
         ? ref.watch(loadingOperationProvider(widget.voyage)).value
         : null;
-    final displayedVoyage = loading?.loading ?? widget.voyage;
+    // T-147, entrega 3 (Piloto 5; 10.176, D1): si el plan de carga adjunto
+    // trae posiciones fuera del perfil publicado (ej. nivel 90 en bahía 30),
+    // ampliamos la geometría efectiva solo en la proyección para dibujarlas
+    // sin alterar el perfil guardado ni ocultar celdas.
+    final rawDisplayed = loading?.loading ?? widget.voyage;
+    final displayedVoyage = loading != null && rawDisplayed.geometry != null
+        ? rawDisplayed.withGeometry(
+            rawDisplayed.geometry!.expandToCover(rawDisplayed.stowagePositions),
+          )
+        : rawDisplayed;
     final sortedBayNumbers = displayedVoyage.bays.keys.toList()..sort();
     final highlightedContainerId = ref.watch(highlightedContainerProvider);
     final activeTypeFilter = ref.watch(selectedTypeFilterProvider);
@@ -1767,8 +1776,15 @@ class _Rejilla extends StatelessWidget {
         curva: curva,
         onTap: () => grid.onContainerTap(container),
       );
+      // T-120, T120-E2-03 (DESIGN.md 18.4): la clave es de la celda y del
+      // contenedor, no de la matrícula. Con una matrícula en dos celdas del
+      // mismo nivel, las dos resaltadas son hermanas en la fila y compartían
+      // clave. Con el contenedor, al cambiar lo resaltado la vista sigue
+      // yendo a la celda (un `_RevealPosition` nuevo).
       celdas.add(target(isHighlighted
-          ? _RevealPosition(key: ValueKey(container.containerId), child: cell)
+          ? _RevealPosition(
+              key: ValueKey('revelar-$position-${container.containerId}'),
+              child: cell)
           : cell));
     }
     return celdas;

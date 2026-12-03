@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/services/change_requests.dart';
 import '../../domain/services/loading_operation.dart';
+import '../formatters/operation_text.dart';
 import '../formatters/vessel_error_message.dart';
 import '../providers/loading_operation_provider.dart';
 import '../providers/movement_log_provider.dart';
@@ -77,6 +78,9 @@ class _ChangeRequestsPageState extends ConsumerState<ChangeRequestsPage> {
       if (operation == null || data == null) {
         throw StateError(operationUnavailable);
       }
+      if (isOperationClosed(operation, ref.read(syncStatusProvider).value)) {
+        throw StateError(closedOperationReadOnlyMessage);
+      }
       final draft = const ChangeRequests().decide(
           operation, actor, data, request.movement.id, reason,
           approve: approve);
@@ -97,6 +101,8 @@ class _ChangeRequestsPageState extends ConsumerState<ChangeRequestsPage> {
   Widget build(BuildContext context) {
     final actor = ref.watch(operatorProvider).value;
     final operation = ref.watch(activeOperationProvider).value;
+    final closed =
+        isOperationClosed(operation, ref.watch(syncStatusProvider).value);
     final allowed = actor?.authorized == true && operation?.published == true;
     final office = actor?.role == OperatorRole.office;
     return Scaffold(
@@ -119,7 +125,7 @@ class _ChangeRequestsPageState extends ConsumerState<ChangeRequestsPage> {
                   if (!allowed)
                     const Text(
                         'Se necesita una cuenta autorizada y una operación publicada.')
-                  else if (operation!.closed)
+                  else if (closed)
                     const Text('Operación cerrada.')
                   else if (!office)
                     Align(
@@ -165,7 +171,7 @@ class _ChangeRequestsPageState extends ConsumerState<ChangeRequestsPage> {
                                         '${request.decision!.author.name}: ${request.decision!.reason}'),
                                   if (allowed &&
                                       office &&
-                                      !operation!.closed &&
+                                      !closed &&
                                       request.status ==
                                           ChangeRequestStatus.pending)
                                     Wrap(spacing: 8, children: [
@@ -277,6 +283,9 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       final actor = ref.read(operatorProvider).value;
       if (operation == null || data == null) {
         throw StateError(operationUnavailable);
+      }
+      if (isOperationClosed(operation, ref.read(syncStatusProvider).value)) {
+        throw StateError(closedOperationReadOnlyMessage);
       }
       final draft = widget.direct
           ? const ChangeRequests()

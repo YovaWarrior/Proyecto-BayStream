@@ -104,15 +104,18 @@ def programa_cargado(respuestas, servido):
     url = None
     # La primera respuesta es la que arrancó la app; las de después son las
     # que el service worker pide por detrás para guardar la compilación nueva.
-    for respuesta in respuestas:
+    # 10.165 / 10.176 (D4): si la primera no se puede leer, no saltamos a la
+    # siguiente para evitar falsos positivos; la corrida debe fallar.
+    if respuestas:
+        primera = respuestas[0]
         try:
-            cuerpo = respuesta.body()
+            cuerpo = primera.body()
         except Exception:  # la respuesta ya no está en el navegador
-            continue
-        cargado = hashlib.sha256(cuerpo).hexdigest()
-        desde_sw = respuesta.from_service_worker
-        url = respuesta.url
-        break
+            cuerpo = None
+        if cuerpo is not None:
+            cargado = hashlib.sha256(cuerpo).hexdigest()
+            desde_sw = primera.from_service_worker
+            url = primera.url
     return {
         'url': url,
         'cargado_sha256': cargado,

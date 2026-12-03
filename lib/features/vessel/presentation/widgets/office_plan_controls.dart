@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/services/change_requests.dart';
+import '../formatters/operation_text.dart';
 import '../formatters/vessel_error_message.dart';
 import '../pages/change_requests_page.dart';
 import '../providers/loading_operation_provider.dart';
@@ -38,6 +39,9 @@ class _OfficePlanActionsState extends ConsumerState<OfficePlanActions> {
       if (operation == null || data == null) {
         throw StateError(operationUnavailable);
       }
+      if (isOperationClosed(operation, ref.read(syncStatusProvider).value)) {
+        throw StateError(closedOperationReadOnlyMessage);
+      }
       final draft = undo == null
           ? const ChangeRequests()
               .cancel(operation, actor, data, widget.itemKey, reason)
@@ -66,10 +70,11 @@ class _OfficePlanActionsState extends ConsumerState<OfficePlanActions> {
     final status = data.state[widget.itemKey];
     final actor = ref.watch(operatorProvider).value;
     final operation = ref.watch(activeOperationProvider).value;
+    final syncStatus = ref.watch(syncStatusProvider).value;
     final allowed = actor?.authorized == true &&
         actor?.role == OperatorRole.office &&
         operation?.published == true &&
-        operation?.closed == false;
+        !isOperationClosed(operation, syncStatus);
     final changes = const ChangeRequests().undoable(data, widget.itemKey);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (status?.state == ItemState.cancelled)

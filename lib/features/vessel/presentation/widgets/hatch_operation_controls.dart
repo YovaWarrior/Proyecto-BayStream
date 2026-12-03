@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/entities.dart';
+import '../formatters/operation_text.dart';
 import '../formatters/vessel_error_message.dart';
 import '../providers/discharge_provider.dart';
 import '../providers/loading_operation_provider.dart';
@@ -52,6 +53,11 @@ class _HatchOperationPageState extends ConsumerState<HatchOperationPage> {
   String? _error;
   Future<void> _register(MovementDraft draft) async {
     if (_busy) return;
+    if (isOperationClosed(ref.read(activeOperationProvider).value,
+        ref.read(syncStatusProvider).value)) {
+      setState(() => _error = closedOperationReadOnlyMessage);
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -95,9 +101,17 @@ class _HatchOperationPageState extends ConsumerState<HatchOperationPage> {
                   ..sort();
                 final selected = bays.contains(_bay) ? _bay : bays.firstOrNull;
                 final declaration = operation.plan.hatchCovers[selected];
+                final closed = isOperationClosed(
+                    ref.watch(activeOperationProvider).value,
+                    ref.watch(syncStatusProvider).value);
                 return ListView(padding: const EdgeInsets.all(16), children: [
                   const Text(
                       'PROVISIONAL · Estado derivado de la bitácora. Registra lo observado en muelle u oficina.'),
+                  if (closed)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8, bottom: 4),
+                      child: Text(closedOperationReadOnlyMessage),
+                    ),
                   DropdownButton<int>(
                       key: const ValueKey('hatch-operation-bay'),
                       value: selected,
@@ -148,6 +162,7 @@ class _HatchOperationPageState extends ConsumerState<HatchOperationPage> {
                                           key: ValueKey(
                                               'hatch-${remove ? 'remove' : 'replace'}-${cover.key}'),
                                           onPressed: _busy ||
+                                                  closed ||
                                                   operation.operationId == null
                                               ? null
                                               : () => _register(
@@ -168,7 +183,7 @@ class _HatchOperationPageState extends ConsumerState<HatchOperationPage> {
                                                 OperatorRole.dock ||
                                             m.author.role == OperatorRole.dock)
                                           TextButton(
-                                              onPressed: _busy
+                                              onPressed: _busy || closed
                                                   ? null
                                                   : () async {
                                                       final reason =

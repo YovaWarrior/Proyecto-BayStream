@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/design/design.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/services/change_requests.dart';
+import '../formatters/operation_text.dart';
 import '../formatters/vessel_error_message.dart';
 import '../../domain/services/loading_operation.dart';
 import '../providers/loading_operation_provider.dart';
@@ -144,7 +145,7 @@ class _PlanZoomViewportState extends ConsumerState<PlanZoomViewport> {
         final destino = (inicio(despues) + punto * despues - foco.dx)
             .clamp(0.0, tope)
             .toDouble();
-        if (destino != posicion.pixels) posicion.jumpTo(destino);
+        _llevarA(posicion, destino);
       }
     }
     final columna = Scrollable.maybeOf(context, axis: Axis.vertical)?.position;
@@ -156,8 +157,27 @@ class _PlanZoomViewportState extends ConsumerState<PlanZoomViewport> {
           .clamp(columna.minScrollExtent,
               math.max(columna.minScrollExtent, columna.maxScrollExtent + crece))
           .toDouble();
-      if (destino != columna.pixels) columna.jumpTo(destino);
+      _llevarA(columna, destino);
     }
+  }
+
+  /// T-120, O-119-1 (`DESIGN.md` 16.3) · Lleva [posicion] a [destino] antes
+  /// del cuadro con la escala nueva. Dentro del alcance medido, con `jumpTo`,
+  /// como siempre. Fuera de él (la bahía acaba de dejar de caber, o la
+  /// columna está al fondo y crece), `jumpTo` arma una simulación de la
+  /// física que, en el cuadro siguiente, devuelve el desplazamiento al tope
+  /// viejo antes de que se mida el nuevo: el punto bajo el puntero saltaba
+  /// medio dp o más. Por eso, hasta el tope medido con `jumpTo` y el resto
+  /// con `correctPixels`, sin simulación: al medirse el alcance nuevo, la
+  /// física lo acota a él (`correctForNewDimensions`) y nada se mueve
+  /// después.
+  static void _llevarA(ScrollPosition posicion, double destino) {
+    if (destino == posicion.pixels) return;
+    final dentro = destino
+        .clamp(posicion.minScrollExtent, posicion.maxScrollExtent)
+        .toDouble();
+    if (dentro != posicion.pixels) posicion.jumpTo(dentro);
+    if (dentro != destino) posicion.correctPixels(destino);
   }
 
   /// Dónde está [evento] en este lienzo, ahora. No es `localPosition`: el
@@ -189,8 +209,49 @@ class _PlanZoomViewportState extends ConsumerState<PlanZoomViewport> {
     }
   }
 
-  void _empiezaElTouchpad(PointerPanZoomStartEvent evento) =>
-      _escalaDelTouchpad = ref.read(planZoomProvider);
+  /// T-120, O-128-4 (`DESIGN.md` 16.2) · Si la ventana pierde el foco a
+  /// media seña (Alt + Tab, un aviso del sistema), el final del gesto puede
+  /// no llegar nunca, y la rejilla y la columna se quedaban congeladas. En
+  /// Windows, perder el foco de la ventana es `inactive`; en la Web, perder
+  /// el de la pestaña.
+  late final AppLifecycleListener _cicloDeVida;
+
+  @override
+  void initState() {
+    super.initState();
+    _cicloDeVida = AppLifecycleListener(
+        onInactive: _soltarTodo, onHide: _soltarTodo, onPause: _soltarTodo);
+  }
+
+  /// Suelta lo que haya a medias: el pellizco del touchpad (la escala se
+  /// queda donde quedó), la columna congelada y los contactos de la
+  /// pantalla.
+  void _soltarTodo() {
+    _escalaDelTouchpad = null;
+    _terminarElPellizco();
+    if (pointers.isEmpty || !mounted) return;
+    // Corrección 1 de la entrega 2 (10.170): los contactos que siguen puestos
+    // se cancelan también en Flutter, como hace el Navigator al cambiar de
+    // ruta. Si solo se olvidaban aquí, sus arenas de gestos seguían abiertas,
+    // y después un dedo nuevo no desplazaba la rejilla. Así queda igual que si
+    // el sistema los hubiera cancelado. Solo corre al perder el foco con
+    // contactos puestos: el pellizco normal no pasa por aquí.
+    pointers.keys.toList().forEach(GestureBinding.instance.cancelPointer);
+    setState(pointers.clear);
+  }
+
+  void _terminarElPellizco() {
+    _pellizco?.terminar();
+    _pellizco = null;
+    if (_pellizcando && mounted) setState(() => _pellizcando = false);
+  }
+
+  /// Un gesto nuevo del touchpad con el viejo abierto (su final no llegó):
+  /// primero se cierra el viejo.
+  void _empiezaElTouchpad(PointerPanZoomStartEvent evento) {
+    _terminarElPellizco();
+    _escalaDelTouchpad = ref.read(planZoomProvider);
+  }
 
   void _sigueElTouchpad(PointerPanZoomUpdateEvent evento) {
     final base = _escalaDelTouchpad;
@@ -210,14 +271,12 @@ class _PlanZoomViewportState extends ConsumerState<PlanZoomViewport> {
 
   void _terminaElTouchpad(PointerPanZoomEndEvent evento) {
     _escalaDelTouchpad = null;
-    if (!_pellizcando) return;
-    setState(() => _pellizcando = false);
-    _pellizco?.terminar();
-    _pellizco = null;
+    _terminarElPellizco();
   }
 
   @override
   void dispose() {
+    _cicloDeVida.dispose();
     _pellizco?.terminar();
     super.dispose();
   }
@@ -557,8 +616,19 @@ class _PlanDragSourceState extends State<_PlanDragSource> {
     _ultimo = null;
   }
 
+  /// T-120, O-120-7 (`DESIGN.md` 16.2) · Si el último contacto que terminó
+  /// sobre esta celda se canceló, en vez de soltarse.
+  bool _cancelado = false;
+
   void _soltar(DraggableDetails details) {
     _detener();
+    // Un arrastre cancelado (lo cancela el sistema, o el plano al perder el
+    // foco) termina sin proponer nada: ni la hoja ni el aviso. Flutter avisa
+    // los dos finales por el mismo `onDragEnd`, y `DraggableDetails` no los
+    // distingue (`wasAccepted` tampoco: es falso también al soltar en el hueco
+    // entre celdas cuando el plano se movió bajo un dedo quieto, y entonces
+    // cuenta la celda que quedó bajo el puntero, T-122).
+    if (_cancelado) return;
     // Con `pointerDragAnchorStrategy`, `offset` es el puntero en pantalla.
     widget.onDrop(details.offset);
   }
@@ -569,18 +639,27 @@ class _PlanDragSourceState extends State<_PlanDragSource> {
     super.dispose();
   }
 
+  /// El `Listener` está en el camino del contacto que arrastra, por encima de
+  /// la celda: recibe su `up` o su `cancel` antes que el reconocedor del
+  /// arrastre, que lo recibe al final, por la ruta de punteros, y en ese
+  /// mismo evento llama a [_soltar]. Así [_cancelado] dice cómo terminó el
+  /// contacto que termina el arrastre.
   @override
-  Widget build(BuildContext context) => LongPressDraggable<_PlanDrag>(
-        key: widget.dragKey,
-        data: widget.data,
-        maxSimultaneousDrags: 1,
-        dragAnchorStrategy: pointerDragAnchorStrategy,
-        feedback: widget.feedback,
-        childWhenDragging: widget.childWhenDragging,
-        onDragStarted: _empezar,
-        onDragUpdate: _mover,
-        onDragEnd: _soltar,
-        child: widget.child,
+  Widget build(BuildContext context) => Listener(
+        onPointerUp: (_) => _cancelado = false,
+        onPointerCancel: (_) => _cancelado = true,
+        child: LongPressDraggable<_PlanDrag>(
+          key: widget.dragKey,
+          data: widget.data,
+          maxSimultaneousDrags: 1,
+          dragAnchorStrategy: pointerDragAnchorStrategy,
+          feedback: widget.feedback,
+          childWhenDragging: widget.childWhenDragging,
+          onDragStarted: _empezar,
+          onDragUpdate: _mover,
+          onDragEnd: _soltar,
+          child: widget.child,
+        ),
       );
 }
 
@@ -619,7 +698,7 @@ class PlanDragCell extends ConsumerWidget {
     final current = ref.read(loadingOperationProvider(voyage)).value;
     if (operation == null ||
         current == null ||
-        operation.closed ||
+        isOperationClosed(operation, ref.read(syncStatusProvider).value) ||
         !operation.published ||
         operation.id != drag.operationId ||
         current.operationId != drag.operationId) {
@@ -665,7 +744,7 @@ class PlanDragCell extends ConsumerWidget {
         source.plannedPosition == position &&
         const ChangeRequests().pending(data, source.key);
     final open = operation?.published == true &&
-        operation?.closed == false &&
+        !isOperationClosed(operation, ref.watch(syncStatusProvider).value) &&
         operation?.id == data.operationId;
     // T-106: la copia vive en el Overlay, fuera del zoom; se dibuja a su escala.
     final zoom = PlanZoomScope.of(context);
@@ -844,6 +923,9 @@ class _PlanDragConfirmationState extends ConsumerState<PlanDragConfirmation> {
           operation.id != widget.operationId ||
           data.operationId != widget.operationId) {
         throw StateError(operationUnavailable);
+      }
+      if (isOperationClosed(operation, ref.read(syncStatusProvider).value)) {
+        throw StateError(closedOperationReadOnlyMessage);
       }
       const service = ChangeRequests();
       final draft = actor?.role == OperatorRole.office

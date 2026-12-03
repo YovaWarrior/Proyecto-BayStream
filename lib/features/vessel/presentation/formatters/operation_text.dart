@@ -43,6 +43,18 @@ EstadoDeLaOperacion estadoDeLaOperacion({
 bool operationIsClosed(Operation operation, SyncStatus? status) =>
     operation.closed || (status?.closed ?? false);
 
+/// T-147, entrega 3 (O-147-13; 10.176, D2) · Versión nullable de
+/// [operationIsClosed] para bloquear registros y «Deshacer» cuando el equipo
+/// ya sabe que la operación está cerrada.
+bool isOperationClosed(Operation? operation, SyncStatus? status) =>
+    (operation?.closed ?? false) || (status?.closed ?? false);
+
+/// Mensaje único de solo consulta cuando el equipo ya conoce el cierre
+/// (O-147-13; 10.176, D2).
+const String closedOperationReadOnlyMessage =
+    'La operación está cerrada y es solo de consulta: '
+    'no se pueden registrar ni deshacer movimientos.';
+
 /// Lo que dice la píldora de la cabecera.
 String textoDelEstado(EstadoDeLaOperacion estado) => switch (estado) {
       EstadoDeLaOperacion.sinConfirmar => 'Sin confirmar',

@@ -155,6 +155,30 @@ class VesselGeometry extends Equatable {
   /// un nivel que el buque no tenga, pero no uno donde este viaje trae carga.
   bool coversAll(Iterable<IsoCoordinate> positions) => positions.every(covers);
 
+  /// T-147, entrega 3 (Piloto 5; 10.176, D1) · Amplía de forma monotónica las
+  /// dimensiones de esta geometría para cubrir todas las [positions], sin
+  /// alterar los parámetros declarados ([stackWeightLimitKg], anclas ni
+  /// frontera de zona). Si ya las cubre todas, devuelve `this`.
+  VesselGeometry expandToCover(Iterable<IsoCoordinate> positions) {
+    final list = positions is List<IsoCoordinate> ? positions : positions.toList();
+    if (coversAll(list)) return this;
+    final proposal = VesselGeometry.proposeFrom(list, parameters: this);
+    return copyWith(
+      portRows: math.max(portRows, proposal.portRows),
+      starboardRows: math.max(starboardRows, proposal.starboardRows),
+      holdTiers: {...holdTiers, ...proposal.holdTiers}.toList()..sort(),
+      deckTiers: {...deckTiers, ...proposal.deckTiers}.toList()..sort(),
+      centerRowOnDeck:
+          centerRowOnDeck == false && proposal.centerRowOnDeck == true
+              ? true
+              : centerRowOnDeck,
+      centerRowInHold:
+          centerRowInHold == false && proposal.centerRowInHold == true
+              ? true
+              : centerRowInHold,
+    );
+  }
+
   /// Deduce del archivo la geometría **mínima** compatible con la carga.
   ///
   /// Se ancla en la numeración ISO y toma el **máximo observado**, no la

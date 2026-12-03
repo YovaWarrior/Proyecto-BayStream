@@ -291,6 +291,7 @@ class OperationSources {
         if (source.kind == OperationSourceKind.exportList) {
           throw const ValidationFailure(
               field: 'source',
+              code: closedOperationCode,
               message: 'La operación de esta escala ya está cerrada y su '
                   'listado no cambia. Para trabajar con otro listado, empieza '
                   'una operación nueva desde «Nube y cuenta».');
@@ -305,7 +306,9 @@ class OperationSources {
         // camino de siempre. Vale igual si la oficina confirmó «Agregar a la
         // operación» y, mientras tanto, la operación se cerró (T-130).
         throw ValidationFailure(
-            field: 'source', message: closedMessage(added: attachTo != null));
+            field: 'source',
+            code: closedOperationCode,
+            message: closedMessage(added: attachTo != null));
       }
       if (source.kind == OperationSourceKind.exportList) {
         if (sync == null) {
@@ -368,6 +371,11 @@ class OperationSources {
         .fold((failure) => throw failure, (_) {});
     return operation;
   }
+
+  /// T-147, entrega 3 (O-147-12; 10.176, D3) · Código estructurado de
+  /// [ValidationFailure] cuando se rechaza una fuente porque la operación de
+  /// la escala ya está cerrada. Evita depender de texto en español en la UI.
+  static const String closedOperationCode = 'closed_operation';
 
   /// T-147, entrega 2, parte 2b, corrección (10.164) · Lo que se lee al
   /// confirmar otro BAPLIE de una escala cuya operación ya se cerró. Lo lee
