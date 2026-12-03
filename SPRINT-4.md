@@ -5709,4 +5709,17 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **Lo que sigue:** aceptación independiente con **GLM 5.4 Flash (esfuerzo alto)** en `C:\Proyectos\baystream-qa-r4` (re-ejecución limpia de las 6 baterías del emulador, copia limpia `analyze` + `2617/2617`, sondas sobre `FirestorePortColorsRepository`, propagación viva al tema en Plano/Leyenda/Lista/Estadísticas y verificación visual). El piso de `sprint-4` sigue en `2601` hasta cerrar la aceptación; las reglas unificadas siguen sin publicarse en Firebase Console hasta completar también la Entrega 2 (T-149 / RF-035).
 
-La siguiente decisión es la **10.183**.
+### 10.183 · Bloque 2, entrega 1 (reglas unificadas T-149 + T-115 colores de puerto): aceptada por GLM (PASA, 3 observaciones P3); piso 2617 y arranca la entrega 2 (2-dic)
+
+**GLM (`GLM-5.3-Flash` en ZCode) aceptó la entrega 1** (`723a4de`, sobre `8c483d2`, punta `31fd334`) el 2-dic entre las 20:28 y las 21:11 (-0600), con dictamen **PASA** (`docs/t115/entrega1/aceptacion-glm.md`, evidencia en `build/t115/glm-e1/` de `baystream-qa-r4`):
+- **Alcance y reglas:** 20 rutas exactas (9 nuevas, 11 modificadas); protegidos y congelados H5 con SHA-256 intactos; `docs/T149-firestore.rules.propuesta` con huella LF `4BBCBD282F43D4AA92F6156CE019CC17967E3C5E75A7CC471B7933EB93FD44A3` y 0 líneas cambiadas en `operations/**` ni en el catch-all; cero `// ignore:` nuevos y cero `SnackBar(` manuales (`port_colors_section.dart:95` pasa por `avisoDelViaje`).
+- **Emulador local (`demo-t149`, puerto `8286`):** **234 de 234** en las 6 baterías oficiales (`t80` 69, `t113` 25, `t127` 31, `t130` 38, `t141` 18, `t149` 53; `emulador-error.log` en 0 bytes), rojo confirmado contra `T-130` (`39/53`: los 14 positivos nuevos en 403), y **54 de 54** en sonda independiente de bordes de seguridad sin huecos (`dock+admin`, `updateMask` parcial, batch de auto-degradación, los 15 puertos fijos, duplicados no adyacentes, `XXOPT`, `*****` y subcolecciones).
+- **Copia limpia de HEAD y sondas:** `flutter analyze --no-pub` en cero (`No issues found!`), suite completa **`+2617: All tests passed!`** en una sola corrida sin omitidas ni fallidas, pruebas intactas de T-114 (`+32`), rojo contra `8c483d2` confirmado (`MXVER` caía en FNV-1a ranura 21), sonda profunda independiente **21 de 21** (repositorio con Hive real, propagación viva claro/oscuro con `identical` y 0 `AnimatedTheme`, paridad de 15 puertos y 12 combinaciones `meetsGuideline`) y **7 de 7** capturas PNG con IBM Plex real sin recortes ni desbordes (incluido `360×800` a `2.0`).
+- **Tres observaciones P3 menores (no bloqueantes):** normalización defensiva de llaves directas en `app.dart:85,106`, comportamiento preexistente de `DropdownButtonFormField` bajo fuente Ahem sin IBM Plex, y conteo en comentarios de `tool/t149_reglas.mjs:212,265`.
+- **Nota de despliegue:** `docs/T149-firestore.rules.propuesta` sigue sin publicarse en Firebase Console hasta aceptar también la entrega 2 antes de la candidata `1.0.5+14`.
+
+**El piso de `sprint-4` sube a 2617.**
+
+**Lo que sigue:** GLM 5.4 (esfuerzo alto) implementa la **Entrega 2 de Fase 2 (T-149 / RF-035 · Rol de administrador y gestión de cuentas)** en `C:\Proyectos\baystream-rediseno`, bajo las decisiones D1–D7 y guardias de `10.181`.
+
+La siguiente decisión es la **10.184**.
