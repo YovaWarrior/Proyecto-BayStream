@@ -1,8 +1,8 @@
 # T-115 y T-149 (RF-035) · Colores de puerto de la oficina y rol de administrador
 
 **Rama:** `sprint-4` · **Carpeta:** `C:\Proyectos\baystream-rediseno`
-**Base verificada:** commit `e505528` (Fase 1) → `8c483d2` (Fase 2 · Entrega 1, decisión `10.181`, piso `2601`).
-**Estado:** Fase 2 · Entrega 1 completada (Reglas unificadas + emulador + T-115; piso `2617`, `analyze` en cero en carpeta y copia limpia). Pendiente revisión de Yov y aceptación independiente.
+**Base verificada:** commit `e505528` (Fase 1) → `8c483d2` (Fase 2 · Entrega 1, decisión `10.181`, piso `2601`) → `1c5d925` (Fase 2 · Entrega 2, decisión `10.183`, piso `2617`).
+**Estado:** Fase 2 · Entrega 1 completada y aceptada por GLM (PASA; decisión `10.183`). Fase 2 · Entrega 2 (T-149 / RF-035) completada (piso `2617`; la suite queda en `2665`, `analyze` en cero en carpeta y copia limpia). Pendiente revisión de Yov y aceptación independiente.
 
 ---
 
@@ -677,6 +677,134 @@ git add -- lib/features/vessel/presentation/pages/parameters_page.dart
 git add -- test/support/t129_fake_firestore.dart
 git add -- test/t115_port_colors_test.dart
 git commit -m "Sprint 4: T-115 colores de puerto de la oficina y reglas unificadas T-149 (entrega 1)"
+git push
+```
+
+**ALTO: Yov revisa y pasa a aceptación**
+
+---
+
+## Fase 2 · Entrega 2 (T-149 / RF-035 — Rol de administrador y gestión de cuentas) — Resultados
+
+**Base (`<BASE>`):** `1c5d925` («Sprint 4: decision 10.183, entrega 1 de T-115 y reglas T-149 aceptada por GLM; piso 2617 y arranca entrega 2»).
+**Paso 0:** punta confirmada con `git log --oneline -3`; `pubspec.yaml`, `pubspec.lock`, `docs/T130-firestore.rules.propuesta` y `docs/T149-firestore.rules.propuesta` sin cambios, antes y después.
+**Protegidos intactos:** `pubspec.yaml`, `pubspec.lock`, `lib/main.dart`, `lib/latency_test_screen.dart`, `lib/c3_reconciliation_screen.dart`, `firestore.rules` (H5), `docs/T130-firestore.rules.propuesta`, `docs/T149-firestore.rules.propuesta`, `SPRINT-4.md`, `AGENTS.md`, `CLAUDE.md`, `test/t79_cloud_page_test.dart`, `test/t114_tema_cache_test.dart`, `test/t114_candidata_correccion2_test.dart`, `test/t114_candidata_correccion3_test.dart`, `test/t114_paquete_test.dart`, `test/t115_port_colors_test.dart` y `test/t131_*`. `git diff --stat` solo lista los archivos de esta entrega.
+
+### 1. Qué cambió, por capa
+
+- **Dominio (`domain/`, sin Flutter):**
+  - `lib/features/vessel/domain/repositories/session_repository.dart:28`: `Operator.isAdmin`, por omisión `false`, con dos aserciones (un administrador inactivo no administra; el administrador es una oficina). `copyWith` lo degrada si deja de estar autorizado o de ser oficina; `props`, `toJson` y `fromJson` lo llevan, y una copia local de `1.0.4`, que no trae la clave, se lee como `false` (línea 90). `OperatorRole` y `MovementAuthor` no cambian.
+  - `lib/features/vessel/domain/entities/authorized_account.dart`: `AccountRole` (muelle, oficina y administrador, como `OperatorRole` + `isAdmin`) y `AuthorizedAccount extends Equatable` (`uid`, `name`, `role`, `active`, `isAdmin`, `updatedAt`, `updatedBy`; sin correo ni contraseña), con los validadores puros `uidProblem` (`^[A-Za-z0-9_.:-]{4,128}$`, línea 43), `nameProblem` (de 1 a 80, sin los espacios de los extremos) y `roleProblem` (el administrador es una oficina), y el orden de la lista (`sortedAccounts`: activas primero y por nombre sin distinguir mayúsculas). Exportada en `entities.dart`.
+  - `lib/features/vessel/domain/repositories/account_admin_repository.dart`: el contrato `AccountAdminRepository` (`watchAccounts()`, `authorizeAccount(...)`, `updateAccount(...)` y `dispose()`).
+- **Datos (`data/`):**
+  - `lib/features/vessel/data/repositories/firebase_session_repository.dart:141`: `isAdmin` se lee como `active == true && role == 'office' && admin == true` (D1).
+  - `lib/features/vessel/data/repositories/firestore_account_admin_repository.dart`: `FirestoreAccountAdminRepository` y `LocalOnlyAccountAdminRepository` (lista vacía; rechaza las escrituras con el texto de siempre cuando no hay nube), conectados en `operation_sync_factory.dart:51`.
+    - **La escucha:** observa la sesión y solo abre `authorized` con `authorized && isAdmin`; ordena en el cliente; cancela en el acto al perder cualquiera de las dos, cuando se va el último mirón y en `dispose()`. Si la nube rechaza la lectura, se suelta la escucha y se puede volver a intentar.
+    - **Guardia (c):** las dos escrituras van por `_commit` (línea 399), una transacción con plazo de 45 s. `authorizeAccount` (línea 275) exige `!snap.exists`; `updateAccount` (línea 330) exige `snap.exists`. Escriben exactamente los 6 campos (`name`, `role`, `active`, `admin`, `updatedAt`, `updatedBy`), con la hora del servidor, y completan una cuenta antigua de 3 campos. En el cliente nadie se desactiva ni se degrada a sí mismo, y un UID que ya está no se pisa.
+    - Sin correos ni contraseñas en documentos, excepciones ni registros. Los errores (`timeout`, `permission-denied`, `unavailable` y los que no se conocen) llegan con su causa y su acción.
+- **Presentación (`presentation/`):**
+  - `lib/features/vessel/presentation/providers/account_admin_providers.dart`: `accountAdminRepositoryProvider`, `accountsProvider` (`StreamProvider.autoDispose`) y `puedeAdministrarCuentasProvider`.
+  - `lib/features/vessel/presentation/pages/cloud_page.dart:246–270`: la línea de la cuenta dice «Oficina · Administrador» y el botón tonal «Administrar cuentas» (clave `admin-accounts-button`) abre `AccountAdminPage`; solo con `authorized && isAdmin`. El distintivo de cabecera de T-131 no se toca.
+  - `lib/features/vessel/presentation/pages/account_admin_page.dart`: la pantalla, tal como queda escrita en `DESIGN.md` 13.14: bloqueo en vivo con «Volver»; filtros «Todas», «Activas» y «Desactivadas»; conteo «N activas · M desactivadas»; tarjeta con nombre, rol, estado con ícono y texto, UID abreviado en monoespaciada con botón de copiar, «Último cambio» y las acciones «Editar» y «Desactivar»/«Activar»; «Tu cuenta»; confirmaciones al activar y al desactivar; confirmación reforzada cuando van a quedar dos administradores activos o menos; el diálogo «Autorizar cuenta» con la nota de Spark, validación al escribir, rol con su descripción y el interruptor «Activa»; y el diálogo «Editar cuenta», que en la propia cuenta solo cambia el nombre. El fallo de lectura se mira antes que la carga, para que «Reintentar» sea alcanzable.
+  - `lib/features/vessel/presentation/widgets/aviso_de_la_desactivacion.dart` y `vessel_overview_page.dart:274, 369`: el aviso de D6, una sola vez y solo en la transición en caliente de la misma cuenta, con el texto de la decisión y 10 s.
+  - Cero `SnackBar(` a mano: todos los avisos de estas piezas pasan por `avisoDelViaje`.
+- **`DESIGN.md`:** subsección nueva `13.14` (70 líneas añadidas, ninguna quitada); `5.3`, `14.9`, `17.7` y `17.8` sin cambios.
+
+### 2. Cumplimiento de D1–D6 y de las guardias de `10.181`
+
+| Decisión | Cómo se cumple | Prueba que lo fija |
+|---|---|---|
+| D1 y D2 | `role: 'office'` + `admin: true`; tres roles en la interfaz; `OperatorRole` y `MovementAuthor` iguales; una caché de `1.0.4` lee `false` | «lee el administrador de la nube», «la copia local guarda isAdmin y una de 1.0.4 se lee como falso», «OperatorRole y MovementAuthor no cambian» |
+| D3 y D4 | «Oficina · Administrador» en «Nube y cuenta»; botón «Administrar cuentas» de 48 dp o más; `t131_*` y `BayStreamIconos.ttf` sin tocar | «el administrador autorizado lee «Oficina · Administrador» y entra con el botón»; «Nube y cuenta» en las 12 combinaciones |
+| D5 | Es la Entrega 1, aceptada en `10.183` | `t115_port_colors_test.dart` sigue en verde |
+| D6 | Al perder `authorized`, la escucha de administración se cancela y el aviso sale una sola vez por `avisoDelViaje`; nunca al arrancar desactivada ni al cerrar sesión. Las escuchas de sincronización y de T-115 ya se cancelaban y no cambiaron | «al perder isAdmin o authorized cancela la escucha de inmediato» y las 5 del grupo del aviso |
+| Guardia (c) | Transacción con `!snap.exists` al autorizar y `snap.exists` al actualizar | «authorizeAccount escribe los 6 campos exactos y no pisa un UID que ya está», «updateAccount exige que la cuenta exista y normaliza una de 3 campos» |
+| Guardia (d) | Cero `SnackBar(` fuera de `avisoDelViaje` | Búsqueda en los archivos de la entrega: 0 |
+| Guardia (e) | Reglas sin publicar y `pubspec.*` sin cambiar | `pubspec.yaml` y `pubspec.lock` con el mismo contenido que la base |
+
+Las guardias (a) y (b) son de la Entrega 1 y sus pruebas siguen en verde en la suite. Además, una prueba lee `docs/T149-firestore.rules.propuesta` y exige los mismos 6 campos y el mismo patrón de UID («paridad con docs/T149-firestore.rules.propuesta»).
+
+### 3. Pruebas, análisis y capturas (`build/t149/e2/`)
+
+- **`test/t149_account_admin_test.dart` (+48 pruebas, solo datos sintéticos):**
+  - `Operator.isAdmin` (D1 y D2): 4.
+  - `AuthorizedAccount` y sus validadores: 7.
+  - `FirestoreAccountAdminRepository` sobre la nube falsa de T-129: 12 (lista en vivo; dos mirones y uno que llega después; los 6 campos exactos; cuenta inexistente y cuenta antigua de 3 campos; nadie contra sí mismo; quien no es administrador ni escucha ni escribe; lo que la nube rechazaría se rechaza sin escribir; cancelación al perder `isAdmin` o `authorized`; lectura rechazada y reintento; fallo al escribir con causa y acción; plazo de 45 s; `dispose()`).
+  - Sin la nube: 3. La entrada en «Nube y cuenta»: 2. La pantalla: 10. El aviso (D6): 5, una de ellas con un almacén de perfil real en un directorio temporal.
+  - Accesibilidad: 5 (una guarda, tres de pautas y la de capturas).
+  - `test/support/t129_fake_firestore.dart`, ampliado de forma aditiva: `collectionListeners()`, `emitCollection()` y `failCollection()`, y el registro de las escuchas de una colección entera.
+- **Accesibilidad:** `meetsGuideline` con las 4 pautas (`androidTapTargetGuideline`, `iOSTapTargetGuideline`, `labeledTapTargetGuideline` y `textContrastGuideline`) en las 12 combinaciones (360 × 800 y 1366 × 690, claro y oscuro, letra 1.0, 1.45 y 2.0) sobre «Nube y cuenta» (con el botón de 48 dp o más), «Administrar cuentas» arriba y en las tarjetas, y el diálogo «Autorizar cuenta».
+- **Validaciones en carpeta y en copia limpia en `%TEMP%`** (`git -c core.autocrlf=false archive 1c5d925` + los archivos de esta entrega + `build/t124/entradas/t124_entradas.dart`, `flutter pub get --offline --enforce-lockfile`; la carpeta temporal se borró al cerrar):
+  - `flutter analyze --no-pub` (carpeta → `analyze-carpeta.txt`): **`No issues found!`** (0 `// ignore:` en los archivos de la entrega).
+  - `flutter analyze --no-pub` (copia limpia → `analyze-limpia.txt`): **`No issues found!`**.
+  - `flutter test --no-pub` (carpeta → `suite-carpeta.txt`): **`+2665: All tests passed!`** (`2617 + 48`, 0 omitidas, 0 fallidas).
+  - `flutter test --no-pub` (copia limpia → `suite-limpia.txt`): **`+2665: All tests passed!`** (`2617 + 48`, 0 omitidas, 0 fallidas).
+  - Intactas: `t114_tema_cache_test.dart`, `t114_candidata_correccion2/3` y `t131_*` aparecen en verde en la suite y sin cambios en el árbol. `t79_cloud_page_test.dart`, `t115_port_colors_test.dart` y `t114_paquete_test.dart`, corridos juntos, dan `+35: All tests passed!` (`intactas.txt`).
+- **Capturas sintéticas revisadas una por una (`build/t149/e2/capturas/`, 19 PNG con las fuentes del producto, 0 recortes ni desbordes):**
+  - `nube-entrada-360x800-dia.png`, `nube-entrada-360x800-noche.png`, `nube-entrada-1366x690-dia.png`, `nube-entrada-1366x690-noche.png`
+  - `cuentas-360x800-dia.png`, `cuentas-360x800-noche.png`, `cuentas-360x800-dia-tarjetas.png`, `cuentas-360x800-noche-tarjetas.png`
+  - `cuentas-1366x690-dia.png`, `cuentas-1366x690-noche.png`, `cuentas-1366x690-dia-tarjetas.png`, `cuentas-1366x690-noche-tarjetas.png`
+  - `cuentas-360x800-letra2-dia.png`, `cuentas-360x800-letra2-noche.png`, `cuentas-360x800-letra2-noche-tarjetas.png`
+  - `autorizar-360x800-dia.png`, `autorizar-360x800-noche.png`, `autorizar-1366x690-dia.png`, `autorizar-1366x690-noche.png`
+
+### 4. Hallazgos de la entrega, tal como ocurrieron
+
+- **Dos defectos reales, encontrados por las pruebas y corregidos antes de entregar.**
+  1. **Una carrera en `watchAccounts()`.** La primera versión perdía la instantánea más reciente de la nube en el arranque: entre entregar la lista en caché y suscribirse a los cambios, el canal no tenía oyentes y descartaba lo que llegaba en ese hueco. Se reescribió con una vista por cada mirón, que arranca sin hueco. Lo fija «dos mirones a la vez, y uno que llega después, ven lo mismo».
+  2. **«Reintentar» inalcanzable.** La pantalla miraba «todavía sin valor» antes que el error, así que una lectura que fallaba a la primera se quedaba en «Leyendo las cuentas…» para siempre. Ahora el error va primero. Lo fija «si la lectura falla lo dice y «Reintentar» vuelve a pedir la lista».
+- **Una desviación de diseño que destapó la suite completa.** La primera corrida en carpeta cerró `+2664 -1`: `t114_paquete_test.dart`, «junto a los íconos nuevos, los genéricos van rellenos» (`DESIGN.md` 13.11, regla 2). Siete íconos genéricos iban en contorno. Pasaron a relleno: `check_circle`, `copy` (el glifo con el que ya se copia en el resto de la app), `lock`, `person`, `person_add`, `manage_accounts` y `admin_panel_settings`. Se regeneraron las capturas y el censo pasó (`censo.txt`, `+3`).
+- **Un límite del banco de pruebas, dejado por escrito y con guarda.** La pauta de contraste de `flutter_test` cuenta los píxeles de cada texto y se queda con el color claro y el oscuro más frecuentes. Con la fuente cuadrada de las pruebas cada letra es un bloque del color exacto. Con las fuentes reales del producto, que carga `t117CargarFuentes()` desde `t131Pump()`, los bordes suavizados de las letras pequeñas dan un color mezclado y la pauta falla sin que el diseño haya cambiado. Y las fuentes, una vez cargadas, no se descargan del proceso. Al correr el archivo completo, dos pruebas de accesibilidad que pasaban sueltas dieron 1.42:1 y 1.85:1 por esto. El grupo de accesibilidad va ahora antes del grupo del aviso, y su primera prueba comprueba que sigue la fuente cuadrada. Una sonda temporal lo confirmó (sin fuentes, `iiiiW` y `WWWWW` miden 71.25; con ellas, 27.72 y 63.90; `sonda-fuentes.txt`) y se borró: quedan 0 sondas en `test/`.
+- **Proceso.** Varias ventanas intermedias de `dart analyze` y de `flutter test` parciales se ejecutaron sin sus líneas `SEMÁFORO:` de apertura o cierre: las de la primera mitad del trabajo y, después, la de regenerar capturas, que llevó cierre pero no apertura. En ningún caso hubo dos comandos de Flutter a la vez; las dos suites completas y la de la copia limpia corrieron en segundo plano y se esperó su cierre antes del siguiente comando.
+- **Lo que no se ejecutó.** La prueba de punta a punta con dos equipos contra el emulador de Firestore: en esta entrega el repositorio se prueba sobre la nube falsa de T-129, y las reglas son las ya aceptadas en `10.183`. Tampoco el Honor, la app de Windows instalada, la Web ni mediciones H5.
+- **Supuestos y límites que conviene saber:**
+  1. Una caché local obsoleta con `authorized: true`, seguida de una instantánea del servidor con la cuenta desactivada, cuenta como transición en caliente y muestra el aviso.
+  2. El aviso de D6 se lanza desde la página del viaje, donde vive el widget. No se probó que se vea en una pantalla montada encima de ella; en «Administrar cuentas» lo que se probó es el estado bloqueado, que también dice qué pasó.
+  3. `updatedAt` llega en hora local (`Timestamp.toDate()`); `fechaCorta` lo muestra bien.
+  4. Con la letra a 2.0 en 360 de ancho, el botón de copiar del UID más largo pasa al renglón de debajo del UID. Se ve en `cuentas-360x800-letra2-noche-tarjetas.png`.
+  5. Los diálogos no llevan ancho propio: en la oficina usan el que les da Material 3 por omisión.
+
+### 5. Lista exacta de archivos y bloque de Git para Carlos
+
+**Nuevos (7):**
+- `lib/features/vessel/domain/entities/authorized_account.dart`
+- `lib/features/vessel/domain/repositories/account_admin_repository.dart`
+- `lib/features/vessel/data/repositories/firestore_account_admin_repository.dart`
+- `lib/features/vessel/presentation/providers/account_admin_providers.dart`
+- `lib/features/vessel/presentation/pages/account_admin_page.dart`
+- `lib/features/vessel/presentation/widgets/aviso_de_la_desactivacion.dart`
+- `test/t149_account_admin_test.dart`
+
+**Modificados (9):**
+- `DESIGN.md`
+- `docs/T115-T149-RESULTADOS.md`
+- `lib/features/vessel/domain/entities/entities.dart`
+- `lib/features/vessel/domain/repositories/session_repository.dart`
+- `lib/features/vessel/data/repositories/firebase_session_repository.dart`
+- `lib/features/vessel/data/repositories/operation_sync_factory.dart`
+- `lib/features/vessel/presentation/pages/cloud_page.dart`
+- `lib/features/vessel/presentation/pages/vessel_overview_page.dart`
+- `test/support/t129_fake_firestore.dart`
+
+*(No cambian `pubspec.yaml` ni `pubspec.lock`. Quedan fuera `test/t114_fase3_correccion_test.dart`, `windows/flutter/*` y `build/t149/e2/`.)*
+
+```powershell
+git add -- DESIGN.md
+git add -- docs/T115-T149-RESULTADOS.md
+git add -- lib/features/vessel/domain/entities/authorized_account.dart
+git add -- lib/features/vessel/domain/entities/entities.dart
+git add -- lib/features/vessel/domain/repositories/account_admin_repository.dart
+git add -- lib/features/vessel/domain/repositories/session_repository.dart
+git add -- lib/features/vessel/data/repositories/firebase_session_repository.dart
+git add -- lib/features/vessel/data/repositories/firestore_account_admin_repository.dart
+git add -- lib/features/vessel/data/repositories/operation_sync_factory.dart
+git add -- lib/features/vessel/presentation/providers/account_admin_providers.dart
+git add -- lib/features/vessel/presentation/pages/account_admin_page.dart
+git add -- lib/features/vessel/presentation/pages/cloud_page.dart
+git add -- lib/features/vessel/presentation/pages/vessel_overview_page.dart
+git add -- lib/features/vessel/presentation/widgets/aviso_de_la_desactivacion.dart
+git add -- test/support/t129_fake_firestore.dart
+git add -- test/t149_account_admin_test.dart
+git commit -m "Sprint 4: T-149 rol de administrador y administracion de cuentas desde la app (entrega 2)"
 git push
 ```
 

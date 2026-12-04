@@ -119,6 +119,39 @@ class T129FakeFirestore {
 
   final _documents = <String, T129FakeDocument>{};
 
+  /// T-149 · Las escuchas abiertas sobre una colección entera
+  /// (`authorized/`), por ruta de colección. Reciben una instantánea al
+  /// abrirse, como siempre, y otra solo cuando la prueba la pide con
+  /// [emitCollection]: las de `movements/` no cambian.
+  final _collectionListeners =
+      <String, Set<StreamController<QuerySnapshotPlatform>>>{};
+
+  /// T-149 · Cuántas escuchas hay abiertas sobre la colección
+  /// [collectionPath].
+  int collectionListeners(String collectionPath) =>
+      _collectionListeners[collectionPath]?.length ?? 0;
+
+  /// T-149 · Entrega a las escuchas de la colección [collectionPath] lo que
+  /// el servidor tiene ahora, como el eco de una escritura de otro equipo.
+  void emitCollection(String collectionPath) {
+    final listeners = _collectionListeners[collectionPath];
+    if (listeners == null || listeners.isEmpty) return;
+    final snapshot = _T129Query.snapshotOf(this, collectionPath);
+    for (final listener in List.of(listeners)) {
+      listener.add(snapshot);
+    }
+  }
+
+  /// T-149 · Las escuchas de la colección [collectionPath] reciben un
+  /// [error], como cuando la nube rechaza la consulta.
+  void failCollection(String collectionPath, FirebaseException error) {
+    final listeners = _collectionListeners[collectionPath];
+    if (listeners == null || listeners.isEmpty) return;
+    for (final listener in List.of(listeners)) {
+      listener.addError(error);
+    }
+  }
+
   /// T-130 · Los documentos del servidor que cuelgan de [collectionPath]
   /// (`operations/<id>/sources`), sin los de más abajo.
   Iterable<MapEntry<String, Map<String, Object?>>> docsIn(String collectionPath) =>
@@ -356,15 +389,35 @@ class _T129Query extends QueryPlatform {
     return _snapshot();
   }
 
+  /// T-149 · Una instantánea de la colección entera [path] con lo que el
+  /// servidor tiene ahora (sin condiciones).
+  static QuerySnapshotPlatform snapshotOf(T129FakeFirestore cloud, String path) =>
+      _T129Query(cloud._platform, path, const [])._snapshot();
+
   @override
   Stream<QuerySnapshotPlatform> snapshots({
     bool includeMetadataChanges = false,
     required ListenSource listenSource,
   }) {
+    // T-149 · La escucha de una colección entera se anota en la nube falsa,
+    // para que `emitCollection` le entregue lo que cambie después.
+    final nube = _conditions.isEmpty ? _platform._cloud : null;
     late final StreamController<QuerySnapshotPlatform> controller;
     controller = StreamController<QuerySnapshotPlatform>(
-        onListen: () => controller.add(_snapshot()),
-        onCancel: () => controller.close());
+        onListen: () {
+          if (nube != null) {
+            nube._collectionListeners
+                .putIfAbsent(_path, () => <StreamController<QuerySnapshotPlatform>>{})
+                .add(controller);
+          }
+          controller.add(_snapshot());
+        },
+        onCancel: () {
+          if (nube != null) {
+            nube._collectionListeners[_path]?.remove(controller);
+          }
+          return controller.close();
+        });
     return controller.stream;
   }
 
