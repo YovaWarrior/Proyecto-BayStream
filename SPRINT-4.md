@@ -5733,4 +5733,17 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **Lo que sigue:** aceptación independiente con **GLM 5.4 Flash (esfuerzo alto)** en `C:\Proyectos\baystream-qa-r4`, incluyendo copia limpia (`analyze` + `2665/2665`), sondas de bordes del repositorio/UI/D6 y la prueba contra el emulador local (`demo-t149` con `docs/T149-firestore.rules.propuesta`) verificando paridad de escritura de `documentFor` y el escenario de dos equipos (A desactiva a B en vivo). El piso de `sprint-4` sigue en `2617` hasta cerrar la aceptación; las reglas unificadas siguen sin publicarse en producción hasta después de aceptar esta entrega.
 
-La siguiente decisión es la **10.185**.
+### 10.185 · Bloque 2, entrega 2 (T-149 / RF-035 · rol de administrador y gestión de cuentas): aceptada por GLM (PASA, 3 observaciones P3); piso 2665 y Bloque 2 completo (4-dic)
+
+**GLM (`GLM-5.3-Flash` en ZCode) aceptó la entrega 2** (`8256c6e`, sobre `1c5d925`, punta `7675a0a`) el 4-dic entre las 15:24 y las 15:56 (-0600), con dictamen **PASA** (`docs/t149/entrega2/aceptacion-glm.md`, evidencia en `build/t149/glm-e2/` de `baystream-qa-r4`):
+- **Alcance y guardias:** 16 rutas exactas (7 nuevas, 9 modificadas); `pubspec.*`, `lib/main.dart`, congelados H5, `firestore.rules`, propuestas `T-130`/`T-149` y las 9 pruebas protegidas (`+174` corridas juntas) con SHA-256 intactos; cero `// ignore:` nuevos y los 4 `showSnackBar(` nuevos pasan por `avisoDelViaje`.
+- **Copia limpia de HEAD:** `flutter analyze --no-pub` en cero (`No issues found!`) y suite completa **`+2665: All tests passed!`** (`2617 + 48`, 0 omitidas, 0 fallidas) en una sola corrida.
+- **Emulador local (`demo-t149`, puerto `8287`, `docs/T149-firestore.rules.propuesta`) — prueba de dos equipos:** **31 de 31** con `emulador-error.log` en 0 bytes: paridad exacta campo a campo de los 6 campos de `documentFor` (crear, actualizar y normalizar cuenta legacy de 3 campos); A admin autoriza a B oficina y C segundo admin; al desactivar a B, su primera lectura ve `active: false` (`23 ms`) con HTTP 403 en `config/port_colors`, su operación y movimientos (conservando lectura de su propio documento); reactivación restaura todo; anti-bloqueo en 3 ejes y sin escalada. *(Nota de instrumento: el emulador REST no soporta `:listen`; la reacción en vivo del cliente queda cubierta en las pruebas Dart sobre el fake T-129.)*
+- **Rojas y sondas independientes:** rojo contra `1c5d925` confirmado (`toJson` sin `isAdmin` y `CloudPage` sin `admin-accounts-button`, verde en HEAD); sonda profunda independiente **+23** (carrera de `watchAccounts`, error y reintento, cancelación en vivo, `!snap.exists`/`snap.exists`, normalización legacy, guardias propias, `dispose()`, `fromJson` de `1.0.4`, `dock+admin` sin privilegio, UI completa y aviso D6 una sola vez); 18 capturas PNG con fuentes reales del producto sin recortes ni desbordes (incluida letra `2.0`).
+- **Supuestos y 3 observaciones P3 (sin P1 ni P2):** los 5 supuestos del apartado 4 fueron revisados sin hallazgos P1/P2; quedan 3 observaciones P3 (aviso D6 + pantalla bloqueada simultáneos al perder autorización dentro de `AccountAdminPage`, límite ya declarado del propio UID e higiene de `SEMÁFORO:` en la entrega).
+
+**Con esto queda cerrado y aceptado el Bloque 2 completo (reglas unificadas T-149 + T-115 colores de puerto + T-149 / RF-035 administración de cuentas).** El piso de `sprint-4` sube a **2665**.
+
+**Lo que sigue:** Carlos decide si pasamos directo a publicar `docs/T149-firestore.rules.propuesta` en Firebase Console (con bootstrap único de `admin: true` en su UID) y abrir la candidata **`1.0.5+14`**, o si sumamos otra tarea a `sprint-4` antes de publicar.
+
+La siguiente decisión es la **10.186**.
