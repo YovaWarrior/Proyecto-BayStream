@@ -67,6 +67,15 @@ String _firmaDeAsignaciones(Map<String, int> asignaciones) {
   ].join(';');
 }
 
+/// T-150 (P3-1 de la entrega 1 del Bloque 2; 10.183) · Las llaves con la forma
+/// canónica que ya usaba [_firmaDeAsignaciones]. La firma y la tabla que recibe
+/// el tema dicen lo mismo aunque un invocador directo pase `' mxver '`; en la
+/// app siempre llegan en mayúsculas desde `PortColorAssignments.toPortSlotMap`.
+Map<String, int> _llavesCanonicas(Map<String, int> asignaciones) =>
+    <String, int>{
+      for (final e in asignaciones.entries) e.key.trim().toUpperCase(): e.value,
+    };
+
 /// El tema del día de la app, construido una sola vez por densidad y tabla.
 ThemeData bayStreamTemaClaro({
   bool muelle = false,
@@ -77,12 +86,13 @@ ThemeData bayStreamTemaClaro({
     return _temasClaros.putIfAbsent(
         muelle, () => BayStreamTema.claro(muelle: muelle));
   }
-  final firma = _firmaDeAsignaciones(extra);
+  final tabla = _llavesCanonicas(extra);
+  final firma = _firmaDeAsignaciones(tabla);
   final guardado = _temasClarosConTabla[muelle];
   if (guardado != null && guardado.firma == firma) return guardado.tema;
   final tema = BayStreamTema.claro(
     muelle: muelle,
-    tablaFija: <String, int>{...tablaFijaConfirmada, ...extra},
+    tablaFija: <String, int>{...tablaFijaConfirmada, ...tabla},
   );
   _temasClarosConTabla[muelle] = (firma: firma, tema: tema);
   return tema;
@@ -98,12 +108,13 @@ ThemeData bayStreamTemaOscuro({
     return _temasOscuros.putIfAbsent(
         muelle, () => BayStreamTema.oscuro(muelle: muelle));
   }
-  final firma = _firmaDeAsignaciones(extra);
+  final tabla = _llavesCanonicas(extra);
+  final firma = _firmaDeAsignaciones(tabla);
   final guardado = _temasOscurosConTabla[muelle];
   if (guardado != null && guardado.firma == firma) return guardado.tema;
   final tema = BayStreamTema.oscuro(
     muelle: muelle,
-    tablaFija: <String, int>{...tablaFijaConfirmada, ...extra},
+    tablaFija: <String, int>{...tablaFijaConfirmada, ...tabla},
   );
   _temasOscurosConTabla[muelle] = (firma: firma, tema: tema);
   return tema;

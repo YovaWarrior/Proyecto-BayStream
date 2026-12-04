@@ -8,15 +8,17 @@
 # 3. Deja el .msix y su .sha256; verifica SHA-256, firma Valid y huella.
 #
 # Uso: powershell -NoProfile -ExecutionPolicy Bypass -File tool\t93_msix.ps1
-#        -Huella <40 hexadecimales> [-Version 1.0.0.0]
+#        -Huella <40 hexadecimales> [-Version X.Y.Z.W]
 #        [-Opciones C:\Proyectos\baystream-privado\firebase-prod.json]
 #        [-SinCompilar]
+#        Sin -Version se lee msix_version del pubspec.yaml (O-128-1, T-150).
 # Solo verificar: -Huella <40 hexadecimales> -Verificar <ruta del .msix>
 # No necesita Flutter ni comprueba las opciones de Firebase en ese modo.
 [CmdletBinding(DefaultParameterSetName = 'Armar')]
 param(
   [Parameter(Mandatory)][string]$Huella,
-  [Parameter(ParameterSetName = 'Armar')][string]$Version = '1.0.0.0',
+  # O-128-1 (T-150): sin valor, manda msix_version del pubspec.yaml.
+  [Parameter(ParameterSetName = 'Armar')][string]$Version,
   [Parameter(ParameterSetName = 'Armar')]
   [string]$Opciones = 'C:\Proyectos\baystream-privado\firebase-prod.json',
   # Reempaqueta la compilacion Release que ya existe (solo si se hizo con
@@ -87,6 +89,11 @@ if ($PSCmdlet.ParameterSetName -eq 'Verificar') {
 
 $repo = Split-Path -Parent $PSScriptRoot
 Set-Location $repo
+if (-not $PSBoundParameters.ContainsKey('Version')) {
+  # O-128-1 (T-150): sin -Version manda msix_version del pubspec.yaml.
+  . (Join-Path $PSScriptRoot 't93_version.ps1')
+  $Version = Get-MsixVersionDelPubspec -Ruta (Join-Path $repo 'pubspec.yaml')
+}
 if ($Version -notmatch '^\d+\.\d+\.\d+\.0$') {
   throw 'La version del paquete va como 1.0.1.0 (el cuarto numero es 0).'
 }

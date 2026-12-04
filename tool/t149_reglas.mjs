@@ -209,7 +209,7 @@ async function main() {
   if (!seeded.ok) throw new Error(`No se sembró la lista: ${seeded.text}`);
 
   // =========================================================================
-  // A · T-115 config/port_colors (21 casos)
+  // A · T-115 config/port_colors (23 casos)
   // =========================================================================
   await expect('T-115', 'oficina crea config/port_colors con 2 ranuras válidas (15 y 16)', true,
     commit(OFFICE, [portColorsDoc(OFFICE, { 15: 'MXVER', 16: 'PABLB' })]));
@@ -262,7 +262,7 @@ async function main() {
     commit(OFFICE, [portColorsDoc(OFFICE, { 15: 'MXVER' }, { noServer: true, data: { updatedAt: ts(new Date()) } })]));
 
   // =========================================================================
-  // B · T-149 authorized/{uid} y rol de administrador (25 casos)
+  // B · T-149 authorized/{uid} y rol de administrador (30 casos)
   // =========================================================================
   await expect('T-149', 'admin lista la colección authorized/', true,
     get(ADMIN, 'authorized'));

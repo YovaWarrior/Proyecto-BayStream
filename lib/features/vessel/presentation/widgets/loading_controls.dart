@@ -495,6 +495,14 @@ class _LoadingEntryState extends ConsumerState<_LoadingEntry> {
 
   Future<void> save() async {
     if (busy) return;
+    // T-150 (T147-E3-01): el cierre puede llegar con este formulario abierto.
+    if (isOperationClosed(ref.read(activeOperationProvider).value,
+        ref.read(syncStatusProvider).value)) {
+      setState(() => error = closedOperationReadOnlyMessage);
+      return;
+    }
+    // El «Deshacer» del aviso sigue vivo cuando este formulario ya no exista.
+    final contenedor = ProviderScope.containerOf(context, listen: false);
     setState(() {
       busy = true;
       error = null;
@@ -529,8 +537,12 @@ class _LoadingEntryState extends ConsumerState<_LoadingEntry> {
       if (remove == null) return;
       MovementRecord? removed;
       if (remove && cover != null) {
-        final first = await appendMovement(repository, MovementDraft.hatchCover(
-            data.operationId!, cover.bay, cover.number, remove: true), author);
+        final first = await appendMovement(
+            repository,
+            MovementDraft.hatchCover(
+                data.operationId!, cover.bay, cover.number, remove: true),
+            author,
+            contenedor: contenedor);
         if (first.error != null) throw StateError(first.error!);
         removed = first.record;
       }
@@ -538,11 +550,13 @@ class _LoadingEntryState extends ConsumerState<_LoadingEntry> {
       MovementRecord? discharged;
       if (occupant != null) {
         final first = await appendMovement(
-            repository, data.dischargeDraft(occupant), author);
+            repository, data.dischargeDraft(occupant), author,
+            contenedor: contenedor);
         if (first.error != null) throw StateError(first.error!);
         discharged = first.record;
       }
-      final result = await appendMovement(repository, draft, author);
+      final result = await appendMovement(repository, draft, author,
+          contenedor: contenedor);
       if (result.error != null) throw StateError(result.error!);
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
@@ -560,14 +574,17 @@ class _LoadingEntryState extends ConsumerState<_LoadingEntry> {
             accion: 'Deshacer',
             onAccion: () async {
               var error = await annulMovement(repository,
-                  result.record!.movement, markedByMistake, author);
+                  result.record!.movement, markedByMistake, author,
+                  contenedor: contenedor);
               if (error == null && discharged != null) {
                 error = await annulMovement(repository, discharged.movement,
-                    markedByMistake, author);
+                    markedByMistake, author,
+                    contenedor: contenedor);
               }
               if (error == null && removed != null) {
                 error = await annulMovement(repository, removed.movement,
-                    markedByMistake, author);
+                    markedByMistake, author,
+                    contenedor: contenedor);
               }
               if (error != null) {
                 messenger.showSnackBar(avisoDelViaje(

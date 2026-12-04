@@ -1012,6 +1012,12 @@ class _VesselOverviewPageState extends ConsumerState<VesselOverviewPage> {
       final result = await notifier
           .resolveIdentity(selection < 0 ? null : candidates[selection]);
       if (!context.mounted) return;
+      // T-150 (T147-E3-03): igual que al abrir el archivo. Una escala cerrada
+      // se dice con el diálogo legible por rol, no con un aviso de 10 s.
+      if (!result.success && result.closedOperation) {
+        await _mostrarDialogoOperacionCerrada(context);
+        return;
+      }
       if (!result.success) {
         ScaffoldMessenger.of(context).showSnackBar(avisoDelViaje(
           texto: result.errorMessage ??

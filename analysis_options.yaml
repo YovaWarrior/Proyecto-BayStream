@@ -38,5 +38,9 @@ analyzer:
   exclude:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
+    # T-150 (O-143-3): en build/ vive lo que cada tarea genera fuera de Git (el
+    # banco de T-124, las evidencias, las copias de trabajo). Nada versionado
+    # se analiza desde ahí y nada de lib/, test/ o tool/ sale del análisis.
+    - "build/**"
   errors:
     invalid_annotation_target: ignore

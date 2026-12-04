@@ -87,9 +87,12 @@ void main() {
     final bytes = await const PdfReportService()
         .generate(voyage, geometry: voyage.geometry!);
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
-    final directory = await Directory.systemTemp.createTemp('t102-synthetic-');
-    await File('${directory.path}/sintetico.pdf').writeAsBytes(bytes);
-    // Se verifica con tool/t102_verify_pdf.py; ninguna salida entra al repo.
-    stdout.writeln('PDF sintético: ${directory.path}/sintetico.pdf');
+    // T-150: la carpeta se borra al terminar la prueba. Antes quedaba en
+    // %TEMP% en cada corrida de la suite y nadie la limpiaba.
+    final directory = Directory.systemTemp.createTempSync('t102-synthetic-');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    File('${directory.path}/sintetico.pdf').writeAsBytesSync(bytes);
+    // El PDF no se conserva: tool/t102_verify_pdf.py se usa con uno generado
+    // aparte. Ninguna salida entra al repo.
   });
 }
