@@ -5746,4 +5746,15 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **Lo que sigue:** Carlos decide si pasamos directo a publicar `docs/T149-firestore.rules.propuesta` en Firebase Console (con bootstrap único de `admin: true` en su UID) y abrir la candidata **`1.0.5+14`**, o si sumamos otra tarea a `sprint-4` antes de publicar.
 
-La siguiente decisión es la **10.186**.
+### 10.186 · T-150 (B1 · deuda técnica de herramientas y cierre de observaciones P3): entregada y revisada (`a0c7baf`); pasa a aceptación independiente de GLM (4-dic)
+
+**Carlos eligió B1 (T-150)** antes de abrir la candidata `1.0.5+14`. **GLM 5.4 entregó T-150** (`a0c7baf`, sobre `c0b0ad2`, `docs/T150-RESULTADOS.md`) con 16 rutas exactas (13 modificadas y 3 nuevas). Se revisó el diff completo de herramientas, `analysis_options.yaml`, `lib/` y la evidencia en `build/t150/`:
+- **O-143-3 y `analysis_options.yaml`:** excluye `"build/**"` sin relajar lints; `tool/t124_main.dart` deja de importar de `build/` (expone `bancoT124`) y `tool/t124_entradas.py` genera también `build/t124/t124_main.dart` como objetivo de compilación. Una copia limpia armada solo con `git archive` (sin copiar `build/t124/`) ya analiza en cero y pasa la suite completa.
+- **O-128-1 (`tool/t93_msix.ps1` + `tool/t93_version.ps1`):** `-Version` pasa a ser opcional y lee `msix_version` de `pubspec.yaml` con validación de formato (`X.Y.Z.W` y cuarto dígito `0`), conservando el parámetro explícito. *(Nota para la futura `PUBLICACION-1.0.5.md`: actualizar la mención anterior a `1.0.0.0`.)*
+- **Cierre de las 4 P3 de T-147 E3 (`10.178`):** (01) `appendMovement`/`annulMovement` consultan `SyncStatus.closed` vía `ProviderContainer?` (sin despertar proveedores) y `loading_controls.dart` valida el cierre al iniciar `save()`; (02) `_lastErrorWasClosedOperation` se reinicia al entrar en `confirmGeometry`; (03) `resolveIdentity` propaga `closedOperation` al diálogo por rol; (04) «Deshacer conflicto» queda deshabilitado con la operación cerrada.
+- **Cierre de las 2 P3 de `10.183` + higiene `t102`:** `_llavesCanonicas` normaliza llaves en `lib/core/app.dart` antes de la firma y de la mezcla sin romper `identical`; `tool/t149_reglas.mjs` corrige los comentarios de conteo (`23` y `30`); `test/t102_weight_display_test.dart` borra su directorio temporal en `%TEMP%` al terminar (había dejado 65 carpetas huérfanas).
+- **Validaciones declaradas y comprobadas en `build/t150/`:** `pubspec.*`, `lib/main.dart`, congelados H5, reglas de Firestore y `DESIGN.md` intactos; cero `// ignore:` y cero `SnackBar(` manuales nuevos; parser AST de PowerShell en `0` errores y `node --check` en `0`; 17 pruebas nuevas (`test/t150_deuda_y_p3_test.dart`, `+0 -17` contra `c0b0ad2` y `+17` después); `flutter analyze --no-pub` en cero y suite **`+2682: All tests passed!`** (`2665 + 17`, 0 omitidas) en carpeta y en copia limpia **sin `build/t124/`**.
+
+**Lo que sigue:** aceptación independiente rápida con **GLM 5.4 Flash (esfuerzo alto)** en `C:\Proyectos\baystream-qa-r4` (verificando copia limpia sin `build/t124/`, parser PS y pruebas funcionales de `Get-MsixVersionDelPubspec`, `node --check`, rojas contra `c0b0ad2`, `t102` sin huérfanos en `%TEMP%` y suite completa `+2682`). El piso de `sprint-4` sigue en `2665` hasta cerrar la aceptación.
+
+La siguiente decisión es la **10.187**.
