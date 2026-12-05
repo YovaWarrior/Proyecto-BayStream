@@ -5791,4 +5791,15 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **Lo que sigue:** aceptación independiente con **GLM 5.4 Flash (esfuerzo alto)** en `C:\Proyectos\baystream-qa-r4` (copia limpia sin `build/` en `+2722`, rojas contra `0f63467` y sondas independientes de bordes de gestos y ciclo de vida). El piso de `sprint-4` sigue en `2682` hasta cerrar la aceptación.
 
-La siguiente decisión es la **10.190**.
+### 10.190 · T-151 (O-120-8 y T120-E2-02 · pellizco táctil en oficina): aceptada por GLM (PASA, 3 P3 informativos); piso 2722 y listo para reglas T-149 + candidata `1.0.5+14` (5-dic)
+
+**GLM (`GLM-5.3-Flash` en ZCode) aceptó T-151 fase 2** (`c8320eb`, sobre `241845f`, punta `cbdcf3b`) el 5-dic entre las 14:54 y las 15:18 (-0600), con dictamen **PASA** (`docs/t151/aceptacion-glm.md`, evidencia en `build/t151/glm/` de `baystream-qa-r4`):
+- **Alcance y protegidos:** 8 rutas exactas (6 modificadas, 2 nuevas); 10 protegidos (`pubspec.*`, `lib/main.dart`, congelados H5, `firestore.rules`, propuestas `T-130`/`T-149`, `vessel_overview_page.dart`, `bs_celda.dart`) con SHA-256 idéntico a `241845f`; cero `// ignore:` y cero `SnackBar(` nuevos; `DESIGN.md` tocado solo en `14.1` y `16.2`.
+- **Copia limpia de HEAD (sin `build/`):** `flutter analyze --no-pub` en **`No issues found!`** y suite completa **`+2722: All tests passed!`** (`2682 + 40`, 0 omitidas, 0 fallidas) en una sola corrida.
+- **Rojas contra `0f63467` y pruebas actualizadas:** `+34 -21`, confirmando que las diez `R1–R10` caen por la causa real de `O-120-8` / `T120-E2-02` (escala `1.000`, `R9` «sin pellizco», `R10` con 0 contactos) y pasan en verde en `HEAD`; `R1` y `R9` en `test/t120_pellizco_test.dart` se endurecieron sin debilitar touchpad, rueda ni teléfono.
+- **Sondas independientes (16 de 16 en verde):** pellizco diagonal con componente vertical (`3.000`, columna quieta al dp, dedo nuevo desplaza después), pérdida de foco con ciclo completo (`hidden`, conteo `0`, touchpad `1.200`, panel flotante abre), cruce `1280→360→1280` a mitad de pellizco sin excepción de Riverpod, guarda `ref.mounted` probada por ambos lados (contenedor cerrado antes de la microtarea), silueta/cabecera excluidas, panel flotante y diálogo bloquean el paso al plano, teléfono (`360×800` y `360×640`) en `3.000` con espía en 0 construcciones/escrituras del proveedor nuevo, y gestos vecinos intactos.
+- **Tres P3 informativos (sin P1 ni P2):** encabezado de `DESIGN.md` 16 (fuera del permiso D4), `didUpdateWidget` sin cancelación cruda (ruta inexistente en el producto) y `_pellizco?.terminar()` en `dispose()` (preexistente de T-119). **Pendiente de campo:** verificación táctil real con la mano de Carlos en el Honor acostado al actualizar a la `1.0.5 (14)`.
+
+**El piso de `sprint-4` sube a 2722.** Con Bloque 2 (T-115 + T-149 / RF-035), T-150 y T-151 aceptados, queda el camino despejado para publicar `docs/T149-firestore.rules.propuesta` en Firebase Console (con `admin: true` en el UID de Carlos) y abrir la candidata **`1.0.5+14`**.
+
+La siguiente decisión es la **10.191**.
