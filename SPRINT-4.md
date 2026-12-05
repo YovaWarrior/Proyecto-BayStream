@@ -5769,4 +5769,16 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **Lo que sigue:** Carlos decide si pasamos ya a publicar `docs/T149-firestore.rules.propuesta` en Firebase Console (con bootstrap único de `admin: true` en su UID) y preparar la candidata **`1.0.5+14`** (llevando T-115 + T-149 / RF-035 + T-150 y actualizando en `PUBLICACION-1.0.5.md` la nota sobre `-Version` en `t93_msix.ps1`), o si sumamos antes el arreglo de **`O-120-8`**.
 
-La siguiente decisión es la **10.188**.
+### 10.188 · T-151 (O-120-8 y T120-E2-02 · pellizco táctil en oficina): fase 1 revisada y aprobada (D1–D8); arranca la fase 2 con GLM 5.4 (4-dic)
+
+**GLM 5.4 entregó la fase 1** (`5be4132`, sobre `0f63467`, `docs/T151-RESULTADOS.md`, sin tocar código ni diseño). Confirmó con archivo y línea que el Plano usa `PlanZoomViewport` con un `Listener` crudo fuera de la arena por debajo del `Scrollable` de `_columnaDeOficina`: sobre una celda vacía el `VerticalDragGestureRecognizer` queda solo, arranca `DragScrollActivity` sin mover el dedo y su `IgnorePointer` corta el acierto del segundo contacto (explicando tanto `O-120-8` como el estado trabado de `T120-E2-02`).
+
+**Carlos aprueba D1–D8 con cuatro guardias:**
+- **D1 y D6 · Alternativa y alcance:** **A2** (`Listener` por encima de `_columnaDeOficina` que reenvía al plano los contactos nacidos sobre su caja, y congela la columna con `NeverScrollableScrollPhysics` al haber ≥ 2 contactos), cerrando juntos `O-120-8` y `T120-E2-02` sin tocar el camino del teléfono ni crear `ScrollPhysics` propio. Ruta global (`B`) queda solo de reserva.
+- **D2, D3, D4 y D7:** nuevo proveedor `contactosDelPlanoProvider` en `plano_providers.dart` (dejando intacto `pellizcoDelPlanoProvider`); las tres pruebas «DEFECTO CONOCIDO» (`R1` y `R9`) se actualizan en su sitio en `test/t120_pellizco_test.dart`; el programador actualiza `DESIGN.md` en `16.2` y `14.1`; se acepta que el dedo restante tras un pellizco no desplace la columna hasta levantarse (igual que en teléfono).
+- **D5 y D8 · Momento y validación táctil real:** T-151 entra **antes** de la candidata `1.0.5+14`. La fase 2 se cierra con pruebas de widgets deterministas (sin crear `tool/t151_mano.dart` ni conectar el Honor por USB a GLM para proteger la `1.0.4` instalada); Carlos hará la verificación táctil real con su mano en el Honor acostado (`915×412`) al actualizar a la `1.0.5 (14)` desde Play Console (Prueba interna).
+- **Guardias de implementación:** (a) cero congelamientos permanentes (`contactosDelPlanoProvider` vuelve a `0` al soltar/cancelar el último contacto, en `_soltarTodo()`, en `dispose()` y al cruzar el umbral de `600 dp` en medio de un gesto); (b) cero doble conteo de punteros en oficina (el `Listener` interno de `PlanZoomViewport` solo conserva señales y touchpad); (c) límite estricto a la caja del plano (`RenderBox` montado y con tamaño, sin interferir con silueta, diálogos ni arrastre); (d) probar primero `R1–R10` contra `0f63467` y reclasificar con honestidad como no-regresión cualquier caso deducido que ya salga verde en la base.
+
+**Lo que sigue:** GLM 5.4 (esfuerzo alto) implementa la **Fase 2 de T-151** en `C:\Proyectos\baystream-rediseno` (piso `2682`). Después: auditoría, aceptación independiente en `C:\Proyectos\baystream-qa-r4`, publicación de `docs/T149-firestore.rules.propuesta` y candidata **`1.0.5+14`**.
+
+La siguiente decisión es la **10.189**.
