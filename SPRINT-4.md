@@ -5757,4 +5757,16 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **Lo que sigue:** aceptación independiente rápida con **GLM 5.4 Flash (esfuerzo alto)** en `C:\Proyectos\baystream-qa-r4` (verificando copia limpia sin `build/t124/`, parser PS y pruebas funcionales de `Get-MsixVersionDelPubspec`, `node --check`, rojas contra `c0b0ad2`, `t102` sin huérfanos en `%TEMP%` y suite completa `+2682`). El piso de `sprint-4` sigue en `2665` hasta cerrar la aceptación.
 
-La siguiente decisión es la **10.187**.
+### 10.187 · T-150 (B1 · deuda técnica de herramientas y cierre de observaciones P3): aceptada por GLM (PASA, 0 hallazgos); piso 2682 (4-dic)
+
+**GLM (`GLM-5.3-Flash` en ZCode) aceptó T-150** (`a0c7baf`, sobre `c0b0ad2`, punta `714f437`) el 4-dic entre las 17:54 y las 18:09 (-0600), con dictamen **PASA** y **0 hallazgos P1, P2 ni P3 nuevos** (`docs/t150/aceptacion-glm.md`, evidencia de 12 archivos en `build/t150/glm/` de `baystream-qa-r4`):
+- **Alcance y protegidos:** 16 rutas exactas (13 modificadas, 3 nuevas); 9 protegidos (`pubspec.*`, `lib/main.dart`, congelados H5, reglas y `DESIGN.md`) con SHA-256 idéntico a `c0b0ad2`; cero `// ignore:` nuevos y cero `SnackBar(` manuales nuevos.
+- **Prueba de fuego de O-143-3:** copia limpia en `%TEMP%` armada únicamente con `git -c core.autocrlf=false archive HEAD` (**sin `build/t124/`**): `flutter analyze --no-pub` en **`No issues found!`** (`24.3 s`) y suite completa **`+2682: All tests passed!`** (`2665 + 17`, 0 fallidas, 0 omitidas) en una sola corrida, sin que apareciera `build/t124/`. `analysis_options.yaml` solo añadió `"build/**"` al `exclude` sin relajar lints y ningún archivo de `tool/` importa de `build/`.
+- **Scripts (`O-128-1` y `t149_reglas.mjs`):** parser AST real de PowerShell 5.1 con `0` errores (`775` y `128` tokens); `Get-MsixVersionDelPubspec` probado funcionalmente **5 de 5** (`1.0.4.0` real, `2.3.4.0` con comentario y 3 errores claros); `node --check` en `0` y diff de `tool/t149_reglas.mjs` limitado a los dos comentarios de conteo.
+- **Rojas y bordes:** en copia limpia de `c0b0ad2` sin `build/t124/`, `analyze` falla con exactamente los 3 errores de `tool/t124_main.dart`; las 17 pruebas de la entrega dan `+0 -17` contra la base pura sin errores de compilación y `+17` en HEAD; sonda independiente de GLM **+3** verificando el borde «no despierta proveedores» en `appendMovement`/`annulMovement` (`SyncStatus.closed` bloquea sin escribir cuando está vivo y no despierta proveedores cuando faltan); `test/t102_weight_display_test.dart` corre sin dejar carpetas nuevas en `%TEMP%` (`382 → 382`). *(Las 65 carpetas `t102-synthetic-*` previas siguen en `%TEMP%` hasta limpieza manual.)*
+
+**El piso de `sprint-4` sube a 2682.**
+
+**Lo que sigue:** Carlos decide si pasamos ya a publicar `docs/T149-firestore.rules.propuesta` en Firebase Console (con bootstrap único de `admin: true` en su UID) y preparar la candidata **`1.0.5+14`** (llevando T-115 + T-149 / RF-035 + T-150 y actualizando en `PUBLICACION-1.0.5.md` la nota sobre `-Version` en `t93_msix.ps1`), o si sumamos antes el arreglo de **`O-120-8`**.
+
+La siguiente decisión es la **10.188**.
