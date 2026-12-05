@@ -5781,4 +5781,14 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **Lo que sigue:** GLM 5.4 (esfuerzo alto) implementa la **Fase 2 de T-151** en `C:\Proyectos\baystream-rediseno` (piso `2682`). Después: auditoría, aceptación independiente en `C:\Proyectos\baystream-qa-r4`, publicación de `docs/T149-firestore.rules.propuesta` y candidata **`1.0.5+14`**.
 
-La siguiente decisión es la **10.189**.
+### 10.189 · T-151 (O-120-8 y T120-E2-02 · pellizco táctil en oficina): fase 2 entregada y revisada (`c8320eb`); pasa a aceptación independiente de GLM (5-dic)
+
+**GLM 5.4 entregó la fase 2 de T-151** (`c8320eb`, sobre `241845f`, `docs/T151-RESULTADOS.md`) con 8 rutas exactas (6 modificadas y 2 nuevas). Se revisó el diff completo de `lib/`, `DESIGN.md` y la evidencia en `build/t151/`:
+- **Implementación A2 (3 archivos en `lib/`):** `contactosDelPlanoProvider` en `plano_providers.dart` (con `soltarAlTerminarElArbol()` diferido a microtarea con guarda `ref.mounted`), `ContactosDelPlano` y receptor externo en `PlanZoomViewport` (`plan_drag_confirmation.dart`), y `Listener` `contactos-sobre-la-columna` encima del `Scrollable` de `_columnaDeOficina` (`bay_plan_view.dart`) congelando la columna con `NeverScrollableScrollPhysics` cuando `pellizcoDelPlanoProvider || contactosDelPlanoProvider >= 2`.
+- **Guardias de `10.188` comprobadas en código:** (a) el conteo vuelve a `0` al soltar el último contacto, en `_soltarTodo()`, en `dispose()` y al cruzar los `600 dp`; (b) el `Listener` interno deja en `null` los 4 eventos de puntero cuando recibe desde la columna (cero doble conteo) y el teléfono (`< 600 dp`) no cambia; (c) `dentro()` exige `RenderBox` montado y con tamaño, ignorando contactos fuera de la caja del plano; (d) las diez rojas (`R1–R10`, incluidas las deducidas `R4–R8` y `R10`) cayeron en `0f63467` (`+34 -21`) y pasan en verde.
+- **`DESIGN.md` y protegidos:** actualizados únicamente `14.1` y `16.2`; `pubspec.*`, `lib/main.dart`, congelados H5 y reglas de Firestore intactos; cero `// ignore:` y cero `SnackBar(` manuales nuevos. *(Anotado sin tocar para seguimiento posterior: `_pellizco?.terminar()` en `dispose()` y precisión de `DESIGN.md` 16.1.)*
+- **Validaciones declaradas y comprobadas en `build/t151/`:** `flutter analyze --no-pub` en **`No issues found!`** y suite completa **`+2722: All tests passed!`** (`2682 + 40`, 0 omitidas) en carpeta y en copia limpia **sin `build/`**, más 57 archivos vecinos en `+1029`. La validación táctil real queda para la mano de Carlos en el Honor acostado al actualizar a `1.0.5 (14)`.
+
+**Lo que sigue:** aceptación independiente con **GLM 5.4 Flash (esfuerzo alto)** en `C:\Proyectos\baystream-qa-r4` (copia limpia sin `build/` en `+2722`, rojas contra `0f63467` y sondas independientes de bordes de gestos y ciclo de vida). El piso de `sprint-4` sigue en `2682` hasta cerrar la aceptación.
+
+La siguiente decisión es la **10.190**.
