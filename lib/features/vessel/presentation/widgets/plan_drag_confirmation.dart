@@ -32,6 +32,58 @@ class PlanZoomScope extends InheritedWidget {
   bool updateShouldNotify(PlanZoomScope oldWidget) => oldWidget.scale != scale;
 }
 
+/// T-151 (`DESIGN.md` 14.1 y 16.2) · Los contactos de la pantalla sobre el
+/// plano, contados desde arriba de la columna de la oficina.
+///
+/// El `Listener` de [PlanZoomViewport] va dentro del `Scrollable` de la
+/// columna, y mientras la columna arrastra la tapa con su `IgnorePointer`: un
+/// segundo dedo hacía una prueba de acierto nueva y no llegaba al plano
+/// (O-120-8), y al perder el foco el plano cancelaba solo el que conocía
+/// (T120-E2-02). Este receptor vive por encima de la columna, que sí sigue en
+/// el camino de acierto, y le entrega al plano los contactos que bajaron
+/// dentro de su caja. Lo arma la columna y se lo pasa la rejilla;
+/// [PlanZoomViewport] se inscribe al montarse y se baja al desmontarse.
+///
+/// Con un contacto solo no hace nada que el `Listener` del plano no hiciera.
+class ContactosDelPlano {
+  _ContactosDelPlano? _plano;
+
+  /// Si [posicion], en pantalla, cae dentro de la caja del plano.
+  bool dentro(Offset posicion) => _plano?.dentro(posicion) ?? false;
+
+  /// Lo que el `Listener` de la columna recibe. Solo cuenta lo que bajó
+  /// dentro de la caja del plano: por la columna pasan también los contactos
+  /// de la silueta, de la franja y de la leyenda, que no son del plano.
+  void entregar(PointerEvent evento) {
+    final plano = _plano;
+    if (plano == null) return;
+    if (evento is PointerDownEvent) {
+      if (plano.dentro(evento.position)) plano.bajar(evento);
+    } else if (evento is PointerMoveEvent) {
+      plano.mover(evento);
+    } else if (evento is PointerUpEvent || evento is PointerCancelEvent) {
+      plano.terminar(evento);
+    }
+  }
+
+  void _inscribir(_ContactosDelPlano plano) => _plano = plano;
+
+  /// Se baja el plano que estaba inscrito; si ya se había inscrito otro, ese
+  /// se queda.
+  void _olvidar(_ContactosDelPlano plano) {
+    if (identical(_plano, plano)) _plano = null;
+  }
+}
+
+/// Lo que el plano hace con un contacto suyo. Lo cumple el estado de
+/// [PlanZoomViewport].
+abstract interface class _ContactosDelPlano {
+  bool dentro(Offset posicion);
+  void bajar(PointerDownEvent evento);
+  void mover(PointerMoveEvent evento);
+  void terminar(PointerEvent evento);
+}
+
 /// Amplía la rejilla y su área desplazable; conserva los gestos de cada celda.
 /// La escala vive en `planZoomProvider`: la pellizca aquí y la cambia el chip
 /// `ZoomDelPlano`, que desde 10.20 va fuera de la rejilla, en la línea de los
@@ -57,11 +109,19 @@ class PlanZoomViewport extends ConsumerStatefulWidget {
   /// En la oficina, el controlador del desplazamiento horizontal de la
   /// rejilla: el de la barra de abajo de la columna (`BarraDeLaRejilla`).
   final ScrollController? horizontal;
+
+  /// En la oficina, el receptor de los contactos que cuenta desde arriba de la
+  /// columna ([ContactosDelPlano]). Con él, los contactos los ve el `Listener`
+  /// de la columna y el de aquí se queda solo con las señales y el touchpad:
+  /// ninguno se cuenta dos veces (T-151). Sin él (el teléfono), los contactos
+  /// los cuenta el `Listener` de aquí, como siempre.
+  final ContactosDelPlano? contactos;
   const PlanZoomViewport(
       {super.key,
       required this.child,
       this.alturaNatural = false,
-      this.horizontal});
+      this.horizontal,
+      this.contactos});
 
   /// El aire alrededor de la rejilla, en dp de pantalla: la rejilla lo pone
   /// entre la escala, para que no se amplíe.
@@ -79,10 +139,19 @@ class PlanZoomViewport extends ConsumerStatefulWidget {
   ConsumerState<PlanZoomViewport> createState() => _PlanZoomViewportState();
 }
 
-class _PlanZoomViewportState extends ConsumerState<PlanZoomViewport> {
+class _PlanZoomViewportState extends ConsumerState<PlanZoomViewport>
+    implements _ContactosDelPlano {
   double gestureScale = 1;
   double span = 1;
   final pointers = <int, Offset>{};
+
+  /// A quién se le dice cuántos contactos del plano siguen puestos. Se lee
+  /// la primera vez que hace falta, y en el teléfono nunca.
+  late final ContactosDelPlanoNotifier _contactos =
+      ref.read(contactosDelPlanoProvider.notifier);
+
+  /// Lo último que este lienzo le dijo a la columna.
+  int _publicado = 0;
 
   /// La escala al empezar el gesto del touchpad, mientras dura.
   double? _escalaDelTouchpad;
@@ -107,6 +176,56 @@ class _PlanZoomViewportState extends ConsumerState<PlanZoomViewport> {
   void endPointer(int pointer) {
     setState(() => pointers.remove(pointer));
     beginPinch();
+  }
+
+  // T-151 · Los contactos vistos desde la columna de la oficina.
+
+  @override
+  bool dentro(Offset posicion) {
+    final caja = context.findRenderObject();
+    // Guardia (c) de 10.188: sin la caja armada y con tamaño, nada.
+    if (caja is! RenderBox || !caja.attached || !caja.hasSize) return false;
+    return caja.size.contains(caja.globalToLocal(posicion));
+  }
+
+  @override
+  void bajar(PointerDownEvent evento) {
+    setState(() => pointers[evento.pointer] = evento.localPosition);
+    beginPinch();
+    _publicar();
+  }
+
+  @override
+  void mover(PointerMoveEvent evento) {
+    if (!pointers.containsKey(evento.pointer)) return;
+    pointers[evento.pointer] = evento.localPosition;
+    _ampliarConLosDos();
+  }
+
+  @override
+  void terminar(PointerEvent evento) {
+    // Solo lo que es del plano: por la columna pasan también los contactos
+    // de la silueta, de la franja y de la leyenda.
+    if (!pointers.containsKey(evento.pointer)) return;
+    endPointer(evento.pointer);
+    _publicar();
+  }
+
+  /// Con dos contactos puestos, la escala de origen por lo que se separaron.
+  void _ampliarConLosDos() {
+    if (pointers.length != 2 || span <= 0) return;
+    ref.read(planZoomProvider.notifier).fijar(gestureScale *
+        (pointers.values.first - pointers.values.last).distance /
+        span);
+  }
+
+  /// Guardia (a) de 10.188: la columna se entera de cuántos siguen puestos,
+  /// y vuelve a 0 con el último. Sin receptor (el teléfono) y sin nada
+  /// publicado, no toca al proveedor.
+  void _publicar() {
+    if (widget.contactos == null && _publicado == 0) return;
+    _publicado = pointers.length;
+    _contactos.fijar(_publicado);
   }
 
   /// Fija la escala en [escala] (acotada por el proveedor) y, en la oficina,
@@ -219,6 +338,7 @@ class _PlanZoomViewportState extends ConsumerState<PlanZoomViewport> {
   @override
   void initState() {
     super.initState();
+    widget.contactos?._inscribir(this);
     _cicloDeVida = AppLifecycleListener(
         onInactive: _soltarTodo, onHide: _soltarTodo, onPause: _soltarTodo);
   }
@@ -238,6 +358,9 @@ class _PlanZoomViewportState extends ConsumerState<PlanZoomViewport> {
     // contactos puestos: el pellizco normal no pasa por aquí.
     pointers.keys.toList().forEach(GestureBinding.instance.cancelPointer);
     setState(pointers.clear);
+    // T-151: cancelados todos, también los que tenía la columna, la columna
+    // se suelta.
+    _publicar();
   }
 
   void _terminarElPellizco() {
@@ -276,9 +399,31 @@ class _PlanZoomViewportState extends ConsumerState<PlanZoomViewport> {
 
   @override
   void dispose() {
+    // Antes de `super.dispose()`, que ya no deja leer `widget`.
+    widget.contactos?._olvidar(this);
     _cicloDeVida.dispose();
     _pellizco?.terminar();
+    // Guardia (a) de 10.188: este lienzo no deja la columna congelada. Aquí
+    // Riverpod no deja tocar el proveedor; el notificador lo deja en 0 en
+    // cuanto el árbol termina de armarse.
+    if (_publicado != 0) _contactos.soltarAlTerminarElArbol();
     super.dispose();
+  }
+
+  /// El receptor cambió de dueño (otra columna, o el teléfono): los contactos
+  /// de antes ya no llegan por aquí. Se olvida de ellos, y la columna lo sabe
+  /// al terminar el cuadro, porque ahora se está construyendo.
+  @override
+  void didUpdateWidget(PlanZoomViewport viejo) {
+    super.didUpdateWidget(viejo);
+    if (identical(viejo.contactos, widget.contactos)) return;
+    viejo.contactos?._olvidar(this);
+    widget.contactos?._inscribir(this);
+    if (pointers.isEmpty) return;
+    pointers.clear();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _publicar();
+    });
   }
 
   /// Mientras dura un pellizco, ningún desplazamiento de la rejilla se mueve.
@@ -289,29 +434,30 @@ class _PlanZoomViewportState extends ConsumerState<PlanZoomViewport> {
   /// Los gestos: dos contactos sobre la pantalla, el touchpad y la rueda.
   /// Observar dos contactos evita competir con los scrolls y
   /// LongPressDraggable por el gesto de un solo dedo.
-  Widget _gestos({required Widget child}) => Listener(
-      key: const ValueKey('plan-zoom-gesture'),
-      behavior: HitTestBehavior.opaque,
-      onPointerDown: (event) {
-        setState(() => pointers[event.pointer] = event.localPosition);
-        beginPinch();
-      },
-      onPointerMove: (event) {
-        if (!pointers.containsKey(event.pointer)) return;
-        pointers[event.pointer] = event.localPosition;
-        if (pointers.length == 2 && span > 0) {
-          ref.read(planZoomProvider.notifier).fijar(gestureScale *
-              (pointers.values.first - pointers.values.last).distance /
-              span);
-        }
-      },
-      onPointerUp: (event) => endPointer(event.pointer),
-      onPointerCancel: (event) => endPointer(event.pointer),
-      onPointerSignal: _senal,
-      onPointerPanZoomStart: _empiezaElTouchpad,
-      onPointerPanZoomUpdate: _sigueElTouchpad,
-      onPointerPanZoomEnd: _terminaElTouchpad,
-      child: child);
+  ///
+  /// En la oficina los contactos llegan por el receptor de la columna
+  /// (`bajar`, `mover`, `terminar`) y aquí no se cuenta ninguno: se contarían
+  /// dos veces (guardia (b) de 10.188). Quedan las señales y el touchpad.
+  Widget _gestos({required Widget child}) {
+    final porFuera = widget.contactos != null;
+    return Listener(
+        key: const ValueKey('plan-zoom-gesture'),
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: porFuera
+            ? null
+            : (event) {
+                setState(() => pointers[event.pointer] = event.localPosition);
+                beginPinch();
+              },
+        onPointerMove: porFuera ? null : mover,
+        onPointerUp: porFuera ? null : (event) => endPointer(event.pointer),
+        onPointerCancel: porFuera ? null : (event) => endPointer(event.pointer),
+        onPointerSignal: _senal,
+        onPointerPanZoomStart: _empiezaElTouchpad,
+        onPointerPanZoomUpdate: _sigueElTouchpad,
+        onPointerPanZoomEnd: _terminaElTouchpad,
+        child: child);
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -1754,7 +1754,8 @@ central se arma así, de arriba abajo:
   rejilla solo se desplazan en horizontal y no se la roban (la rueda en la silueta es T-119).
 - **La rejilla ya no tiene desplazamiento vertical propio:** `PlanZoomViewport(alturaNatural:
   true)` la amplía y le dice a la columna su alto ampliado. Conserva el horizontal por dentro (su
-  barra es T-119) y el pellizco de dos dedos.
+  barra es T-119) y el pellizco de dos dedos, que aquí ve el `Listener` que la columna lleva por
+  encima de su `Scrollable` (T-151, 16.2).
 - El título y el resumen de la bahía salen de la rejilla y van a la franja de la bahía.
 - Desplazar no cambia la altura elegida del puente: se va de la vista y vuelve al subir. Cambiar
   de bahía no mueve la columna; si la bahía nueva es más baja, la columna se acomoda a su largo.
@@ -2671,14 +2672,22 @@ En `PlanZoomViewport`, además de los dos contactos de la pantalla:
   soltó o se canceló: está en el camino del contacto, por encima de la celda, y recibe su `up` o su
   `cancel` antes que el reconocedor del arrastre, que en ese mismo evento llama a `onDragEnd`.
   Soltar de verdad no cambia.
-- **Lo que no suelta (T120-E2-02 y O-120-8, observaciones; corrección 2 de la entrega 2).** Al
-  100 % en la oficina, la rejilla no se desplaza; el primer dedo sobre una celda vacía hace ganar al
-  arrastre de la columna, sin rival en la arena, y la columna empieza a arrastrar y tapa el plano
-  con su `IgnorePointer`. El segundo dedo no llega a `PlanZoomViewport`: el pellizco de dos dedos
-  no amplía (O-120-8), y al perder el foco el plano cancela solo el dedo que conoce; la columna
-  sigue arrastrando con el otro y el touchpad ya no llega (T120-E2-02). En el teléfono, el
-  `Listener` del plano envuelve los desplazables de la rejilla y amplía. El arreglo de fondo va en
-  una entrega aparte (`docs/T120-RESULTADOS.md`, corrección 2 de la entrega 2).
+- **Lo que suelta (T120-E2-02 y O-120-8, corregidos por T-151).** El `Listener` del plano va
+  dentro del `Scrollable` de la columna, y mientras la columna arrastra la tapa con su
+  `IgnorePointer`: al 100 %, sobre una celda vacía, el primer dedo dejaba sola en la arena al
+  arrastre de la columna, que arrancaba sin que el dedo se moviera, y el segundo dedo nunca llegaba
+  a `PlanZoomViewport`. Ahora la columna lleva un `Listener` por encima de su `Scrollable`
+  (`contactos-sobre-la-columna`), que siempre está en el camino de acierto: le entrega al plano los
+  contactos que bajaron dentro de su caja (`ContactosDelPlano`), y el `Listener` del plano se queda
+  solo con las señales y el touchpad, para que nada se cuente dos veces. Con dos o más contactos
+  puestos, `contactosDelPlanoProvider` deja la columna con `NeverScrollableScrollPhysics` y suelta
+  su arrastre: la columna se detiene, con lo poco que alcanzó a moverse, y el plano amplía desde
+  donde están los dedos. El conteo vuelve a 0 con el último contacto, al perder el foco, al
+  desmontarse el plano y al cruzar los 600 dp a mitad de un gesto. Al perder el foco el plano
+  cancela todos los contactos, también los que tenía la columna. Un dedo en el plano y otro en la
+  silueta no cuentan como dos: solo los que bajan sobre la caja del plano. Tras un pellizco, el
+  dedo que queda no desplaza la columna hasta levantarse, como en el teléfono. En el teléfono nada
+  cambia: ahí el `Listener` del plano envuelve los desplazables de la rejilla y ya ampliaba.
 - En el teléfono (el lienzo sin `alturaNatural`) también amplían Ctrl + rueda y el touchpad, desde
   la esquina, como el chip: ahí no hay punto fijo ni barra.
 

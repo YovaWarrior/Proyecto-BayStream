@@ -523,3 +523,290 @@ git push origin sprint-4
 ```
 
 **ALTO: Carlos decide**
+
+## Fase 2 · Implementación y verificación (T-151)
+
+- **Fecha:** 4-dic de 2026. **Punta:** `<BASE>` = `241845f`, la decisión `10.188`, piso
+  `2682`.
+- **Qué es:** la Alternativa A2 con las cuatro guardias de la 10.188, sus pruebas y las
+  validaciones, en la carpeta y en una copia limpia. Flutter 3.38.9.
+- **Resultado:** R1 a R10 pasan de rojas a verdes. La suite completa da `2722`
+  (`2682 + 40`) en la carpeta y en la copia limpia, sin omitidas, y `flutter analyze`
+  da `No issues found!` en las dos. `pubspec.yaml` y `pubspec.lock` no cambian.
+- **Lo que no trae:** nada medido en una pantalla táctil de verdad. Todos los toques son
+  eventos sintéticos (`tester.sendEventToBinding`), como en T-120. Sin Honor, sin ADB,
+  sin `--platform chrome`, sin Firebase y sin `tool/t151_mano.dart`, como pidió la
+  10.188. El cierre de O-120-8 es, por ahora, por pruebas de widgets.
+
+### 10. Paso 0
+
+- `git log --oneline -3`: `241845f` (10.188, D1 a D8 aprobados), `5be4132` (Fase 1) y
+  `0f63467` (10.187). `<BASE>` = `241845f`, que seguía siendo la punta al cerrar.
+- Sin cambios al empezar ni al cerrar: `pubspec.yaml`, `pubspec.lock`, `lib/main.dart`,
+  `firestore.rules`, `tool/`, `vessel_overview_page.dart`, `bs_celda.dart`, los
+  congelados de H5 y los archivos restringidos. El `git diff --stat` del árbol entero
+  solo lista archivos de la tarea.
+- De Git solo lecturas: `git log`, `git show`, `git diff`, `git ls-files`,
+  `git ls-tree`, `git rev-parse`, `git config` y `git archive`. No quedó ningún
+  `index.lock`.
+
+### 11. Qué cambió en `lib/`
+
+Tres archivos: 257 líneas añadidas y 33 quitadas.
+
+**`plano_providers.dart`** (+35, líneas 123 a 156). El proveedor nuevo de D2,
+`contactosDelPlanoProvider`, con `ContactosDelPlanoNotifier`: `build()` da `0`;
+`fijar(conteo)` solo avisa si el número cambió; `soltarAlTerminarElArbol()` (151) lo
+deja en `0` en una microtarea, y antes mira `ref.mounted`. `pellizcoDelPlanoProvider`
+(110 a 121) no se toca. Un import nuevo, `dart:async`, por `scheduleMicrotask`.
+
+**`plan_drag_confirmation.dart`** (+171, −25).
+
+- `ContactosDelPlano` (48 a 76) es el receptor. Vive en el estado de `BayPlanView`, por
+  encima de la columna, y el plano se inscribe en él. `entregar(evento)` le pasa al
+  plano solo el `PointerDownEvent` que bajó dentro de su caja; los movimientos, los
+  levantamientos y las cancelaciones, solo de los contactos que el plano ya conoce.
+- `PlanZoomViewport.contactos` (118) es el parámetro opcional. Sin él, el teléfono,
+  nada cambia.
+- El estado del lienzo cumple la interfaz privada `_ContactosDelPlano` (82): `dentro`
+  (184), `bajar` (192), `mover` (199) y `terminar` (206). Se inscribe en `initState`
+  (341).
+- `_publicar()` (225) le dice al proveedor cuántos contactos siguen puestos.
+- `_gestos` (441): en la oficina el `Listener` del plano se queda sin `onPointerDown`,
+  `onPointerMove`, `onPointerUp` y `onPointerCancel`. Conserva la rueda, Ctrl + rueda
+  y el touchpad.
+- `_soltarTodo()` (349), `dispose()` (401) y `didUpdateWidget()` (417) devuelven el
+  conteo a 0 (sección 12, guardia (a)).
+
+**`bay_plan_view.dart`** (+51, −8).
+
+- `_columnaDeOficina` (480 a 502): la columna queda `_ContactosSobreLaColumna` →
+  `Listener` (`contactos-sobre-la-columna`, 487) → `Consumer` → `CustomScrollView`
+  (`columna-del-plano`). La física: `NeverScrollableScrollPhysics` si hay pellizco del
+  touchpad **o** `contactosDelPlanoProvider >= 2` (495 a 498).
+- `_ContactosSobreLaColumna` (930 a 941) es el `InheritedWidget` que lleva el receptor
+  hasta `_Rejilla`, como el controlador de `BarraDeLaRejilla`.
+- `_Rejilla` (1265 a 1268) le pasa el receptor al lienzo cuando `grid.alturaNatural`,
+  y `null` en el teléfono.
+
+**Cómo queda el gesto.** Con un dedo no cambia nada: sobre una celda vacía la columna
+arranca su arrastre igual que antes (N1). Al bajar el segundo, el `Listener` de arriba
+lo ve, porque sigue en el camino de acierto aunque el `Scrollable` tenga su
+`IgnorePointer`, y se lo entrega al plano. El conteo pasa a 2, la columna cambia de
+física y suelta el arrastre que había empezado, y desde ahí los dos dedos son del
+plano, que amplía con su separación.
+
+**`DESIGN.md`** (+18, −9; D4). Dos puntos: el renglón de 14.1 (1758), que ahora dice
+que el pellizco lo ve el `Listener` que la columna lleva por encima de su `Scrollable`,
+y en 16.2 el punto «Lo que no suelta», que pasa a «Lo que suelta (T120-E2-02 y
+O-120-8, corregidos por T-151)» (2675 a 2687). No se tocaron 5.3, 13.14, 14.9, 17.7
+ni 17.8.
+
+### 12. Las cuatro guardias de la 10.188
+
+**(a) Cero congelamientos permanentes.** El conteo vuelve a `0` en los cuatro casos.
+En cada uno la prueba lo comprueba y mira que la columna no quede con
+`NeverScrollableScrollPhysics`:
+
+| Cuándo | Dónde vuelve a 0 | Prueba |
+|---|---|---|
+| Al levantar o cancelar el último contacto | `terminar` (206) llama a `_publicar` | «guardias (a) y (b) · un contacto cuenta uno…»: cancela el último y da 0 |
+| Al perder el foco | `_soltarTodo()` (349): cancela los contactos y publica | «guardia (a) · al perder el foco con dos contactos puestos» |
+| Al desmontarse el plano | `dispose()` (401) llama a `soltarAlTerminarElArbol()` | «guardia (a) · al desmontarse el plano a mitad de un pellizco» |
+| Al cruzar los 600 dp a media seña | `didUpdateWidget()` (417) si el lienzo sobrevive; `dispose()` si no | «guardia (a) · 1280 × 800 → 360 × 800 → 1280 × 800» |
+
+En las dos últimas, después del cruce o del remonte un dedo nuevo desplaza la columna.
+
+**(b) Cero doble conteo.** En la oficina los contactos los cuenta una sola vez, en el
+`Listener` de la columna. Lo prueban «guardia (b) · en la oficina el `Listener` del
+plano no cuenta contactos» (sus cuatro callbacks de puntero están en `null` y quedan
+los de la rueda y el touchpad) y «guardias (a) y (b)»: con dos dedos cuenta dos, no
+cuatro. El teléfono no cambia: «guardia (b) · en el teléfono el `Listener` del plano
+cuenta los contactos, como siempre» y las tres de N7.
+
+**(c) Límite estricto a la caja del plano.** `dentro()` (184) devuelve `false` si el
+`RenderBox` no es una caja, no está montado o no tiene tamaño, sin lanzar. Solo se
+entrega una bajada que cayó dentro de esa caja. Y lo que se dibuja encima del plano no
+le deja pasar nada:
+
+| Prueba de la guardia (c) | Qué mide |
+|---|---|
+| «un dedo en el plano y otro en la silueta: cuenta uno y no congela», y N10 | No amplía y la columna sigue con los dedos |
+| «con el panel flotante abierto encima» (915 × 412) | Tapa 360 × 284 dp de la caja del plano; dos dedos ahí dejan la escala en `1` y el conteo en 0; cerrado, el plano vuelve a pellizcar |
+| «Carga con plan · con el diálogo de detalle abierto encima» (1280 × 800) | Una franja de 1280 × 200 dp de la caja; igual. El rect del `AlertDialog` es el ancho disponible: la superficie es más angosta y el resto lo tapa la barrera modal |
+| `test/t151_receptor_test.dart` | Sin un plano inscrito, el receptor ignora una bajada, un movimiento, un levantamiento y una cancelación sin lanzar |
+
+Las dos de «encima» pasan en la base y ahora: son no-regresión. `LongPressDraggable` y
+los arrastres siguen (N5).
+
+Un dato que corrigió esta fase: en la oficina el detalle nunca abre hoja. Desde
+1200 dp va al panel fijo, y antes abre el panel flotante, que vive en el mismo `Stack`
+de la página. Por eso se midió el panel flotante y un diálogo. Una hoja modal
+(`showModalBottomSheet`) no se probó; es el mismo mecanismo de ruta que el diálogo.
+
+**(d) Rojas honestas contra `0f63467`.** Sección 14.
+
+### 13. Un hallazgo de la propia implementación, corregido
+
+La primera corrida de la prueba del cruce de 600 dp lanzó una aserción del marco:
+«Tried to modify a provider while the widget tree was building». La causa estaba en mi
+primer `dispose()`: ponía el proveedor en 0 ahí mismo, y Riverpod 3 no deja tocar un
+proveedor en ningún ciclo de vida, `dispose` incluido
+(`flutter_riverpod-3.1.0/lib/src/core/provider_scope.dart:266` y `329`; solo se
+comprueba con `kDebugMode`, que es donde corren las pruebas y el banco). La corrección
+es `soltarAlTerminarElArbol()`: la escritura queda para una microtarea, cuando el árbol
+ya terminó de armarse, y mira `ref.mounted` por si el contenedor ya se fue. El registro
+de aquella corrida está en `build/t151/trabajo/t151-1.txt`.
+
+### 14. Tabla real: R1 a R10 contra `0f63467`
+
+Corrida sobre una copia de `0f63467` hecha con `git archive` en `%TEMP%`, con encima
+solo `plano_providers.dart` de la tarea (para que la prueba nueva compile; en la base
+nada enciende el proveedor) y los dos archivos de pruebas. Ningún otro archivo de
+`lib/`. Resultado de los dos archivos: `+34 -21`. Registro:
+`build/t151/rojas-contra-base.txt`.
+
+| # | Caso | Prueba | Base `0f63467` | Ahora |
+|---|---|---|---|---|
+| R1 | Oficina 1366 × 690, celda vacía, al 100 % | `t120`, «O-120-8 (corregido por T-151)» | `1.000` | `3.000` |
+| R2 | 915 × 412, celda vacía, al 100 % | `t151` | `1.000` | `3.000` |
+| R3 | 1280 × 800, igual | `t151` | `1.000` | `3.000` |
+| R4 | 1920 × 1080, igual | `t151` | `1.000` | `3.000` |
+| R5 | Celda ocupada, y el primer dedo camina 30 dp | `t151`, dos | `1.000`, `1.000` | `3.000`, `3.000` |
+| R6 | La línea de tapa, 1280 × 800 | `t151` | `1.000` | `3.000` |
+| R7 | Descarga, 915 × 412 | `t151` | `1.000` | `3.000` |
+| R8 | Carga con plan, 1280 × 800 y 915 × 412 | `t151`, dos | `1.000`, `1.000` | `3.000`, `3.000` |
+| R9 | Dos contactos sin levantar, el ciclo de vida y después el touchpad | `t120`, dos: ciclo corto y entero | primer gesto `1.000`; la prueba cae ahí | `1.200` y `1.080`, en los dos ciclos |
+| R10 | Lo mismo, y después un toque en un contenedor | `t151` | cae antes: el plano conoce 0 contactos, esperaba 2 | 2, y 0 al perder el foco; el toque abre el detalle de `TSTU0000011` |
+
+- Las diez caen en la base por la razón correcta: la escala quieta en `1.0` o el plano
+  sin conocer los contactos. Ninguna por un error ajeno.
+- **Las deducidas (R4 a R8 y R10: ocho pruebas) fallan de verdad en la base.** Ninguna
+  estaba verde; no hay nada que reclasificar como no-regresión.
+- Dos correcciones a lo que la Fase 1 puso como deducido. R10: la base no llega a medir
+  si el detalle abre, porque la prueba cae antes. R9: el `1.000` del segundo gesto en la
+  base es el que fijaba la prueba antigua en la punta, no una medida de esta corrida.
+- R1 y R9 siguen en `t120_pellizco_test.dart`, y el archivo sigue teniendo 16 pruebas:
+  el conteo de la suite no se mueve por ellas (D3).
+- Las otras ocho rojas de la base son las seis pruebas de guardia de la oficina, que
+  miden comportamiento nuevo, y las dos de N11 desde una celda vacía, que en la base no
+  pasan de su precondición (sección 15).
+
+### 15. Tabla real: N1 a N12
+
+Verdes en la base y ahora, con las mismas cifras. Lo de N5 y N6 no se repitió contra la
+copia de la base: lo verdea el piso `2682` que aceptó la 10.187, y esta fase lo volvió
+a correr en la carpeta y en la copia limpia.
+
+| # | Qué se comprueba | Base `0f63467` | Ahora |
+|---|---|---|---|
+| N1 | Un dedo desde una celda vacía desplaza la columna: 1366 × 690, 1280 × 800 y 915 × 412 | `90.0 dp` en las tres | igual |
+| N2 | Un dedo desde un contenedor la desplaza y no abre el detalle: 1366 × 690 y 1280 × 800 | `60.0 dp` | igual |
+| N3 | Con la escala en 2: en vertical la columna, en horizontal la rejilla | pasa | pasa |
+| N4 | Toque en contenedor en Contenido, Descarga y Carga; en celda vacía no hace nada | pasa | pasa |
+| N5 | Arrastres de celdas y colisiones: T-105, T-106, T-122 y T-123 | verdes en el piso `2682` | pasan |
+| N6 | Rueda, Ctrl + rueda, touchpad y botones: T-119 y T-120 | verdes en el piso `2682` | pasan |
+| N7 | Teléfono 360 × 800, 412 × 915 y 360 × 640; y del teléfono a la oficina a media seña | `3.000` en las tres; la columna nace libre | igual |
+| N8 | Pellizco desde un contenedor sin mover el primer dedo, 1366 × 690 | `3.000` | igual |
+| N9 | Celda vacía con la escala en 2, 1366 × 690 | `3.000` | igual |
+| N10 | Un dedo en el plano y otro en la silueta | no amplifica; la columna se mueve | igual |
+| N11 | Tras un pellizco, un dedo nuevo desplaza la columna. Desde un contenedor: 1280 × 800 y 1366 × 690 | `60.0 dp` | `60.0 dp` |
+| N11 | Lo mismo, desde una celda vacía | no llega: en la base ese pellizco no ocurre | `60.0 dp` |
+| N12 | Suite completa sin omitidas, por encima de `2682`, y `analyze` en cero | — | `2722`, 0 omitidas, `No issues found!` |
+
+N11 se partió en las dos variantes a propósito. La del contenedor es la no-regresión
+de verdad, medible en la base. La de la celda vacía es la recuperación que pidió la
+10.188 después de un pellizco, y solo existe con el arreglo.
+
+### 16. Las pruebas
+
+- **`test/t120_pellizco_test.dart`** (+40, −41). R1 y R9 cambian en su sitio (D3):
+  nombre con «(corregido por T-151)», una sola expectativa, y los comentarios que
+  describían el defecto cuentan ahora la corrección.
+- **`test/t151_contactos_del_plano_test.dart`** (nuevo, 869 líneas, 39 pruebas): R2 a
+  R8 y R10 (10), N1 a N11 (20) y las de guardia (9).
+- **`test/t151_receptor_test.dart`** (nuevo, 28 líneas, 1 prueba): la unitaria del
+  receptor. Va en su propio archivo para que la prueba de los contactos siga
+  compilando contra `0f63467`, donde `ContactosDelPlano` no existe, y la corrida roja
+  sea la base y nada más.
+
+Cuarenta pruebas nuevas en total: `2682 + 40 = 2722`.
+
+### 17. Validaciones y evidencia
+
+Cada ventana de Flutter y Dart se anunció con `SEMÁFORO:`, y corrió un comando a la
+vez. Los registros quedan fuera de Git, en `build/t151/`.
+
+| Qué | Dónde | Resultado | Registro |
+|---|---|---|---|
+| `flutter analyze --no-pub`, el paquete entero | carpeta | `No issues found!` | `analyze-carpeta.txt` |
+| `flutter test --no-pub`, una sola corrida | carpeta | `+2722: All tests passed!` en 3:39, 0 omitidas | `suite-carpeta.txt` |
+| `flutter analyze --no-pub` | copia limpia | `No issues found!` | `analyze-limpia.txt` |
+| `flutter test --no-pub`, una sola corrida | copia limpia | `+2722: All tests passed!` en 3:53, 0 omitidas | `suite-limpia.txt` |
+| Vecinas: 57 archivos (`t105_*`, `t106_*`, `t114_*`, `t117_*`, `t119_*`, `t120_*`, `t122_*`, `t123_*`, `t131_*`, `t150_*`) | carpeta | `+1029: All tests passed!` en 2:05 | `vecinas.txt` |
+| R1 a R10, N1 a N11 y guardias | copia de `0f63467` | `+34 -21` | `rojas-contra-base.txt` |
+
+- **La copia limpia.** `git -c core.autocrlf=false archive 241845f` en
+  `%TEMP%\t151-limpia`, más los siete archivos de la tarea que no son este informe:
+  2220 archivos, los 2218 de la punta y las dos pruebas nuevas. Sin `build/`, con
+  `.dart_tool/` creado por `flutter pub get --offline --enforce-lockfile`. Las dos
+  copias se borraron al cerrar, y no quedó ninguna sonda en `test/`.
+- 0 `// ignore:` y 0 `SnackBar(` en lo añadido.
+- `build/t151/trabajo/` guarda las corridas intermedias del ajuste del instrumento. No
+  son evidencia de cierre.
+
+### 18. Archivos de la Fase 2
+
+**Modificados (5):**
+
+- `lib/features/vessel/presentation/providers/plano_providers.dart`
+- `lib/features/vessel/presentation/widgets/plan_drag_confirmation.dart`
+- `lib/features/vessel/presentation/widgets/bay_plan_view.dart`
+- `test/t120_pellizco_test.dart`
+- `DESIGN.md`
+
+**Nuevos (3):**
+
+- `test/t151_contactos_del_plano_test.dart`
+- `test/t151_receptor_test.dart`
+- Esta sección en `docs/T151-RESULTADOS.md`.
+
+**No cambian:** `pubspec.yaml` ni `pubspec.lock`, `firestore.rules`, `lib/main.dart`,
+`tool/`, `vessel_overview_page.dart`, `bs_celda.dart`, `SPRINT-4.md`, `AGENTS.md`,
+`CLAUDE.md`. `build/t151/` queda fuera de Git.
+
+### 19. Git de esta fase
+
+Para que lo ejecute Carlos. Un `git add` por ruta; `build/t151/` no entra.
+
+```powershell
+git add -- docs/T151-RESULTADOS.md
+git add -- DESIGN.md
+git add -- lib/features/vessel/presentation/providers/plano_providers.dart
+git add -- lib/features/vessel/presentation/widgets/plan_drag_confirmation.dart
+git add -- lib/features/vessel/presentation/widgets/bay_plan_view.dart
+git add -- test/t120_pellizco_test.dart
+git add -- test/t151_contactos_del_plano_test.dart
+git add -- test/t151_receptor_test.dart
+git commit -m "Sprint 4: T-151 fase 2, arreglo de fondo del pellizco tactil en la oficina (O-120-8 y T120-E2-02)"
+git push origin sprint-4
+```
+
+### 20. Observaciones para Yov (no se tocaron)
+
+- **El mismo riesgo en la línea de arriba (leído, no medido).** En ese `dispose()`,
+  `_pellizco?.terminar()` es de T-119 y toca un proveedor en las mismas condiciones: si
+  el plano se desmonta con un pellizco del touchpad a medias, en depuración lanzaría la
+  misma aserción. No está en el alcance de la 10.188.
+- **`DESIGN.md` 16.1** dice que la tableta conserva el pellizco de dos dedos «que no
+  cambia». Con T-151 el camino de la oficina sí cambió. Solo tenía permiso sobre 14.1
+  y 16.2.
+- **Un comentario impreciso, de antes.** Encima de `celdaSeleccionadaProvider`
+  (`plano_providers.dart`, 158 a 160) dice que en pantallas angostas el detalle abre
+  como hoja y ese proveedor no se usa. En la oficina el detalle abre el panel flotante,
+  y el proveedor sí se usa.
+- **Finales de línea.** `plano_providers.dart` tiene finales LF en la copia de trabajo,
+  como otros 80 archivos de `lib/`. Git avisa «LF will be replaced by CRLF», pero al
+  añadir normaliza y el diff son solo las 35 líneas.
+
+**ALTO: Yov revisa y pasa a aceptación**
