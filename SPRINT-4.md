@@ -5845,3 +5845,22 @@ La siguiente decisión es la **10.193**.
 **Lo que sigue:** GLM ejecuta la **Fase 1 de T-152** (diagnóstico y propuesta en docs/T152-RESULTADOS.md, sin tocar código) sobre la base c6f0ea (piso 2722).
 
 La siguiente decisión es la **10.194**.
+### 10.194 · T-152 Fase 1 revisada y aprobada (D1–D17 en (a)); arranca la Fase 2 con GLM (6-dic)
+
+**GLM entregó la Fase 1 de T-152** ($cFase1, sobre eef07c3, docs/T152-RESULTADOS.md, 0 cambios en código). Línea base comprobada:
+- **RNF-005 · Capas:** 15 violaciones (todas de presentation/ → data/ en 9 archivos; las 4 nuevas provienen de T-115 y T-149) por cableado de proveedores dentro de presentation/providers.
+- **RNF-005 · Documentación:** 70.39 % (922 miembros públicos, 273 sin documentar).
+- **O-143-2 · Censo T-112:** 662 cadenas sin decisión, 27 de 36 claves por línea vencidas (24 cadenas mal decididas en silencio) y caída por UnicodeEncodeError sin -X utf8.
+- **O-134-2 · Android debug:** configuración de seguridad de red en ndroid/app/src/debug/ (10.0.2.2 y 127.0.0.1) ensayada en copia con profile y elease idénticos byte a byte.
+
+**Carlos aprueba D1–D17 todas en (a):**
+- **Capas (D1–D4):** módulo lib/features/vessel/di/composicion.dart con alcance mínimo (sin tocar pruebas existentes), prueba de guarda 	est/t152_capas_guard_test.dart + regla di en 	ool/t99_capas.dart (	est/t99_instrumentos_test.dart), y lib/c3_reconciliation_screen.dart declarada como excepción congelada.
+- **Documentación (D5–D7):** documentar 207 miembros públicos de domain/ y data/ (55 archivos, meta ≥ 92.84 %), mantener congeladas las dos pantallas de H5, y fijar la regla de proceso de medir documentación en cada aceptación que toque lib/.
+- **Censo (D8–D12):** anclaje por texto, fallo ante claves muertas, salida UTF-8 nativa (sin -X utf8), alta de S20 «Administrar cuentas», exclusión declarada de los 2 bordes de redimensionado, «reefer» etiquetado como término de búsqueda admitido, e inventario completo de mensajes desde T-117.
+- **Android (D13–D15):** 
+etwork_security_config.xml solo en ndroid/app/src/debug/ (10.0.2.2 y 127.0.0.1), uso con --dart-define=T79_HOST=10.0.2.2, y prueba de campo en el emulador ejecutada por Carlos con la guía de GLM (GLM no toca dispositivos ni emulador).
+- **Orden y entrega (D16–D17):** ejecución estricta **Capas → Documentación → Censo → Android**, entrando todo T-152 en una sola candidata posterior a 1.0.5 (14).
+
+**Lo que sigue:** GLM implementa la **Fase 2 de T-152** en C:\Proyectos\baystream-rediseno (piso 2722). Después: revisión de sustancia de comentarios, prueba de campo de Carlos en emulador Android y aceptación independiente en C:\Proyectos\baystream-qa-r4.
+
+La siguiente decisión es la **10.195**.
