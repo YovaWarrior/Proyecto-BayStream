@@ -5815,4 +5815,20 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **Lo que sigue:** ejecutar `docs/piloto/PUBLICACION-1.0.5.md` desde la mezcla a `master` (paso `0.4` ya completado) para compilar y publicar el mismo día **Android (`1.0.5 (14)` en Play Console · Prueba interna)**, **Windows (MSIX `1.0.5.0` + Asistente)** y **Web (`Firebase Hosting`)**, y cerrar con la prueba corta en laptop, iPhone y Honor (incluido el pellizco táctil en horizontal `915×412` de T-151).
 
-La siguiente decisión es la **10.192**.
+### 10.192 · Publicación de la `1.0.5 (14)` cerrada el 6-dic: reglas T-149, Android, Windows (MSIX + asistente), Web y prueba corta en los tres equipos
+
+**Publicación ejecutada según `docs/piloto/PUBLICACION-1.0.5.md`** (registro completo en `C:\Proyectos\baystream-rediseno\build\publicacion-1.0.5\registro.txt`, fuera de Git; piso de pruebas `2722`):
+- **Reglas unificadas T-149 y bootstrap (`baystream-app`, 13:37):** publicadas desde `docs/T149-firestore.rules.propuesta` y cotejadas por SHA-256 (LF y normalizado): `4BBCBD282F43D4AA92F6156CE019CC17967E3C5E75A7CC471B7933EB93FD44A3`. Campo booleano `admin: true` activo en el documento `authorized/{uid}` de oficina de Carlos (`Carlos Oficina`).
+- **Prechequeo, mezcla y resguardo (14:11–14:12):** Web en vivo confirmada en `1.0.4 (13)` (3 huellas); `origin/sprint-4` (`c9433b7`) mezclada a `master` en **`f668b87`** con etiqueta **`v1.0.5`**; `build\` de `1.0.4` apartado en `C:\Proyectos\baystream-publicaciones\build-1.0.4` (con `BayStream_1.0.4.0.msix` en su huella `53F97175…`), `flutter clean` y `.zip` del SDK Firebase C++ `13.13.1` copiado.
+- **Android (`1.0.5 (14)`, 14:15–14:17):** AAB de `54,569,127` bytes, SHA-256 `D509948725CA386B4B653B9CDACF38549C62528F19954A22BEBF9D4B62084BD0`, subido y disponible en **Play Console · Prueba interna**.
+- **Windows · Release `1.0.5.14`, MSIX `1.0.5.0` y Asistente `1.0.5.14` (14:21–14:22):** Release con Firebase C++ `13.13.1`; MSIX `26,919,861` bytes, SHA-256 `956B565E9E3994D29507FAA77FFFF03A30FC03F6A66BC03B998BB564178C6B39` (`Valid | CN=BayStream`), instalada sobre `1.0.4.0` en la laptop tras respaldo en `C:\Proyectos\respaldo-almacen-20261206-1422` (2 carpetas); asistente `BayStream_Setup_1.0.5.14.exe` de `18,579,718` bytes, SHA-256 `7CCAC480636457791DC92FA504DD0D8B9F9D73FA2F9E8D0926B3A52E4F878014` (24 archivos en carga, 5 excluidos, sin avisos), copiado a `C:\Users\Public\BayStream-1.0.5`.
+- **Web · Hosting (`1.0.5 (14)`, 14:26–14:27 y cotejo final 14:52):** `t92_verify` correcto (`57` archivos, `38,327,121` bytes); publicada en `https://baystream-app.web.app` con las 5 cabeceras de seguridad y 1 HSTS en `/` y `/privacidad.html`; `version.json` en vivo `1.0.5 (14)` y comprobada en Chrome incógnito («Oficina · Administrador» y «Cuenta autorizada»). Cotejo final `8.1` (14:52:43) coincide byte a byte con `build\web`:
+  - `version.json`: `3FAB8CD5CD785DB3F858FEDB97E72A82DCE05A39B11B6D48BBA7915C448FECE2`
+  - `main.dart.js`: `F95F6375458F11D1BD437DF07F42DDD671A97758B34816BFF44B2FD81CD54B71`
+  - `flutter_bootstrap.js`: `7BD41C3F8C09BDAF15B37102E0EC29D008C7E9E9237649414397DA7A9B6419E3`
+- **Prueba corta (sección 6, 9 pasos) y asistente (sección 7):** todos los pasos pasaron en laptop (`1.0.5.0`), iPhone (Web `1.0.5`) y Honor (Play `1.0.5`): colores de puerto con repintado en vivo y solo lectura en muelle (**T-115**), «Oficina · Administrador» y «Administrar cuentas» con protecciones en «Tu cuenta» (**T-149 / RF-035**), **validación táctil real en el Honor acostado (`915×412`)** cerrando el pendiente de campo de `10.188` y `10.190` (**T-151**), y regresión de operación publicada/cerrada (`A09`). El asistente `1.0.5.14` pasó en la cuenta estándar «BayStream Prueba» y queda aprobado para reparto junto con su `.sha256` y manifiesto.
+- **Ramas al día (`8.2`):** `master` (`v1.0.5`, `f668b87`) mezclada de vuelta a `sprint-4` en `91a031a`.
+
+**Lo que queda en disco sin borrar:** `C:\Proyectos\baystream-publicaciones\build-1.0.4` (rollback de MSIX y Web `1.0.4`), `C:\Proyectos\respaldo-almacen-20261206-1422` y el paquete repartible del asistente en `C:\Users\Public\BayStream-1.0.5`.
+
+La siguiente decisión es la **10.193**.
