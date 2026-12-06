@@ -285,8 +285,9 @@ coinciden en pantalla. Desde 10.14 la ranura k pinta el tono
 Puertos de destino (15): JMKIN 0 · USHOU 1 · GTSTC 2 · JMKCT 3 · PAMIT 4 · COSPC 5 ·
 JMKWL 6 · PACCT 7 · GTPBR 8 · USPEF 9 · PAONX 10 · VEPBL 11 · VELAG 12 · COCTG 13 ·
 USMSY 14. `XXVSL` salió: no es un UN/LOCODE. **Las ranuras 15 a 23 de puertos quedan
-libres y las asigna la oficina** (T-115, fuera del rediseño: la asignación tiene que
-viajar al muelle por Firestore y su copia local); los 15 fijos no se reasignan.
+libres y las asigna la oficina** (T-115; decisiones 10.6 y 10.181): se sincronizan en
+`config/port_colors` con respaldo local en Hive (`_settings`, clave
+`portColorAssignments`) para trabajar sin conexión; los 15 fijos no se reasignan.
 
 Tipos ISO de vacío (13): 45G1 0 · 22G1 1 · 45G0 2 · L5G1 3 · 45R1 4 · 42G1 5 · 42U1 6 ·
 42P3 7 · L5G0 8 · 22K2 9 · 22U1 10 · 22T1 11 · 45R8 12.
@@ -297,8 +298,15 @@ prueba, y `tool/rediseno_contraste.py` lleva las mismas listas. Lo que no esté 
 ni en las ranuras de la oficina usa `ranuraCategorica`: FNV-1a de 32 bits del código en
 mayúsculas, módulo 24 (MXVER → 21, PABLB → 18, 22P1 → 10, los mismos valores en Dart y
 en el script). Si dos códigos de un viaje chocan, el código escrito en la celda y la
-leyenda los separan. T-115 junta la tabla fija con las asignaciones de la oficina en un
-provider; la Fase 3 no cambia por eso.
+leyenda los separan. En Parámetros, la sección **«Colores de puertos»**
+(`PortColorsSection`) muestra las 9 ranuras (`15..23`) con el nombre del tono y su muestra
+en claro y oscuro (`BsCajaDeCodigo` si tiene puerto, o pastilla AA «Libre»): la oficina
+autorizada asigna, cambia o libera códigos validados con `validarPuertoAsignable`
+(`^[A-Z]{2}[A-Z0-9]{3}$`, país ISO 3166-1, sin `XX…`, sin los 15 fijos y sin duplicados);
+el muelle las ve en solo lectura; sin cuenta se usa solo la tabla fija y FNV-1a. `app.dart`
+cachea el `ThemeData` por densidad y firma canónica de las asignaciones para que Plano,
+Leyenda, Lista y Estadísticas se actualicen al unísono sin disparar animaciones en rebuilds
+idénticos.
 
 ### 5.4 Las vistas y la vista por omisión
 
@@ -1646,6 +1654,76 @@ dos líneas, cada una con su OR y «Revisar», un cancelado, el plano de carga a
 a 1.0 y a 2.0 y en la oficina a 1280 × 720, y el de descarga con el conflicto y el cancelado en las
 tres vistas. Las capturas del antes y del después, en `build/t133/` (`test/t133_capturas_test.dart`).
 
+### 13.14 Administrar cuentas (T-149; RF-035, 10.181)
+
+**Por qué.** Hasta T-149, quién podía entrar con la nube se decidía a mano, en Firestore. RF-035
+pone esa decisión en la app, en manos de un administrador, y con el aspecto del resto: no es una
+consola. Mandan las decisiones D1 a D7 de 10.181 de `SPRINT-4.md` y el diseño de
+`docs/T115-T149-RESULTADOS.md` (3 y 5.2); aquí va solo lo que se ve.
+
+**La entrada.** En «Nube y cuenta», la línea de la cuenta dice «Nombre · Oficina · Administrador»
+cuando la sesión es de un administrador autorizado, y debajo va el botón tonal «Administrar cuentas»,
+con área táctil de 48 dp o más. Solo aparece con `authorized && isAdmin`. El distintivo de rol de las
+cabeceras (13.12) no cambia.
+
+**La pantalla.** Una columna de 840 dp como máximo, centrada, con las medidas de la densidad del
+equipo. El título de la barra se reduce con la letra grande, no se corta.
+1. **La entrada**: una frase que dice de qué va la lista y que el usuario se crea en Firebase Console,
+   y el botón «Autorizar cuenta».
+2. **Los filtros**: tres chips de una sola elección, «Todas», «Activas» y «Desactivadas», y el conteo
+   «N activas · M desactivadas», que cuenta siempre sobre la lista entera; con un filtro puesto se
+   añade «Se ven X cuentas de N». Las activas van primero y luego por nombre, sin distinguir
+   mayúsculas.
+3. **Una tarjeta por cuenta**, el `Card` del tema: el ícono del rol en `primary` (los de 13.11 para el
+   muelle y la oficina; `admin_panel_settings` para el administrador); «Rol: …»; el estado con ícono
+   y texto, nunca solo con color («Activa», `check_circle` en `primary`; «Desactivada», `block` en
+   `onSurfaceVariant`); el UID en la fuente de datos, entero si mide 12 o menos y si no 8 caracteres,
+   «…» y los 4 últimos, con un botón `copy` (el glifo de copiar del resto de la app) que copia el UID
+   completo; «Último cambio: fecha · por quien lo hizo», si lo trae; y las acciones «Editar» y
+   «Desactivar», que es «Activar» en tonal cuando la cuenta ya está desactivada. Con la letra a 2.0,
+   si el UID llena el renglón, el botón de copiar pasa debajo. Los genéricos de esta pantalla van
+   rellenos, junto a los del paquete (13.11, regla 2).
+4. **La propia cuenta** lleva el chip «Tu cuenta»; su «Desactivar» no se puede pulsar y debajo va la
+   explicación: nadie se desactiva ni se quita el rol de administrador, para que siempre quede quien
+   pueda autorizar y activar cuentas.
+
+**Los diálogos.** «Autorizar cuenta» abre con la nota del plan Spark: el usuario se crea con correo y
+contraseña en Firebase Console (Authentication) y aquí solo se registra su UID. Pide el UID (en la
+fuente de datos, con la ayuda de los caracteres válidos), el «Nombre visible» (de 1 a 80; es lo que
+firma lo que registre), el rol con tres chips y una línea que dice qué puede hacer cada uno, y el
+interruptor «Activa». Valida al escribir y «Autorizar» solo se enciende con todo válido; no lleva
+campos de correo ni de contraseña. «Editar cuenta» cambia el nombre y, en las cuentas ajenas, el rol.
+Activar y desactivar piden confirmación, y dice qué pasa en el otro equipo.
+
+**Las confirmaciones reforzadas.** Si al desactivar a otro administrador, o al quitarle el rol, van a
+quedar dos administradores activos o menos (contando a quien lo hace), la confirmación lleva debajo,
+en `error` y en seminegrita, el recordatorio: siempre debe quedar al menos uno, porque solo un
+administrador puede activar cuentas y autorizar otras nuevas, y si no queda ninguno la recuperación
+es desde Firebase Console.
+
+**Sin acceso.** Si mientras la pantalla está abierta la sesión pierde `authorized` o `isAdmin`, se
+cierra cualquier diálogo abierto y queda «Administración de cuentas cerrada»: el candado en
+`onSurfaceVariant`, el motivo (la sesión se cerró, la cuenta se desactivó o dejó de ser administradora)
+y el botón «Volver». Si la lectura de la lista falla, el motivo y «Reintentar».
+
+**El aviso al desactivarse la cuenta (D6).** Cuando una sesión abierta pasa de autorizada a
+desactivada, en el equipo de esa cuenta sale una sola vez, por `avisoDelViaje` (13.8), «Tu cuenta fue
+desactivada: lo que registres se queda solo en este equipo hasta que el responsable la reactive.», y
+dura 10 s, como los avisos largos (17.8). Solo en la transición en caliente: no al arrancar ya
+desactivada ni al cerrar sesión. Va en la página del viaje, también en el inicio sin plano abierto.
+
+**Los demás avisos** van igual por `avisoDelViaje`, sin `SnackBar` a mano: el cambio hecho (largo y
+corto), el fallo (con `error` de fondo) y el UID copiado.
+
+**Las pruebas**: `test/t149_account_admin_test.dart`, con datos sintéticos: el dominio, el
+repositorio sobre la nube falsa de T-129, la entrada, la pantalla y el aviso; y `meetsGuideline` con
+las cuatro pautas (`androidTapTargetGuideline`, `iOSTapTargetGuideline`, `labeledTapTargetGuideline`
+y `textContrastGuideline`) en 360 × 800 y 1366 × 690, en claro y en oscuro, con la letra a 1.0, 1.45
+y 2.0. El contraste se mide con la fuente cuadrada de las pruebas, antes de que alguna cargue las
+fuentes del producto: con ellas, los bordes suavizados de las letras pequeñas hacen fallar la pauta
+sin que el diseño haya cambiado, y una prueba guarda lo comprueba. Las capturas, con las fuentes del
+producto, en `build/t149/e2/capturas/`.
+
 ## 14. La oficina con más plano (T-117) y el selector de modo (T-118)
 
 Decisiones 10.36 a 10.39 de `SPRINT-4.md`. La propuesta, con sus medidas y sus wireframes, está
@@ -1676,7 +1754,8 @@ central se arma así, de arriba abajo:
   rejilla solo se desplazan en horizontal y no se la roban (la rueda en la silueta es T-119).
 - **La rejilla ya no tiene desplazamiento vertical propio:** `PlanZoomViewport(alturaNatural:
   true)` la amplía y le dice a la columna su alto ampliado. Conserva el horizontal por dentro (su
-  barra es T-119) y el pellizco de dos dedos.
+  barra es T-119) y el pellizco de dos dedos, que aquí ve el `Listener` que la columna lleva por
+  encima de su `Scrollable` (T-151, 16.2).
 - El título y el resumen de la bahía salen de la rejilla y van a la franja de la bahía.
 - Desplazar no cambia la altura elegida del puente: se va de la vista y vuelve al subir. Cambiar
   de bahía no mueve la columna; si la bahía nueva es más baja, la columna se acomoda a su largo.
@@ -2593,14 +2672,22 @@ En `PlanZoomViewport`, además de los dos contactos de la pantalla:
   soltó o se canceló: está en el camino del contacto, por encima de la celda, y recibe su `up` o su
   `cancel` antes que el reconocedor del arrastre, que en ese mismo evento llama a `onDragEnd`.
   Soltar de verdad no cambia.
-- **Lo que no suelta (T120-E2-02 y O-120-8, observaciones; corrección 2 de la entrega 2).** Al
-  100 % en la oficina, la rejilla no se desplaza; el primer dedo sobre una celda vacía hace ganar al
-  arrastre de la columna, sin rival en la arena, y la columna empieza a arrastrar y tapa el plano
-  con su `IgnorePointer`. El segundo dedo no llega a `PlanZoomViewport`: el pellizco de dos dedos
-  no amplía (O-120-8), y al perder el foco el plano cancela solo el dedo que conoce; la columna
-  sigue arrastrando con el otro y el touchpad ya no llega (T120-E2-02). En el teléfono, el
-  `Listener` del plano envuelve los desplazables de la rejilla y amplía. El arreglo de fondo va en
-  una entrega aparte (`docs/T120-RESULTADOS.md`, corrección 2 de la entrega 2).
+- **Lo que suelta (T120-E2-02 y O-120-8, corregidos por T-151).** El `Listener` del plano va
+  dentro del `Scrollable` de la columna, y mientras la columna arrastra la tapa con su
+  `IgnorePointer`: al 100 %, sobre una celda vacía, el primer dedo dejaba sola en la arena al
+  arrastre de la columna, que arrancaba sin que el dedo se moviera, y el segundo dedo nunca llegaba
+  a `PlanZoomViewport`. Ahora la columna lleva un `Listener` por encima de su `Scrollable`
+  (`contactos-sobre-la-columna`), que siempre está en el camino de acierto: le entrega al plano los
+  contactos que bajaron dentro de su caja (`ContactosDelPlano`), y el `Listener` del plano se queda
+  solo con las señales y el touchpad, para que nada se cuente dos veces. Con dos o más contactos
+  puestos, `contactosDelPlanoProvider` deja la columna con `NeverScrollableScrollPhysics` y suelta
+  su arrastre: la columna se detiene, con lo poco que alcanzó a moverse, y el plano amplía desde
+  donde están los dedos. El conteo vuelve a 0 con el último contacto, al perder el foco, al
+  desmontarse el plano y al cruzar los 600 dp a mitad de un gesto. Al perder el foco el plano
+  cancela todos los contactos, también los que tenía la columna. Un dedo en el plano y otro en la
+  silueta no cuentan como dos: solo los que bajan sobre la caja del plano. Tras un pellizco, el
+  dedo que queda no desplaza la columna hasta levantarse, como en el teléfono. En el teléfono nada
+  cambia: ahí el `Listener` del plano envuelve los desplazables de la rejilla y ya ampliaba.
 - En el teléfono (el lienzo sin `alturaNatural`) también amplían Ctrl + rueda y el touchpad, desde
   la esquina, como el chip: ahí no hay punto fijo ni barra.
 

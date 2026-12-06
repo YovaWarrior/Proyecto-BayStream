@@ -427,16 +427,19 @@ void main() {
     // gesto después del primero. Con uno y con dos contactos, y con el ciclo
     // corto (inactive y de vuelta) y el entero (hasta paused y de vuelta).
     //
-    // Con un contacto, amplía: es lo que se quiere, y lo arregló la
-    // corrección 1. Con dos, no: es un DEFECTO CONOCIDO, que Carlos dejó como
-    // observación (no se corrige aquí; `docs/T120-RESULTADOS.md`, corrección 2
-    // de la entrega 2, C). La causa: al 100 % la rejilla no se desplaza, así
-    // que el primer contacto hace ganar al arrastre de la columna, sin rival
-    // en la arena, y la columna tapa el plano con su `IgnorePointer` mientras
-    // arrastra. El segundo contacto nunca llega al plano; al perder el foco,
-    // el plano cancela solo el que conoce, y la columna se queda arrastrando
-    // con el otro, tapando el plano: el touchpad ya no llega. Estas pruebas
-    // fijan ese defecto, con su nombre: cuando se arregle, cambian.
+    // Con un contacto amplía desde la corrección 1. Con dos no ampliaba: era
+    // un defecto conocido, que la corrección 2 dejó como observación
+    // (`docs/T120-RESULTADOS.md`, corrección 2 de la entrega 2, C). La causa:
+    // al 100 % la rejilla no se desplaza, así que el primer contacto hacía
+    // ganar al arrastre de la columna, sin rival en la arena, y la columna
+    // tapaba el plano con su `IgnorePointer` mientras arrastraba. El segundo
+    // contacto nunca llegaba al plano; al perder el foco, el plano cancelaba
+    // solo el que conocía, y la columna se quedaba arrastrando con el otro.
+    //
+    // T-151 lo corrige: la columna lleva un `Listener` por encima de su
+    // `Scrollable`, el plano ve todos sus contactos y al perder el foco
+    // cancela los dos, también el que tenía la columna. Con uno y con dos, el
+    // touchpad vuelve a ampliar.
     for (final contactos in [1, 2]) {
       for (final (ciclo, estados) in [
         ('corto', [AppLifecycleState.inactive, AppLifecycleState.resumed]),
@@ -452,16 +455,15 @@ void main() {
           ]
         ),
       ]) {
-        final defecto = contactos == 2;
         testWidgets(
-            defecto
-                ? 'T120-E2-02 (DEFECTO CONOCIDO, sin corregir) · 2 contactos sin '
-                    'levantar y el ciclo $ciclo: después, el pellizco del '
-                    'touchpad NO amplía, ni en varios pasos ni en un segundo '
-                    'gesto'
-                : 'T120-E2-02 · 1 contacto sin levantar y el ciclo $ciclo: '
+            contactos == 1
+                ? 'T120-E2-02 · 1 contacto sin levantar y el ciclo $ciclo: '
                     'después, el pellizco del touchpad amplía, en varios '
-                    'pasos, y un segundo gesto también',
+                    'pasos, y un segundo gesto también'
+                : 'T120-E2-02 (corregido por T-151) · 2 contactos sin '
+                    'levantar y el ciclo $ciclo: después, el pellizco del '
+                    'touchpad amplía, en varios pasos, y un segundo gesto '
+                    'también',
             (tester) async {
           final scope = await t117Pump(tester, tamano: _ventana);
           final foco = tester.getCenter(_celda);
@@ -511,17 +513,10 @@ void main() {
               '${trasElPrimero.toStringAsFixed(3)}; segundo gesto (×0.9): '
               '${_zoom(scope).toStringAsFixed(3)}, pellizcando='
               '$pellizcandoElSegundo');
-          if (defecto) {
-            expect(trasElPrimero, closeTo(1, 1e-9),
-                reason: 'defecto conocido: el primer pellizco no amplía');
-            expect(_zoom(scope), closeTo(1, 1e-9),
-                reason: 'defecto conocido: el segundo tampoco');
-          } else {
-            expect(trasElPrimero, closeTo(1.2, 1e-9),
-                reason: 'el primer pellizco amplía');
-            expect(_zoom(scope), closeTo(1.2 * 0.9, 1e-9),
-                reason: 'el segundo también');
-          }
+          expect(trasElPrimero, closeTo(1.2, 1e-9),
+              reason: 'el primer pellizco amplía');
+          expect(_zoom(scope), closeTo(1.2 * 0.9, 1e-9),
+              reason: 'el segundo también');
           expect(scope.read(pellizcoDelPlanoProvider), isFalse);
           expect(tester.takeException(), isNull);
         }, variant: _windows);
@@ -529,14 +524,18 @@ void main() {
     }
   });
 
-  // Corrección 2 de la entrega 2 · O-120-8 (nueva; la causa es la de
-  // T120-E2-02): al 100 %, en la oficina, el pellizco de dos dedos en una
-  // pantalla táctil no amplía si el primer dedo cae donde solo se desplaza la
-  // columna, como una celda vacía. El plano no ve el segundo dedo: la columna
-  // ya está arrastrando y lo tapa. Con la escala en 2 la rejilla también se
-  // desplaza, el arrastre de la columna no gana solo y el plano ve los dos.
-  // En el teléfono, el `Listener` del plano envuelve los desplazables de la
-  // rejilla y ninguno lo tapa: amplía.
+  // Corrección 2 de la entrega 2 · O-120-8: al 100 %, en la oficina, el
+  // pellizco de dos dedos en una pantalla táctil no amplificaba si el primer
+  // dedo caía donde solo se desplaza la columna, como una celda vacía. La
+  // causa es la de T120-E2-02: el plano no veía el segundo dedo, porque la
+  // columna ya estaba arrastrando y lo tapaba. Con la escala en 2 la rejilla
+  // también se desplaza, el arrastre de la columna no gana solo y el plano ve
+  // los dos. En el teléfono, el `Listener` del plano envuelve los
+  // desplazables de la rejilla y ninguno lo tapa: amplía.
+  //
+  // T-151 lo corrige (`test/t151_contactos_del_plano_test.dart` tiene los
+  // demás tamaños y vistas): la columna lleva un `Listener` por encima de su
+  // `Scrollable` y el plano ve todos sus contactos.
   group('O-120-8 · el pellizco de dos dedos que empieza en una celda vacía', () {
     /// Dos dedos a 40 dp sobre la celda vacía, que se separan hasta 160 dp
     /// (×4), en seis cuadros. Devuelve la escala con los dos todavía puestos.
@@ -562,13 +561,13 @@ void main() {
     }
 
     testWidgets(
-        'O-120-8 (DEFECTO CONOCIDO, sin corregir) · en la oficina, al 100 %, '
-        'dos dedos que empiezan en una celda vacía NO amplían', (tester) async {
+        'O-120-8 (corregido por T-151) · en la oficina, al 100 %, dos dedos '
+        'que empiezan en una celda vacía amplían', (tester) async {
       final scope = await t117Pump(tester, tamano: _ventana);
       final escala = await separar(tester, scope);
       debugPrint('O-120-8 oficina al 100 %: escala ${escala.toStringAsFixed(3)}');
-      expect(escala, closeTo(1, 1e-9),
-          reason: 'defecto conocido: el plano no ve el segundo dedo');
+      expect(escala, greaterThan(2.5),
+          reason: 'el plano ve el segundo dedo y amplía hasta el tope');
       expect(tester.takeException(), isNull);
     }, variant: _windows);
 

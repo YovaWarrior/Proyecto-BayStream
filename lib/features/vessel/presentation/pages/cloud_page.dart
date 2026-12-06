@@ -12,6 +12,7 @@ import '../providers/movement_log_provider.dart';
 import '../providers/sync_providers.dart';
 import '../providers/vessel_providers.dart';
 import '../widgets/sync_status_chip.dart';
+import 'account_admin_page.dart';
 import 'privacy_policy_page.dart';
 import '../../../../core/utils/fecha_corta.dart';
 import '../../../../core/utils/voyage_number.dart';
@@ -240,7 +241,13 @@ class _CloudPageState extends ConsumerState<CloudPage> {
       });
 
   Widget _account(BuildContext context, Operator operator) {
-    final role = operator.role == OperatorRole.office ? 'Oficina' : 'Muelle';
+    // T-149 (D3): el administrador es una cuenta de oficina. En la cabecera
+    // conserva el distintivo Oro «Oficina» (T-131); aquí se lee completo.
+    final role = operator.role != OperatorRole.office
+        ? 'Muelle'
+        : operator.authorized && operator.isAdmin
+            ? 'Oficina · Administrador'
+            : 'Oficina';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('${operator.name} · $role', key: const ValueKey('account-name')),
       Text(operator.authorized
@@ -249,6 +256,20 @@ class _CloudPageState extends ConsumerState<CloudPage> {
               'responsable la active.'),
       if (operator.cached) const Text('Sin conexión: datos guardados de la cuenta.'),
       const SizedBox(height: 8),
+      if (operator.authorized && operator.isAdmin) ...[
+        // T-149 (D4, RF-035): la entrada a la administración de cuentas. La
+        // zona táctil es la del tema (48 dp) en las dos densidades.
+        FilledButton.tonalIcon(
+          key: const ValueKey('admin-accounts-button'),
+          onPressed: _busy
+              ? null
+              : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const AccountAdminPage())),
+          icon: const Icon(Icons.manage_accounts),
+          label: const Text('Administrar cuentas'),
+        ),
+        const SizedBox(height: 8),
+      ],
       OutlinedButton(
         key: const ValueKey('sign-out-button'),
         onPressed: _busy

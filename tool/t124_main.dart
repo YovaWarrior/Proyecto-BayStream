@@ -1,9 +1,9 @@
 // Banco de capturas de T-124 (la regla de la par en la presentación), copia
 // del de T-122 (tool/t122_main.dart) con dos entradas más: el plano de
 // llegada de T-100 y el sintético de 977 de T-99, para Estadísticas. Las
-// genera tool/t124_entradas.py en build/t124/entradas/ (fuera de Git). La app
-// del producto (`BayStreamApp`, con sus temas y su página) y tres cambios,
-// nada más:
+// genera tool/t124_entradas.py en build/t124/ (fuera de Git), junto con el
+// punto de entrada del banco. La app del producto (`BayStreamApp`, con sus
+// temas y su página) y tres cambios, nada más:
 //
 // 1. El selector de archivos devuelve una entrada sintética elegida en el
 //    panel «T122» (tool/t122_entradas.py): el plano de llegada de H1, el plan
@@ -17,10 +17,15 @@
 //
 // Almacén con namespace t124cap. Nada del piloto; nada se publica en la nube.
 //
+// T-150 (O-143-3) · Nada bajo tool/ importa build/. Este archivo es el banco
+// y no tiene `main`: el que se compila es build/t124/t124_main.dart, que
+// escribe tool/t124_entradas.py y le pasa las dos entradas a [bancoT124].
+// Así una copia limpia del repositorio analiza en cero sin regenerar nada.
+//
 //   python -X utf8 tool/t124_entradas.py <T100_LLEGADA.edi> <T99_SINTETICO_977.edi>
-//   flutter build windows --release -t tool/t124_main.dart
-//   flutter build web --release -t tool/t124_main.dart --output=build/t124/web
-//   flutter build apk --debug -t tool/t124_main.dart
+//   flutter build windows --release -t build/t124/t124_main.dart
+//   flutter build web --release -t build/t124/t124_main.dart --output=build/t124/web
+//   flutter build apk --debug -t build/t124/t124_main.dart
 import 'dart:async';
 import 'dart:convert';
 
@@ -44,7 +49,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../build/t124/entradas/t124_entradas.dart';
 import 't122_entradas.dart';
 
 enum _Entrada {
@@ -93,7 +97,9 @@ Operator? _operador(_Rol rol) => switch (rol) {
 /// Sustituye solo el diálogo; los bytes recorren la entrada real del producto.
 class _Selector extends FilePicker {
   final _Entrada Function() entrada;
-  _Selector(this.entrada);
+  final String t100LlegadaBase64;
+  final String sintetico977Base64;
+  _Selector(this.entrada, this.t100LlegadaBase64, this.sintetico977Base64);
 
   @override
   Future<FilePickerResult?> pickFiles({
@@ -116,10 +122,9 @@ class _Selector extends FilePicker {
       _Entrada.carga =>
         ('T122_CARGA.edi', Uint8List.fromList(ascii.encode(t122Carga))),
       _Entrada.listado => ('T122_LISTADO.xlsx', base64Decode(t122ListadoBase64)),
-      _Entrada.t100 =>
-        ('T100_LLEGADA.edi', base64Decode(t124T100LlegadaBase64)),
+      _Entrada.t100 => ('T100_LLEGADA.edi', base64Decode(t100LlegadaBase64)),
       _Entrada.sintetico =>
-        ('T99_SINTETICO_977.edi', base64Decode(t124Sintetico977Base64)),
+        ('T99_SINTETICO_977.edi', base64Decode(sintetico977Base64)),
     };
     return FilePickerResult(
         [PlatformFile(name: name, size: bytes.length, bytes: bytes)]);
@@ -142,7 +147,12 @@ class _SoloLector implements VesselRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Future<void> main() async {
+/// El banco entero. Lo llama el punto de entrada que escribe
+/// `tool/t124_entradas.py` (build/t124/t124_main.dart), con las dos entradas
+/// que no trae T-122 ya codificadas en base64.
+void bancoT124(
+    {required String t100LlegadaBase64,
+    required String sintetico977Base64}) {
   WidgetsFlutterBinding.ensureInitialized();
   final container = ProviderContainer(overrides: [
     localVesselRepositoryProvider.overrideWith((ref) async {
@@ -161,7 +171,8 @@ Future<void> main() async {
         .overrideWith((ref) => Stream.value(_operador(ref.watch(_rol)))),
     vesselRepositoryProvider.overrideWithValue(_SoloLector()),
   ]);
-  FilePicker.platform = _Selector(() => container.read(_entrada));
+  FilePicker.platform = _Selector(() => container.read(_entrada),
+      t100LlegadaBase64, sintetico977Base64);
   runApp(UncontrolledProviderScope(
       container: container,
       child: BayStreamApp(

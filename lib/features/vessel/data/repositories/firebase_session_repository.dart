@@ -136,6 +136,11 @@ class FirebaseSessionRepository implements SessionRepository {
       role: data['role'] == 'office' ? OperatorRole.office : OperatorRole.dock,
       authorized: data['active'] == true &&
           (data['role'] == 'office' || data['role'] == 'dock'),
+      // T-149 (D1): el administrador es una oficina activa con `admin: true`.
+      // Fuera de la oficina, o inactivo, no cuenta.
+      isAdmin: data['active'] == true &&
+          data['role'] == 'office' &&
+          data['admin'] == true,
     );
   }
 

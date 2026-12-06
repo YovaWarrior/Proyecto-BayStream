@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' hide TransactionHandler;
 import 'package:cloud_firestore_platform_interface/cloud_firestore_platform_interface.dart'
     show
         CollectionReferencePlatform,
@@ -13,6 +13,8 @@ import 'package:cloud_firestore_platform_interface/cloud_firestore_platform_inte
         QueryPlatform,
         QuerySnapshotPlatform,
         SnapshotMetadataPlatform,
+        TransactionHandler,
+        TransactionPlatform,
         WriteBatchPlatform;
 import 'package:firebase_core/firebase_core.dart';
 
@@ -93,7 +95,62 @@ class T129FakeFirestore {
   /// misma acaba de subir.
   int queryGets = 0;
 
+  /// T-115 · Con `true`, la primera instantánea de un documento ausente sale
+  /// marcada `isFromCache: true` (sin red y sin caché previa de Firestore).
+  bool initialFromCache = false;
+
+  /// T-115 · Si se asigna un código de `FirebaseException`, la siguiente
+  /// transacción falla con ese código (y limpia el campo).
+  String? failNextTransactionCode;
+
+  Future<void> _txQueue = Future<void>.value();
+
+  Future<T> _serializeTransaction<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _txQueue = _txQueue.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (error, stack) {
+        completer.completeError(error, stack);
+      }
+    });
+    return completer.future;
+  }
+
   final _documents = <String, T129FakeDocument>{};
+
+  /// T-149 · Las escuchas abiertas sobre una colección entera
+  /// (`authorized/`), por ruta de colección. Reciben una instantánea al
+  /// abrirse, como siempre, y otra solo cuando la prueba la pide con
+  /// [emitCollection]: las de `movements/` no cambian.
+  final _collectionListeners =
+      <String, Set<StreamController<QuerySnapshotPlatform>>>{};
+
+  /// T-149 · Cuántas escuchas hay abiertas sobre la colección
+  /// [collectionPath].
+  int collectionListeners(String collectionPath) =>
+      _collectionListeners[collectionPath]?.length ?? 0;
+
+  /// T-149 · Entrega a las escuchas de la colección [collectionPath] lo que
+  /// el servidor tiene ahora, como el eco de una escritura de otro equipo.
+  void emitCollection(String collectionPath) {
+    final listeners = _collectionListeners[collectionPath];
+    if (listeners == null || listeners.isEmpty) return;
+    final snapshot = _T129Query.snapshotOf(this, collectionPath);
+    for (final listener in List.of(listeners)) {
+      listener.add(snapshot);
+    }
+  }
+
+  /// T-149 · Las escuchas de la colección [collectionPath] reciben un
+  /// [error], como cuando la nube rechaza la consulta.
+  void failCollection(String collectionPath, FirebaseException error) {
+    final listeners = _collectionListeners[collectionPath];
+    if (listeners == null || listeners.isEmpty) return;
+    for (final listener in List.of(listeners)) {
+      listener.addError(error);
+    }
+  }
 
   /// T-130 · Los documentos del servidor que cuelgan de [collectionPath]
   /// (`operations/<id>/sources`), sin los de más abajo.
@@ -168,6 +225,65 @@ class _T129Platform extends FirebaseFirestorePlatform {
   /// T-130 · Un lote como el de `addSource` y `replaceSource`.
   @override
   WriteBatchPlatform batch() => _T129Batch(_ownCloud);
+
+  /// T-115 · Transacción atómica serializada sobre la nube falsa.
+  @override
+  Future<T?> runTransaction<T>(
+    TransactionHandler<T> transactionHandler, {
+    Duration timeout = const Duration(seconds: 30),
+    int maxAttempts = 5,
+  }) =>
+      _ownCloud._serializeTransaction(() async {
+        final failCode = _ownCloud.failNextTransactionCode;
+        if (failCode != null) {
+          _ownCloud.failNextTransactionCode = null;
+          throw FirebaseException(
+            plugin: 'cloud_firestore',
+            code: failCode,
+            message: 'Fallo simulado ($failCode)',
+          );
+        }
+        final tx = _T129Transaction(_ownCloud);
+        final result = await transactionHandler(tx);
+        tx.commit();
+        return result;
+      });
+}
+
+class _T129Transaction extends TransactionPlatform {
+  _T129Transaction(this._cloud);
+
+  final T129FakeFirestore _cloud;
+  final _pendingSets = <({String path, Map<String, Object?> applied})>[];
+
+  Object? _appliedValue(Object? value) =>
+      value is FieldValuePlatform ? Timestamp.fromDate(_cloud._clock()) : value;
+
+  @override
+  Future<DocumentSnapshotPlatform> get(String documentPath) async =>
+      _cloud.document(documentPath)._serverSnapshot();
+
+  @override
+  TransactionPlatform set(
+    String documentPath,
+    Map<String, dynamic> data, [
+    SetOptions? options,
+  ]) {
+    _pendingSets.add((
+      path: documentPath,
+      applied: <String, Object?>{
+        for (final e in data.entries) e.key: _appliedValue(e.value),
+      },
+    ));
+    return this;
+  }
+
+  void commit() {
+    for (final write in _pendingSets) {
+      _cloud.server[write.path] = write.applied;
+      _cloud.document(write.path).echo();
+    }
+  }
 }
 
 class _T129Collection extends CollectionReferencePlatform {
@@ -273,15 +389,35 @@ class _T129Query extends QueryPlatform {
     return _snapshot();
   }
 
+  /// T-149 · Una instantánea de la colección entera [path] con lo que el
+  /// servidor tiene ahora (sin condiciones).
+  static QuerySnapshotPlatform snapshotOf(T129FakeFirestore cloud, String path) =>
+      _T129Query(cloud._platform, path, const [])._snapshot();
+
   @override
   Stream<QuerySnapshotPlatform> snapshots({
     bool includeMetadataChanges = false,
     required ListenSource listenSource,
   }) {
+    // T-149 · La escucha de una colección entera se anota en la nube falsa,
+    // para que `emitCollection` le entregue lo que cambie después.
+    final nube = _conditions.isEmpty ? _platform._cloud : null;
     late final StreamController<QuerySnapshotPlatform> controller;
     controller = StreamController<QuerySnapshotPlatform>(
-        onListen: () => controller.add(_snapshot()),
-        onCancel: () => controller.close());
+        onListen: () {
+          if (nube != null) {
+            nube._collectionListeners
+                .putIfAbsent(_path, () => <StreamController<QuerySnapshotPlatform>>{})
+                .add(controller);
+          }
+          controller.add(_snapshot());
+        },
+        onCancel: () {
+          if (nube != null) {
+            nube._collectionListeners[_path]?.remove(controller);
+          }
+          return controller.close();
+        });
     return controller.stream;
   }
 
@@ -447,6 +583,17 @@ class T129FakeDocument extends DocumentReferencePlatform {
   }
 
   @override
+  Future<void> set(Map<String, dynamic> data, [SetOptions? options]) async {
+    _cloud.server[path] = <String, Object?>{
+      for (final e in data.entries)
+        e.key: e.value is FieldValuePlatform
+            ? Timestamp.fromDate(_cloud._clock())
+            : e.value,
+    };
+    _echo();
+  }
+
+  @override
   Future<void> update(Map<FieldPath, dynamic> data) async {
     final before = _serverData;
     if (before == null) {
@@ -519,7 +666,11 @@ class T129FakeDocument extends DocumentReferencePlatform {
         final pending = _pendingView;
         final current = _lastEmitted ??
             (pending == null
-                ? _serverSnapshot()
+                ? _snapshot(
+                    _serverData,
+                    hasPendingWrites: false,
+                    isFromCache: _serverData == null && _cloud.initialFromCache,
+                  )
                 : _snapshot(pending, hasPendingWrites: true));
         _lastEmitted = current;
         controller.add(current);

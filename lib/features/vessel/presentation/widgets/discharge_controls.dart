@@ -110,6 +110,9 @@ Future<void> onDischargeTap(BuildContext context, WidgetRef ref,
     return;
   }
   final messenger = ScaffoldMessenger.of(context);
+  // T-150 (T147-E3-01): el «Deshacer» del aviso puede tocarle cuando esta
+  // hoja ya no esté en pantalla; el contenedor de la app sigue vivo.
+  final contenedor = ProviderScope.containerOf(context, listen: false);
   if (isOperationClosed(ref.read(activeOperationProvider).value,
       ref.read(syncStatusProvider).value)) {
     messenger
@@ -179,9 +182,12 @@ Future<void> onDischargeTap(BuildContext context, WidgetRef ref,
     accion: 'Deshacer',
     onAccion: () async {
       var error = await annulMovement(
-          repository, record.movement, markedByMistake, author);
+          repository, record.movement, markedByMistake, author,
+          contenedor: contenedor);
       if (error == null && removed != null) {
-        error = await annulMovement(repository, removed.movement, markedByMistake, author);
+        error = await annulMovement(repository, removed.movement,
+            markedByMistake, author,
+            contenedor: contenedor);
       }
       if (error != null) {
         messenger.showSnackBar(avisoDelViaje(

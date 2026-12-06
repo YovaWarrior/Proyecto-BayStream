@@ -73,3 +73,31 @@ String? problemaDeUnLocode(String? codigo, {String? agencia}) {
   }
   return null;
 }
+
+/// T-115 · Validación estricta para asignar un código de puerto a una ranura de
+/// color en Parámetros. A diferencia de [problemaDeUnLocode] (avisos de lectura
+/// BAPLIE), normaliza a mayúsculas, exige valor no vacío sin asteriscos,
+/// rechaza códigos de convenio (`XX…`, decisión 10.6 y 10.123), valida la forma
+/// [formaDeUnLocode] y comprueba el país contra [paisesIso3166]. Devuelve `null`
+/// si es válido o un mensaje con causa y acción en caso contrario.
+String? validarPuertoAsignable(String entrada) {
+  final valor = entrada.trim().toUpperCase();
+  if (valor.isEmpty || RegExp(r'^\*+$').hasMatch(valor)) {
+    return 'Falta el código del puerto: escribe un UN/LOCODE de 5 caracteres '
+        '(por ejemplo, MXVER).';
+  }
+  if (!formaDeUnLocode.hasMatch(valor)) {
+    return '«$valor» no tiene forma de UN/LOCODE: escribe 2 letras de país y '
+        '3 caracteres de lugar (por ejemplo, MXVER).';
+  }
+  final pais = valor.substring(0, 2);
+  if (pais == 'XX') {
+    return '«$valor» es un código de convenio (XX…) y no se asigna a la tabla '
+        'de colores. Escribe un puerto UN/LOCODE real.';
+  }
+  if (!paisesIso3166.contains(pais)) {
+    return 'El país $pais no existe en ISO 3166-1: revisa las dos primeras '
+        'letras del código.';
+  }
+  return null;
+}

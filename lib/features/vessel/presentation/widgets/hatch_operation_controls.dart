@@ -73,13 +73,17 @@ class _HatchOperationPageState extends ConsumerState<HatchOperationPage> {
     if (result.record != null) {
       // Se ve sobre el plano al volver de la hoja: sabe su lugar y no pasa
       // del borde de arriba de la franja (10.33).
+      // T-150 (T147-E3-01): el «Deshacer» del aviso sigue vivo aunque esta
+      // hoja se cierre; el contenedor de la app le deja mirar el cierre.
+      final contenedor = ProviderScope.containerOf(context, listen: false);
       ScaffoldMessenger.of(context).showSnackBar(avisoDelViaje(
           texto: 'Movimiento de tapa registrado',
           corto: 'Tapa registrada',
           accion: 'Deshacer',
           onAccion: () async {
-            final error = await annulMovement(
-                repository, result.record!.movement, markedByMistake, author);
+            final error = await annulMovement(repository,
+                result.record!.movement, markedByMistake, author,
+                contenedor: contenedor);
             if (mounted && error != null) setState(() => _error = error);
           }));
     }
@@ -220,8 +224,10 @@ class _HatchOperationPageState extends ConsumerState<HatchOperationPage> {
                                               .author
                                               .role ==
                                           OperatorRole.dock)
+                                    // T-150 (T147-E3-04): deshabilitado con la
+                                    // operación cerrada, como «Deshacer».
                                     TextButton(
-                                        onPressed: _busy
+                                        onPressed: _busy || closed
                                             ? null
                                             : () async {
                                                 final reason =

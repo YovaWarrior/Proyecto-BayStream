@@ -356,8 +356,14 @@ class VoyageNotifier extends Notifier<AsyncValue<VesselVoyage?>> {
     try {
       return await _useProfile(selected);
     } catch (error, stack) {
+      // T-150 (T147-E3-03): el homónimo elegido puede chocar con una escala
+      // cerrada; se marca como en `parseBaplieContent`, para que la pantalla
+      // abra el diálogo y no el aviso.
+      final closed = error is ValidationFailure &&
+          error.code == OperationSources.closedOperationCode;
       return LoadFileResult.error(
-          vesselErrorMessage(error, stack, 'aplicar el perfil del buque'));
+          vesselErrorMessage(error, stack, 'aplicar el perfil del buque'),
+          closedOperation: closed);
     } finally {
       _busy = false;
     }
@@ -546,6 +552,10 @@ class VoyageNotifier extends Notifier<AsyncValue<VesselVoyage?>> {
       VesselProfileOrigin? reeferSlotsOrigin,
       Operation? attachTo,
       OperationSyncRepository? sync}) async {
+    // T-150 (T147-E3-02): se reinicia al empezar. Si se dejaba para después
+    // de las validaciones, un retorno temprano (geometría que no cubre la
+    // carga, tapa mal declarada) dejaba pegado el rechazo por cierre anterior.
+    _lastErrorWasClosedOperation = false;
     if (_busy) {
       return 'Hay una operación en curso. Espera a que termine e inténtalo de nuevo.';
     }
@@ -578,7 +588,6 @@ class VoyageNotifier extends Notifier<AsyncValue<VesselVoyage?>> {
             updatedAt: DateTime.now());
     if (profile.hatchCoverError != null) return profile.hatchCoverError;
     _busy = true;
-    _lastErrorWasClosedOperation = false;
     try {
       final local = await ref.read(localVesselRepositoryProvider.future);
       final saved = await local.saveProfile(profile,

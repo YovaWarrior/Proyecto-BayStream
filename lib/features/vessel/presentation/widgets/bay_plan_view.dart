@@ -61,6 +61,11 @@ class _BayPlanViewState extends ConsumerState<BayPlanView> {
   /// desplazamiento.
   final ScrollController _bayScrollControllerCompacto = ScrollController();
 
+  /// T-151 (`DESIGN.md` 14.1 y 16.2): el receptor de los contactos del plano.
+  /// Lo llena el `Listener` que está por encima de la columna y lo lee la
+  /// rejilla, que va mucho más abajo.
+  final _contactos = ContactosDelPlano();
+
   @override
   void initState() {
     super.initState();
@@ -466,18 +471,34 @@ class _BayPlanViewState extends ConsumerState<BayPlanView> {
     ];
     // T-119 (16.1 a 16.4): la barra horizontal de la rejilla va abajo de la
     // columna; el pestillo deja la rueda con la columna mientras se desplaza;
-    // y la columna no se mueve mientras dura un pellizco del touchpad.
+    // y la columna no se mueve mientras dura un pellizco del touchpad, ni con
+    // dos contactos del plano puestos (T-151).
     return Column(children: [
       Expanded(
         child: BarraDeLaRejilla(
           child: BsPestilloDeLaRueda(
-            child: Consumer(
-              builder: (context, ref, _) => CustomScrollView(
-                key: const ValueKey('columna-del-plano'),
-                physics: ref.watch(pellizcoDelPlanoProvider)
-                    ? const NeverScrollableScrollPhysics()
-                    : null,
-                slivers: partes,
+            child: _ContactosSobreLaColumna(
+              contactos: _contactos,
+              child: Listener(
+                // T-151 (`DESIGN.md` 14.1 y 16.2): por encima del `Scrollable`
+                // de la columna, que tapa lo de dentro mientras arrastra. Aquí
+                // llegan todos los contactos de la columna, y el plano se
+                // queda con los que bajaron dentro de su caja.
+                key: const ValueKey('contactos-sobre-la-columna'),
+                onPointerDown: _contactos.entregar,
+                onPointerMove: _contactos.entregar,
+                onPointerUp: _contactos.entregar,
+                onPointerCancel: _contactos.entregar,
+                child: Consumer(
+                  builder: (context, ref, _) => CustomScrollView(
+                    key: const ValueKey('columna-del-plano'),
+                    physics: ref.watch(pellizcoDelPlanoProvider) ||
+                            ref.watch(contactosDelPlanoProvider) >= 2
+                        ? const NeverScrollableScrollPhysics()
+                        : null,
+                    slivers: partes,
+                  ),
+                ),
               ),
             ),
           ),
@@ -903,6 +924,24 @@ class _BayPlanViewState extends ConsumerState<BayPlanView> {
   }
 }
 
+/// T-151 · El receptor de los contactos del plano, que arma la columna de la
+/// oficina (`_columnaDeOficina`) y lee la rejilla, mucho más abajo. Como el
+/// controlador de `BarraDeLaRejilla`.
+class _ContactosSobreLaColumna extends InheritedWidget {
+  const _ContactosSobreLaColumna(
+      {required this.contactos, required super.child});
+
+  final ContactosDelPlano contactos;
+
+  static ContactosDelPlano? de(BuildContext context) => context
+      .getInheritedWidgetOfExactType<_ContactosSobreLaColumna>()
+      ?.contactos;
+
+  @override
+  bool updateShouldNotify(_ContactosSobreLaColumna oldWidget) =>
+      !identical(contactos, oldWidget.contactos);
+}
+
 /// La rejilla de una bahía, dibujada como el ícono (`DESIGN.md` 13.2).
 /// Alto útil del plano por debajo del cual los controles y la silueta se
 /// desplazan con la rejilla (`NestedScrollView`): 360 × 640 dp da unos 460;
@@ -1223,6 +1262,10 @@ class _Rejilla extends StatelessWidget {
         horizontal: grid.alturaNatural
             ? BarraDeLaRejilla.controladorDe(context)
             : null,
+        // T-151: en la oficina, los contactos los cuenta el `Listener` que
+        // está por encima de la columna; en el teléfono, el del propio lienzo.
+        contactos:
+            grid.alturaNatural ? _ContactosSobreLaColumna.de(context) : null,
         // T-106: dentro del zoom el ancho es el de la vista lógica. A 300 % la
         // rejilla queda a la vista, sin un lienzo en blanco tan ancho como la
         // pantalla, y el margen de 16 dp se compensa para no ampliarse. En la

@@ -43,6 +43,7 @@ import '../widgets/aviso_del_listado.dart';
 import '../widgets/aviso_del_cierre.dart';
 import '../widgets/aviso_del_plan.dart';
 import '../widgets/avisos_del_viaje.dart';
+import '../widgets/aviso_de_la_desactivacion.dart';
 import '../widgets/dialogo_agregar_plan.dart';
 import '../widgets/navegacion_del_viaje.dart';
 import '../widgets/voyage_stats_view.dart';
@@ -250,22 +251,30 @@ class _VesselOverviewPageState extends ConsumerState<VesselOverviewPage> {
             child: Text('BayStream', maxLines: 2),
           ),
           centerTitle: true,
-          // El inicio solo lleva Parámetros y Nube (DESIGN.md 9.1): la
-          // carga, los recientes y los perfiles están en el cuerpo.
-          actions: [parametersButton, const SyncAppBarButton()],
-        ),
-        body: switch (ui) {
-          Leyendo(:final fileName) => _Leyendo(fileName: fileName),
-          Fallo(:final mensaje) => _Fallo(
-              mensaje: mensaje,
-              onRetry: () => _loadBaplieFile(context),
-            ),
-          _ => InicioView(
-              onPickFile: () => _loadBaplieFile(context),
-              onOpenRecent: (recent) => _openRecent(context, recent),
-            ),
-        },
-      );
+        // El inicio solo lleva Parámetros y Nube (DESIGN.md 9.1): la
+        // carga, los recientes y los perfiles están en el cuerpo.
+        actions: [parametersButton, const SyncAppBarButton()],
+      ),
+      // T-149 (D6): también en el inicio, la cuenta puede desactivarse con la
+      // sesión abierta. El cuerpo sigue ocupando lo mismo que antes.
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          switch (ui) {
+            Leyendo(:final fileName) => _Leyendo(fileName: fileName),
+            Fallo(:final mensaje) => _Fallo(
+                mensaje: mensaje,
+                onRetry: () => _loadBaplieFile(context),
+              ),
+            _ => InicioView(
+                onPickFile: () => _loadBaplieFile(context),
+                onOpenRecent: (recent) => _openRecent(context, recent),
+              ),
+          },
+          const Positioned(top: 0, left: 0, child: AvisoDeLaDesactivacion()),
+        ],
+      ),
+    );
     }
 
     final destino = ref.watch(destinoDelViajeProvider);
@@ -355,6 +364,9 @@ class _VesselOverviewPageState extends ConsumerState<VesselOverviewPage> {
         // T-143 (O-139-1): y si la oficina cierra la operación, el muelle se
         // entera sin registrar nada, y lo dice una vez.
         const AvisoDelCierre(),
+        // T-149 (D6): y si desactivan esta cuenta con la sesión abierta, se
+        // dice una vez; la sincronización ya se pausó sola.
+        const AvisoDeLaDesactivacion(),
         // Sin panel lateral a la vista, el movimiento se anuncia igual al
         // lector de pantalla (13.3, punto 5; 10.21, H3): solo el anuncio.
         if (!panelFijo && _flota == null) AnuncioDelMovimiento(voyage: voyage),
@@ -1000,6 +1012,12 @@ class _VesselOverviewPageState extends ConsumerState<VesselOverviewPage> {
       final result = await notifier
           .resolveIdentity(selection < 0 ? null : candidates[selection]);
       if (!context.mounted) return;
+      // T-150 (T147-E3-03): igual que al abrir el archivo. Una escala cerrada
+      // se dice con el diálogo legible por rol, no con un aviso de 10 s.
+      if (!result.success && result.closedOperation) {
+        await _mostrarDialogoOperacionCerrada(context);
+        return;
+      }
       if (!result.success) {
         ScaffoldMessenger.of(context).showSnackBar(avisoDelViaje(
           texto: result.errorMessage ??

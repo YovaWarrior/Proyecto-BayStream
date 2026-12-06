@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/design/design.dart';
@@ -118,6 +120,39 @@ class PellizcoDelPlanoNotifier extends Notifier<bool> {
   void empezar() => state = true;
 
   void terminar() => state = false;
+}
+
+/// Cuántos contactos de la pantalla están puestos sobre la caja del plano en
+/// la oficina (T-151, `DESIGN.md` 14.1 y 16.2). Con dos o más, la columna que
+/// desplaza la rejilla queda con `NeverScrollableScrollPhysics`, como con el
+/// pellizco del touchpad: el plano amplía con los dos dedos y la columna no
+/// se mueve con el último de ellos. Lo enciende y lo apaga `PlanZoomViewport`,
+/// que desde la columna de arriba ve todos los contactos del plano, también
+/// los que la columna tomó. Vuelve a 0 cuando no queda ninguno.
+final contactosDelPlanoProvider =
+    NotifierProvider<ContactosDelPlanoNotifier, int>(
+        ContactosDelPlanoNotifier.new);
+
+class ContactosDelPlanoNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  /// Cuántos siguen puestos; no avisa si no cambió.
+  void fijar(int conteo) {
+    if (conteo == state) return;
+    state = conteo;
+  }
+
+  /// Lo deja en 0 en cuanto termine de armarse el árbol. Es para el `dispose`
+  /// del lienzo del plano (cambiar de viaje, o el tamaño que cruza los
+  /// 600 dp a media seña): allí corre con el árbol a medio armar y Riverpod no
+  /// deja tocar un proveedor. Si para entonces el contenedor ya se fue, no hay
+  /// a quién avisar.
+  void soltarAlTerminarElArbol() {
+    scheduleMicrotask(() {
+      if (ref.mounted) fijar(0);
+    });
+  }
 }
 
 /// El contenedor cuyo detalle se ve en el panel lateral de la oficina

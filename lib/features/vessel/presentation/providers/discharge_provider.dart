@@ -9,6 +9,7 @@ import '../../domain/services/repeated_containers.dart';
 import '../formatters/operation_text.dart';
 import '../formatters/vessel_error_message.dart';
 import 'movement_log_provider.dart';
+import 'sync_providers.dart';
 import 'vessel_providers.dart';
 
 /// T-75 · Quién registra sin cuenta: el modo de un solo dispositivo. Desde
@@ -80,9 +81,17 @@ final dischargeProgressProvider = StreamProvider.autoDispose
 /// mensaje del error; solo con el registrado la pantalla dice «registrado».
 /// Recibe el repositorio y el autor, no el `ref`, para que el «Deshacer» de
 /// un aviso funcione aunque la pestaña del plano ya no esté en pantalla.
+///
+/// T-150 (T147-E3-01) · [contenedor] es el de la app cuando la llamada nace de
+/// un aviso o puede seguir viva después de cerrar la hoja. Con él se mira
+/// también el cierre que el motor ya conoce (`SyncStatus.closed`), que puede
+/// llegar antes de que la bitácora guarde el cierre, o aunque ese guardado
+/// falle (T-143, corrección 2). Solo se consulta si esos proveedores ya
+/// están vivos: esta función no despierta repositorios.
 Future<({MovementRecord? record, String? error})> appendMovement(
     MovementLogRepository repository, MovementDraft draft,
-    MovementAuthor author) async {
+    MovementAuthor author,
+    {ProviderContainer? contenedor}) async {
   try {
     // T-147, entrega 3 (O-147-13; 10.176, D2): si este equipo ya sabe que la
     // operación está cerrada en la bitácora local, no se anexa ningún
@@ -94,7 +103,7 @@ Future<({MovementRecord? record, String? error})> appendMovement(
     } catch (_) {
       operation = null;
     }
-    if (operation?.closed == true) {
+    if (operation?.closed == true || _cerradaParaElMotor(contenedor)) {
       return (record: null, error: closedOperationReadOnlyMessage);
     }
     return (await repository.append(draft, author)).fold(
@@ -108,13 +117,29 @@ Future<({MovementRecord? record, String? error})> appendMovement(
   }
 }
 
+/// T-150 (T147-E3-01) · El cierre que el motor ya conoce, para
+/// [appendMovement]: cierto si la operación activa está cerrada en lo que el
+/// motor tiene en memoria. Sin [contenedor], o sin esos proveedores vivos
+/// todavía, no hay nada que saber y devuelve falso.
+bool _cerradaParaElMotor(ProviderContainer? contenedor) {
+  if (contenedor == null ||
+      !contenedor.exists(activeOperationProvider) ||
+      !contenedor.exists(syncStatusProvider)) {
+    return false;
+  }
+  return isOperationClosed(contenedor.read(activeOperationProvider).value,
+      contenedor.read(syncStatusProvider).value);
+}
+
 /// Deshace un movimiento con `annul`, nunca borrando (T-72).
 Future<String?> annulMovement(MovementLogRepository repository,
-    Movement movement, String reason, MovementAuthor author) async {
+    Movement movement, String reason, MovementAuthor author,
+    {ProviderContainer? contenedor}) async {
   final result = await appendMovement(
       repository,
       MovementDraft.annul(movement.operationId, movement.id, reason,
           target: movement.target),
-      author);
+      author,
+      contenedor: contenedor);
   return result.error;
 }
