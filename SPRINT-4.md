@@ -5802,4 +5802,17 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 
 **El piso de `sprint-4` sube a 2722.** Con Bloque 2 (T-115 + T-149 / RF-035), T-150 y T-151 aceptados, queda el camino despejado para publicar `docs/T149-firestore.rules.propuesta` en Firebase Console (con `admin: true` en el UID de Carlos) y abrir la candidata **`1.0.5+14`**.
 
-La siguiente decisión es la **10.191**.
+### 10.191 · Reglas unificadas T-149 publicadas en producción y candidata `1.0.5+14` lista para distribución (`97127bd`) (6-dic)
+
+**Prerrequisito de producción cumplido hoy (6-dic) en `baystream-app`:**
+- **Reglas publicadas y cotejadas:** Carlos publicó `docs/T149-firestore.rules.propuesta` en Firebase Console (`baystream-app`, 13:37) y cotejó lo publicado contra el archivo versionado por SHA-256 (LF y normalizado): **`4BBCBD282F43D4AA92F6156CE019CC17967E3C5E75A7CC471B7933EB93FD44A3`** (coincidencia exacta; compatible con la `1.0.4` en vivo).
+- **Bootstrap único de administrador:** agregado el campo booleano `admin: true` al documento `authorized/{uid}` de oficina de Carlos (`role: "office"`, `active: true`).
+
+**Candidata `1.0.5+14` entregada por GLM y revisada (`97127bd`, sobre `dac9070`, piso `2722`):**
+- **Alcance exacto (2 rutas):** `pubspec.yaml` (`version: 1.0.5+14`, `msix_version: 1.0.5.0`; `pubspec.lock` intacto) y `docs/piloto/PUBLICACION-1.0.5.md`. Sin cambios de código posteriores a `c8320eb`.
+- **Lista de publicación (`docs/piloto/PUBLICACION-1.0.5.md`):** incluye paso `0.4` con reglas unificadas T-149 (`4BBCBD28…`) y bootstrap `admin: true`, guardia de mezcla desde `c8320eb` exigiendo los 4 informes de GLM (`t115/entrega1`, `t149/entrega2`, `t150`, `t151`), nota de `-Version` en `tool/t93_msix.ps1` corregida por `O-128-1` (`1.0.5.0` desde `pubspec.yaml`), y prueba corta con T-115, T-149 / RF-035 y la validación táctil pendiente de T-151 en el Honor acostado (`915×412`).
+- **Validaciones comprobadas en `build/candidata-1.0.5/`:** `Get-MsixVersionDelPubspec` = **`1.0.5.0`**, 13 bloques PowerShell de la lista con `0` errores de sintaxis AST, `flutter analyze --no-pub` en **`No issues found!`**, suite completa **`+2722: All tests passed!`** (0 omitidas) y `test/t93_msix_config_test.dart` en `+6` tanto en carpeta como en copia limpia sin `build/`.
+
+**Lo que sigue:** ejecutar `docs/piloto/PUBLICACION-1.0.5.md` desde la mezcla a `master` (paso `0.4` ya completado) para compilar y publicar el mismo día **Android (`1.0.5 (14)` en Play Console · Prueba interna)**, **Windows (MSIX `1.0.5.0` + Asistente)** y **Web (`Firebase Hosting`)**, y cerrar con la prueba corta en laptop, iPhone y Honor (incluido el pellizco táctil en horizontal `915×412` de T-151).
+
+La siguiente decisión es la **10.192**.
