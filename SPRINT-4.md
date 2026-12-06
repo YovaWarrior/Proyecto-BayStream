@@ -5832,3 +5832,16 @@ El prompt está en el documento del proyecto `BayStream_T120_e2c1_aceptada_22nov
 **Lo que queda en disco sin borrar:** `C:\Proyectos\baystream-publicaciones\build-1.0.4` (rollback de MSIX y Web `1.0.4`), `C:\Proyectos\respaldo-almacen-20261206-1422` y el paquete repartible del asistente en `C:\Users\Public\BayStream-1.0.5`.
 
 La siguiente decisión es la **10.193**.
+### 10.193 · Apertura de Bloque 3 · Calidad (T-152, T-153 y T-154); arranca T-152 Fase 1 con GLM (6-dic)
+
+**Con 1.0.5 (14) publicada y Bloques 1 y 2 cerrados (10.192), Carlos abre el Bloque 3 · Calidad** en tres cortes secuenciales para aislar riesgos de arquitectura, rendimiento y actualización de SDK:
+1. **T-152 · Arquitectura, censos y red de depuración Android:**
+   - **RNF-005:** corregir las violaciones de capas medidas por 	ool/t99_capas.dart y elevar la documentación medida por 	ool/t99_documentacion.dart;
+   - **O-143-2:** poner al día el censo de cadenas de 	ool/t112_censos.py (rezagado desde T-117);
+   - **O-134-2:** habilitar red local *cleartext* exclusivamente en ndroid/app/src/debug/ para que el banco de pruebas en emulador Android alcance el emulador de Firebase sin afectar compilaciones Release.
+2. **T-153 · Rendimiento y escala (RNF-001 y RNF-007):** optimización de memoria (Lista, tablero y teléfono) y mediciones con buques sintéticos de 5 000 a 10 000 contenedores.
+3. **T-154 · Plataforma (O-136-1):** actualización de Flutter (parche BoringSSL/TLS desde 3.38.9) con validación completa en los tres clientes.
+
+**Lo que sigue:** GLM ejecuta la **Fase 1 de T-152** (diagnóstico y propuesta en docs/T152-RESULTADOS.md, sin tocar código) sobre la base c6f0ea (piso 2722).
+
+La siguiente decisión es la **10.194**.
