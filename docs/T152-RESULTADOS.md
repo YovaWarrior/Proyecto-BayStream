@@ -30,6 +30,8 @@ sin cifrar solo en debug de Android)
 - **Para decidir:** D1 a D17, en la sección 5. Cada una trae mi recomendación.
 - **Fase 2 (7-dic):** ya está hecha, con D1 a D17 tomadas en (a) (10.194). El resultado está en la
   segunda parte, desde la sección 6. Esta primera parte queda como se escribió el 6-dic.
+- **Fase 2 bis (7-dic):** también hecha, con la decisión `10.195`. El cierre de los 23 mensajes está
+  en la tercera parte, desde la sección 17. Las dos primeras quedan como se escribieron.
 
 ---
 
@@ -1441,6 +1443,9 @@ git push
 | 7 | 16 controles con color por variable, heredados de T-114 (10.3) | anotado |
 | 8 | Al menos 24 claves de `ValueKey` contadas como visibles desde antes de T-117 (10.6) | anotado |
 
+**Actualizado en la Fase 2 bis (7-dic):** el punto 1 quedó cerrado con la decisión `10.195`. La
+lista al día está en la sección 24.
+
 ---
 
 ## 16. Mensaje para Yov
@@ -1476,5 +1481,371 @@ Incidencias: corrí una vez `git status --porcelain` por error en el paso de cap
 `index.lock`); siete agentes auxiliares cayeron por el límite de uso y seguí a mano; `pub get`
 corrió una vez dentro de la compilación de `release`, sin tocar `pubspec`. Detalles en la sección 14
 del informe.
+```
+
+---
+
+# T-152 · Fase 2 bis · Cierre de los 23 mensajes del censo
+
+**O-143-2** (censo de cadenas de T-112) · RNF-006 (mensajes con causa y acción)
+
+- **Fecha:** 7-dic de 2026. **Punta:** `f624406`, la decisión `10.195`: aplicar la sección 10.5 tal
+  cual. No hay commits: los hace Carlos con el bloque de la sección 22.
+- **Qué es:** los 15 mensajes de A con el texto propuesto, los 8 de B y C declarados en la tabla del
+  censo y las cuatro comprobaciones de siempre, repetidas sobre el árbol final.
+- **Qué no cambia:** ningún texto de la app fuera de esos 15, y ninguno de los 8 declarados;
+  `pubspec.yaml`, `pubspec.lock`, `lib/main.dart`, `lib/latency_test_screen.dart`,
+  `lib/c3_reconciliation_screen.dart`, `analysis_options.yaml`,
+  `docs/T149-firestore.rules.propuesta` ni `.claude/settings.local.json`. Huellas antes y después:
+  `pubspec.lock` `b035f52c…`, `pubspec.yaml` `40ad8d61…`, idénticas.
+- **Cómo leerlo:** como las fases anteriores (medido, leído, deducido). Todo lo **medido** está en
+  `%TEMP%\t152-f2bis\`.
+
+**En cuatro líneas:**
+
+- **Censo:** de código 1 a **código 0**. Mensajes: **318 con causa y acción explícitas (97.5 %) y 8
+  declarados: 326 de 326**. Lo demás no se movió.
+- **Textos:** 15 mensajes reescritos con la redacción de 10.5, en 11 archivos de `lib/`. Cuatro
+  aserciones de tres pruebas cambian su texto esperado; ninguna pierde fuerza.
+- **Instrumento:** la tabla declara a los 8 con su clase y su motivo, como las exclusiones de
+  Material 3. Nada de T-98 (`tool/t98c_*.py`) se toca.
+- **Validación:** capas con 0 violaciones; `flutter analyze --no-pub` limpio; `flutter test`
+  **2724 passed, 0 failed, 0 skipped**, en una sola corrida.
+
+---
+
+## 17. Resultado
+
+| Medida | Fase 2 | Hoy |
+|---|---|---|
+| Código de salida del censo | 1 | **0** |
+| Mensajes con causa y acción explícitas | 303 de 326 (92.9 %) | **318 de 326 (97.5 %)** |
+| Declarados, con su clase y su motivo | 0 | **8** (2 con la acción en pantalla, 6 de estado) |
+| **Cubiertos (explícitas y declarados)** | 303 de 326 | **326 de 326** |
+| Dicen la causa | 324 | 326 |
+| Dicen la acción | 304 | 318 |
+| Capas | 0 violaciones | 0 violaciones |
+| `flutter analyze --no-pub` | limpio | limpio |
+| `flutter test` | 2724 passed | 2724 passed |
+
+Los que no dicen la acción, o la dicen implícita, son hoy exactamente los 8 declarados: en el
+resumen, la lista `sin_causa_o_accion` y la lista `ids_declarados` traen los mismos identificadores.
+
+**Por grupo, lo nuevo desde T-117.** Los 217 de T-112 siguen en 217 de 217.
+
+| Grupo | Mensajes | Explícitas en la Fase 2 | Explícitas hoy | Declarados | Cubiertos |
+|---|---:|---:|---:|---:|---:|
+| Administrar cuentas: la nube (T-149) | 14 | 13 | 14 | 0 | 14 |
+| Administrar cuentas: la pantalla y el aviso de la cuenta | 7 | 4 | 7 | 0 | 7 |
+| Cuentas autorizadas: el formulario | 6 | 5 | 6 | 0 | 6 |
+| Colores de puerto (T-115 y T-144) | 18 | 17 | 18 | 0 | 18 |
+| Publicar, reemplazar y agregar: la nube | 12 | 12 | 12 | 0 | 12 |
+| Publicar, reemplazar y agregar: lo que decide este equipo | 8 | 7 | 8 | 0 | 8 |
+| Agregar un plan: la banda y el diálogo (T-130) | 5 | 4 | 5 | 0 | 5 |
+| Matrícula repetida en más de una celda (T-147) | 4 | 4 | 4 | 0 | 4 |
+| Avisos de lectura del BAPLIE, los nuevos | 4 | 3 | 4 | 0 | 4 |
+| BAPLIE de salida, los nuevos (T-132 y T-147) | 15 | 8 | 13 | 2 | 15 |
+| Listado de la agencia, los nuevos | 13 | 8 | 9 | 4 | 13 |
+| La operación cerrada (T-143 y T-147) | 3 | 1 | 1 | 2 | 3 |
+| **Total nuevos** | **109** | **86** | **101** | **8** | **109** |
+
+**Lo que no se movió, medido renglón por renglón contra el censo de la Fase 2** (18.2): 8476
+cadenas, 2646 visibles (2517 en español y 129 sin idioma), (a) y (b) en 100 % en las cuatro
+lecturas, 0 cadenas sin decisión, 248 anclas de idioma vivas y 0 muertas, Material 3 con 303
+controles incluidos y 18 excluidos, 0 colores fijos y 0 controles sin pantalla, 39 envolturas y
+M117 retirado con su motivo.
+
+---
+
+## 18. Grupo A: los 15 textos
+
+### 18.1 Qué se hizo
+
+Cada texto con la redacción de la tabla de 10.5. Donde esa tabla corta con «…», la frase completa
+de la T8 del censo de la Fase 2, que es la que 10.5 manda leer. Dos aplicaciones que conviene que
+sepan:
+
+- **M276.** La propuesta parte el texto en «sigue abierta» y cambia el resto. La regla («solo se
+  empieza otra cuando la oficina la cierra») queda dicha como acción: «Espera a que la oficina la
+  cierre para empezar otra». Si quieren conservar también la regla, es una línea.
+- **M309.** La propuesta está escrita para el plural («que los incluye»). La variante de un solo
+  lleno dice «que lo incluye», para que concuerde.
+
+| # | Archivo:línea | Antes | Hoy |
+|---|---|---|---|
+| M225 | `firestore_account_admin_repository.dart:344` | La cuenta no tiene UID con qué guardarla. | La cuenta no tiene UID con qué guardarla: es un error interno de la aplicación. Inténtalo de nuevo y, si se repite, reinicia la aplicación. |
+| M235 | `account_admin_page.dart:277` | …hasta que el responsable la reactive. | …hasta que el responsable la reactive. Pídele al responsable que la reactive. |
+| M236 | `account_admin_page.dart:280` | …le quitó el rol. Se cerró la administración de cuentas. | …le quitó el rol. Se cerró la administración de cuentas; para recuperarlo, pídeselo a otro administrador. |
+| M239 | `aviso_de_la_desactivacion.dart:11` | …hasta que el responsable la reactive. | …hasta que el responsable la reactive. Pídele al responsable que la reactive. |
+| M243 | `authorized_account.dart:110` | …quién registró cada movimiento. | …quién registró cada movimiento. Escríbelo. |
+| M263 | `port_colors_section.dart:163` | …se usa la tabla local hasta recuperar la conexión. | …se usa la tabla local. Si tienes red, revisa que tu cuenta sea de oficina autorizada e inténtalo de nuevo. |
+| M276 | `operation_sources.dart:157` | …sigue abierta: solo se empieza otra cuando la oficina la cierra. | …sigue abierta. Espera a que la oficina la cierre para empezar otra. |
+| M288 | `dialogo_agregar_plan.dart:58` | …es el viaje {m}. | …es el viaje {m}. Confirma solo si es la escala y el viaje correctos. |
+| M295 | `voyage_summary_card.dart:391` | …el vacío de cada una se asigna al cargar. | …el vacío de cada una se asigna al cargar. Revisa esas celdas con quien hizo el plan. |
+| M298 | `departure_baplie_writer.dart:247` | Elige el dato válido en cada discrepancia antes de guardar el BAPLIE de salida. | Hay discrepancias sin resolver. Elige el dato válido en cada una antes de guardar el BAPLIE de salida. |
+| M301 | `departure_baplie_writer.dart:489` | …el destino final no se escribió. | …el destino final no se escribió. Corrige el POD en el listado y vuelve a importarlo. |
+| M304 | `departure_baplie_writer.dart:588` | …Se conserva el DGS completo del plan. | …Se conserva el DGS completo del plan; verifica la declaración de peligrosas con la agencia. |
+| M309 | `departure_baplie_page.dart:153` | …porque no tienen fila en el listado: {cuáles}. | …porque no tienen fila en el listado: {cuáles}. Importa el listado de la agencia que los incluye. |
+| M311 | `departure_baplie_page.dart:214` | La operación no tiene un listado de la agencia. | La operación no tiene un listado de la agencia: impórtalo desde «Listado de la agencia» para ver qué filas no cargaron. |
+| M322 | `loading_controls.dart:53` | {contenedor} espera el listado de la agencia. | {contenedor} espera el listado de la agencia: impórtalo para cargarlo. |
+
+Las líneas son las de hoy. Tres difieren de la tabla de 10.5 porque los textos de arriba sumaron
+líneas (M304 y M311) o porque el censo ancla el mensaje en su rótulo y el texto está más abajo
+(M295: ancla en la 331, texto en la 391).
+
+### 18.2 Cómo se comprobó
+
+**Medido**, con un script aparte que vive solo en `%TEMP%\t152-f2bis\verifica.py` (99
+comprobaciones, 0 fallos):
+
+- **La redacción es la aprobada.** Cada frase nueva está en el código (con las piezas del literal
+  pegadas, como las une Dart) y en la tabla del censo.
+- **De la vieja no queda nada.** Los restos del texto anterior no siguen en el archivo. Y el
+  control al revés: esos mismos restos sí están en `HEAD` (15 de 15) y las frases nuevas no están
+  (ninguna). Así se prueba que la comprobación distingue.
+- **No cambió nada más.** Del censo de la Fase 2 al de hoy cambian exactamente 16 cadenas, las de
+  esos 15 mensajes (M309 tiene dos variantes), en los 11 archivos de `lib/`. Las otras 8460 son
+  iguales en regla, visibilidad, canal e idioma; las 13 nuevas visibles están en español.
+- **La tabla también.** Las únicas filas de mensajes que cambian son las 23 de 10.195. 18 mensajes
+  y 52 controles bajan de línea por las ediciones, y solo en archivos tocados.
+
+### 18.3 Las pruebas
+
+Busqué los textos viejos en `test/` e `integration_test/` con dos barridos (la frase exacta y
+fragmentos sueltos). Solo cuatro aserciones comparan la cadena completa. Cambian su texto esperado
+y nada más:
+
+| Prueba | Mensaje | Qué cambia |
+|---|---|---|
+| `test/t149_account_admin_test.dart` (dos aserciones) | M236 y M235 | `find.text(…)` con el texto nuevo |
+| `test/t130_plan_pantallas_test.dart` | M288 | `find.text(…)` con el texto nuevo |
+| `test/t147e2_salida_test.dart` | M301 | `contains(…)` del aviso, ahora con la acción |
+
+Las demás pruebas que tocan estos textos siguen tal cual y siguen pasando: comparan por la constante
+`textoDeLaDesactivacion`, por clave o por un fragmento que no cambió (`test/t147_lector_test.dart`,
+`test/t132_departure_fidelity_test.dart`, `test/t122c2_vacio_con_numero_test.dart` y dos `contains`
+de `t149`). No se agregó ni se quitó ninguna prueba: la suite sigue en 2724.
+
+---
+
+## 19. Grupos B y C: los 8 declarados
+
+Un aviso se declara en su fila de la tabla con dos cosas: su **clase** (`declarado=`) y su
+**motivo** (la columna `arreglo`, que antes decía qué faltaba). El censo lo cuenta como cubierto, lo
+lista en la T8 con su clase y su motivo, y no le exige arreglo. Declararlo no cambia su texto: los 8
+dicen hoy lo mismo que en la Fase 2 (medido). Las dos clases:
+
+- **Aviso con la acción en pantalla.** La acción se lee en la misma pantalla, al lado del aviso;
+  repetirla sería decirlo dos veces.
+- **Aviso de estado sin acción propia.** Dice lo que pasó o lo que la app hizo; no hay nada que
+  hacer.
+
+| # | Dónde | Clase | Motivo escrito |
+|---|---|---|---|
+| M306 | `departure_baplie_writer.dart:665` | acción en pantalla | La fila solo enfrenta los dos datos; la acción está en el encabezado de la misma lista («Elige el dato válido para cada contenedor. No se puede guardar hasta resolver todas las discrepancias.») y en sus botones de elección. Con las dos filas de mercancías peligrosas. |
+| M312 | `export_list_import_page.dart:122` | acción en pantalla | El encabezado dice que no se importó; la acción viene en cada conflicto que lista («…corrige uno con el lápiz o quita el «también llena» que sobra»). |
+| M302 | `departure_baplie_writer.dart:503` | estado | Dice qué dato mandó en el destino final (el del listado, D6 de T-132) y cuál decía el plan; no hay nada que hacer. |
+| M315 | `export_list_import_page.dart:436` | estado | Dice lo que la app hizo con la equivalencia guardada en este dispositivo (no la usó) y por qué; la ficha donde aparece es la de la equivalencia que se aplicó, con su botón para corregirla. |
+| M316 | `export_list_import_page.dart:853` | estado | Cuenta las canceladas del listado que no afectan a esta escala: el plan no carga ninguna y no hay nada que hacer. Su hermana, la de las que el plan sí carga, trae la acción. |
+| M318 | `export_list_import_page.dart:960` | estado | Dice el efecto del listado nuevo sobre lo ya registrado, que no se pierde ni cambia (lo dice el encabezado de la tarjeta); no hay nada que hacer. |
+| M326 | `aviso_del_cierre.dart:12` | estado | Avisa de un hecho de la oficina y de su consecuencia: la operación queda de consulta, y la píldora y «Nube y cuenta» la dicen cerrada; en esta pantalla no hay nada que hacer. |
+| M327 | `sync_status_chip.dart:42` | estado | Cuenta lo que la nube rechazó y por qué: con la operación cerrada, registrar de nuevo se rechaza otra vez; no hay nada que hacer. |
+
+Cada motivo se leyó en el código de esa pantalla; no se supuso. **Si más adelante se quiere que
+alguno diga la acción**, basta con quitar su `declarado=` y cambiar el texto: el censo vuelve a
+exigírselo y, si no lo dice, sale con código 1.
+
+---
+
+## 20. Qué cambió en el instrumento
+
+**`tool/t112_mensajes.py` (la tabla).**
+
+- `m()` recibe `declarado=`: la clase del aviso, `EN_PANTALLA` o `DE_ESTADO`. Dos guardas en la
+  misma función: no se declara un mensaje que ya dice la causa y la acción (se contaría dos veces),
+  ni con una clase que no sea esas dos. El censo se detiene si pasa.
+- Los 8 declarados conservan su juicio (`accion='no'` o `'impl.'`) y su texto; `arreglo` trae su
+  motivo. Desaparece `NO_HAY_ACCION`, el genérico de «decisión de producto».
+- Los 15 de A pasan a causa y acción «sí», sin `arreglo`, con su texto nuevo y el fragmento que los
+  ubica.
+
+**`tool/t112_censos.py`.**
+
+- Métricas nuevas: `declarados`, `declarados_por_clase` y `cubiertos` (explícitas más declarados).
+- La comprobación de cierre se llama ahora «mensajes sin causa o sin acción explícitas **y sin
+  declarar**». Las otras tres no cambian.
+- T6 gana tres renglones (las dos clases de declarados y los cubiertos). T8 ya no es la lista de
+  pendientes: trae a los declarados con su clase y su motivo, y una sección «sin declarar» solo si
+  queda alguno (hoy no queda).
+- `mensajes.csv` gana la columna `declarado`. En `resumen.json`, `declarados` es el conteo; los
+  identificadores van en `ids_declarados`; `sin_causa_o_accion_sin_declarar` es lo que impide cerrar
+  en verde.
+
+**No se tocan** los módulos de T-98 (`tool/t98c_*.py`). La invocación es la de siempre, sin
+`-X utf8`:
+
+```
+python -I tool/t112_censos.py . %TEMP%\t152-f2bis\censo --antes %TEMP%\t152-f2bis\head
+```
+
+`--antes` es el `lib/` de `5406e20`, exportado de nuevo para esta fase con `git archive` (155
+archivos).
+
+---
+
+## 21. Validación final
+
+Todo sobre el árbol final (7-dic, 23:38 a 23:41), con un comando de Dart o Flutter a la vez.
+Evidencia en `%TEMP%\t152-f2bis\`: `censo\`, `censo-salida.txt`, `capas-2\` y
+`validacion\*-final.txt`.
+
+| Verificación | Resultado |
+|---|---|
+| `python -I tool/t112_censos.py . … --antes …` (sin `-X utf8`) | **rc 0**; 7 archivos y `huellas.json`; 318 explícitas + 8 declaradas = 326 |
+| Verificación aparte del censo (`verifica.py`) | 99 comprobaciones, 0 fallos (18.2) |
+| `dart tool/t99_capas.dart . …` | 225 archivos, **0 violaciones**, rc 0 |
+| `flutter analyze --no-pub` | `No issues found! (ran in 5.8s)`, rc 0 |
+| `flutter test` (una sola corrida) | **2724 passed, 0 failed, 0 skipped**, `All tests passed!`, 2:19, rc 0 |
+| `// ignore:` añadidos en `lib`, `test` y `tool` | 0 |
+| `SnackBar(` añadidos en `lib` | 0 |
+| `pubspec.lock` y `pubspec.yaml` | idénticos (huellas de la cabecera) |
+
+**Por qué hay dos corridas de la suite.** La primera (23:34, 2724 passed) sirvió de ensayo: al
+revisar el diff después encontré dos detalles de formato míos en `dialogo_agregar_plan.dart` (una
+línea de 82 columnas y un `key:` con dos espacios menos que en `HEAD`), los corregí y repetí la
+secuencia completa. La que vale es la segunda, sobre el árbol que queda (23.2).
+
+**Lo que esto no demuestra.** Los 15 textos no se vieron en un dispositivo: se probaron por las
+pruebas que los dibujan y por la comparación con la redacción aprobada.
+
+---
+
+## 22. Archivos y bloque de Git
+
+**17 rutas**, en dos commits. `pubspec.yaml` y `pubspec.lock` no cambian.
+
+| Commit | Rutas | Qué lleva |
+|---|---:|---|
+| 1 · Mensajes y censo | 16 | 11 archivos de `lib/`, 3 de `test/` y los 2 del censo (`tool/t112_censos.py`, `tool/t112_mensajes.py`) |
+| 2 · Informe | 1 | `docs/T152-RESULTADOS.md` |
+
+Los textos y el censo van en el mismo commit a propósito. La tabla ubica cada mensaje por un
+fragmento de su código, y esos fragmentos cambian con los 15 textos: partidos en dos commits, el
+censo quedaría roto entre uno y otro («Fragmento no encontrado»). Además `tool/t112_censos.py` lee
+la columna `declarado` que ahora escribe `tool/t112_mensajes.py`.
+
+**No entran en ningún commit**, aunque `git` los muestre: `docs/entrega-7nov/**` y `docs/t117/**`
+(material tuyo que no toqué); ni `test/t114_fase3_correccion_test.dart` ni los tres
+`windows/flutter/generated_*`, que al empezar la sesión la foto del árbol mostraba como modificados
+sin cambio de contenido (23.5).
+
+```bash
+# cierre de los 23 mensajes del censo: 15 reescritos y 8 declarados
+git add -- lib/features/vessel/data/repositories/firestore_account_admin_repository.dart
+git add -- lib/features/vessel/domain/entities/authorized_account.dart
+git add -- lib/features/vessel/domain/services/departure_baplie_writer.dart
+git add -- lib/features/vessel/domain/services/operation_sources.dart
+git add -- lib/features/vessel/presentation/pages/account_admin_page.dart
+git add -- lib/features/vessel/presentation/pages/departure_baplie_page.dart
+git add -- lib/features/vessel/presentation/widgets/aviso_de_la_desactivacion.dart
+git add -- lib/features/vessel/presentation/widgets/dialogo_agregar_plan.dart
+git add -- lib/features/vessel/presentation/widgets/loading_controls.dart
+git add -- lib/features/vessel/presentation/widgets/port_colors_section.dart
+git add -- lib/features/vessel/presentation/widgets/voyage_summary_card.dart
+git add -- test/t130_plan_pantallas_test.dart
+git add -- test/t147e2_salida_test.dart
+git add -- test/t149_account_admin_test.dart
+git add -- tool/t112_mensajes.py
+git add -- tool/t112_censos.py
+git commit -m "Sprint 4: T-152 fase 2 bis, cierre de los 23 mensajes del censo: 15 reescritos y 8 declarados"
+
+# informe de resultados
+git add -- docs/T152-RESULTADOS.md
+git commit -m "Sprint 4: T-152 fase 2 bis, informe de resultados"
+
+git push
+```
+
+---
+
+## 23. Incidencias y avisos
+
+1. **Una palabra que se me cayó.** Al partir M225 en líneas quedó «si repite» en vez de «si **se**
+   repite». Lo pilló la comprobación de 18.2 contra la redacción aprobada, antes de la primera
+   corrida de la suite. Corregido.
+2. **Dos detalles de formato míos**, encontrados al revisar el diff después de la primera corrida
+   de la suite: en `dialogo_agregar_plan.dart`, una línea de 82 columnas (el archivo no pasaba de
+   79) y un `key:` que quedó con dos espacios menos que en `HEAD`. Corregidos, y la validación se
+   repitió completa (21).
+3. **Errores míos que pillé antes de medir:** texto basura que se coló al final de un reemplazo en
+   `tool/t112_censos.py` (lo leí y lo quité), y en `resumen.json` la lista de identificadores pisaba
+   al conteo con la misma clave `declarados` (lo pilló la verificación aparte; hoy la lista es
+   `ids_declarados`).
+4. **Git.** No corrido `git status`. Solo consultas de lectura con `GIT_OPTIONAL_LOCKS=0`:
+   `git diff`, `git log`, `git show`, `git ls-files` y `git archive` (para sacar a `%TEMP%` el
+   `lib/` de `5406e20`).
+5. **Cuatro archivos modificados que no son de esta fase.** Al empezar la sesión, la foto del árbol
+   mostraba `test/t114_fase3_correccion_test.dart` y los tres `windows/flutter/generated_*` como
+   modificados. `git diff --numstat` no les encuentra cambio de contenido y su fecha de modificación
+   es de octubre. No los toqué; no van en el bloque.
+6. **La documentación (92.84 %) no se midió de nuevo.** No cambió ningún miembro público ni ningún
+   `///` de dominio ni de datos. El único comentario que toqué es el de `textoDeLaDesactivacion`
+   (presentación), y sigue documentando a su constante.
+7. **Los scripts de captura web de T-122** (`tool/t122_c1_captura_web.py` y
+   `tool/t122_c2_captura_web.py`) esperan dos fragmentos de los textos que cambiaron («porque no
+   tiene fila en el listado», «espera el listado de la agencia»). Los dos siguen en el texto nuevo
+   (leído). No los corrí.
+8. **El instrumento de capas no reutiliza una carpeta de salida.** La corrida definitiva está en
+   `%TEMP%\t152-f2bis\capas-2\`.
+9. **Finales de línea**, como en la Fase 2: Git avisa que varios archivos que toqué están en LF y
+   pasarán a CRLF la próxima vez que los toque; el diff solo muestra contenido.
+10. **Flutter avisó de una versión nueva disponible.** No actualicé nada.
+11. **La conexión con la API se cortó** a mitad de la sesión, con la verificación de los 15 ya en
+    verde. Se retomó desde ahí; el árbol no cambió durante el corte.
+
+---
+
+## 24. Lo que queda abierto
+
+El punto 1 de la sección 15 quedó cerrado con la decisión `10.195` y esta fase. Lo que sigue:
+
+| # | Qué | De quién |
+|---|---|---|
+| 1 | Ver los 15 textos en pantalla en la próxima aceptación; en especial M276, donde la regla quedó dicha como acción (18.1) | Carlos y Yov |
+| 2 | Prueba de campo: el banco en el emulador con `T79_HOST=10.0.2.2` (11.4) | Carlos |
+| 3 | Revisión de sustancia de una muestra de 40 comentarios de la documentación (sección 4.3) | Yov |
+| 4 | Regla de proceso: repetir los instrumentos en cada aceptación que toque `lib/` (D7) | Yov |
+| 5 | Versión y número de la candidata que lleva todo T-152 (D17) | Yov |
+| 6 | `lib/c3_reconciliation_screen.dart`: excepción conocida (D4) | anotada |
+| 7 | 16 controles con color por variable, heredados de T-114 (10.3) | anotado |
+| 8 | Al menos 24 claves de `ValueKey` contadas como visibles desde antes de T-117 (10.6) | anotado |
+
+---
+
+## 25. Mensaje para Yov
+
+```text
+Yov: T-152 Fase 2 bis quedó implementada y verificada, aplicando la sección 10.5 tal cual (10.195).
+Sin commits: el bloque para Carlos está en docs/T152-RESULTADOS.md, sección 22.
+
+- **Censo en verde:** sale con código 0 (en la Fase 2 salía 1 solo por estos 23 mensajes).
+  Mensajes: 318 de 326 con causa y acción explícitas (97.5 %, antes 92.9 %) y 8 declarados con su
+  clase y su motivo: 326 de 326 cubiertos. Lo demás es idéntico al censo de la Fase 2, comparado
+  renglón por renglón: idioma (a) 100 %, 0 cadenas sin decisión, 0 claves muertas, Material 3
+  limpio.
+- **Los 15 textos** de A se reescribieron con la redacción propuesta (11 archivos de lib/). Dos
+  notas: en M276 la regla quedó dicha como acción, como literalmente decía la propuesta; y el
+  singular de M309 dice «que lo incluye». Cuatro aserciones de tres pruebas cambiaron su texto
+  esperado; ninguna pierde fuerza.
+- **Los 8 de B y C** están declarados en la tabla del censo, como las exclusiones de Material 3:
+  2 «con la acción en pantalla» y 6 «de estado sin acción propia», cada uno con su motivo leído en
+  el código. Su texto no cambió.
+- **Validación final:** capas 0 violaciones; flutter analyze --no-pub limpio; flutter test 2724
+  passed, 0 failed, 0 skipped, en una sola corrida. pubspec.yaml y pubspec.lock sin cambio.
+- **Incidencias:** se me cayó una palabra en un texto (el «se» de «si se repite») y la pilló la
+  comprobación contra la redacción aprobada antes de cualquier prueba; dos detalles de formato míos
+  que corregí tras la primera corrida, con la validación repetida completa. Sin git status, sin
+  dispositivos, sin Firebase. Detalles en la sección 23 del informe.
+- **Pendiente suyo:** ver los 15 textos en pantalla en la próxima aceptación; en especial M276.
 ```
 
