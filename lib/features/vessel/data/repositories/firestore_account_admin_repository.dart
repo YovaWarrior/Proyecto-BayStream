@@ -341,7 +341,9 @@ class FirestoreAccountAdminRepository implements AccountAdminRepository {
     }
     if (account.uid.trim().isEmpty) {
       return const Left(ValidationFailure(
-          field: 'uid', message: 'La cuenta no tiene UID con qué guardarla.'));
+          field: 'uid', message: 'La cuenta no tiene UID con qué guardarla: '
+              'es un error interno de la aplicación. Inténtalo de nuevo y, si '
+              'se repite, reinicia la aplicación.'));
     }
     // Guardia anti-bloqueo del cliente, igual que `validAuthorizedUpdate`.
     final propia = account.uid == admin.uid;

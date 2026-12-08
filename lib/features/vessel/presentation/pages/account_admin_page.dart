@@ -276,9 +276,10 @@ class _AccountAdminPageState extends ConsumerState<AccountAdminPage> {
       final Operator cuenta when !cuenta.authorized =>
         'Tu cuenta está desactivada. Se cerró la administración de cuentas: lo '
             'que registres se queda solo en este equipo hasta que el '
-            'responsable la reactive.',
+            'responsable la reactive. Pídele al responsable que la reactive.',
       _ => 'Esta cuenta ya no es administradora: otro administrador le quitó '
-          'el rol. Se cerró la administración de cuentas.',
+          'el rol. Se cerró la administración de cuentas; para recuperarlo, '
+          'pídeselo a otro administrador.',
     };
     return Center(
       child: SingleChildScrollView(

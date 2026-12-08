@@ -151,10 +151,12 @@ class _DepartureBapliePageState extends ConsumerState<DepartureBapliePage> {
         Text(
             output.withoutRow.length == 1
                 ? '1 lleno va con los datos del plan de carga porque no tiene '
-                    'fila en el listado: ${output.withoutRow.single}.'
+                    'fila en el listado: ${output.withoutRow.single}. Importa el '
+                    'listado de la agencia que lo incluye.'
                 : '${output.withoutRow.length} llenos van con los datos del plan '
                     'de carga porque no tienen fila en el listado: '
-                    '${output.withoutRow.join(', ')}.',
+                    '${output.withoutRow.join(', ')}. Importa el listado de la '
+                    'agencia que los incluye.',
             key: const ValueKey('departure-without-row')),
       if (output.decisions.isNotEmpty) ...[
         const SizedBox(height: 16),
@@ -208,7 +210,9 @@ class _DepartureBapliePageState extends ConsumerState<DepartureBapliePage> {
         style: Theme.of(context).textTheme.titleMedium,
       ),
       if (data.list == null)
-        const Text('La operación no tiene un listado de la agencia.')
+        const Text(
+            'La operación no tiene un listado de la agencia: impórtalo desde '
+            '«Listado de la agencia» para ver qué filas no cargaron.')
       else if (output.notLoaded.isEmpty)
         const Text('Todas las filas del listado están a bordo en la salida.')
       else ...[

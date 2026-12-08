@@ -153,7 +153,8 @@ void main() {
       expect(
           salida.warnings,
           contains('OR 5 · ${t147Matricula(5)}: el POD «SAJ» del listado no '
-              'tiene forma de UN/LOCODE; el destino final no se escribió.'));
+              'tiene forma de UN/LOCODE; el destino final no se escribió. '
+              'Corrige el POD en el listado y vuelve a importarlo.'));
     });
 
     test('lo que sigue a bordo conserva su grupo entero, con su LOC+83', () {

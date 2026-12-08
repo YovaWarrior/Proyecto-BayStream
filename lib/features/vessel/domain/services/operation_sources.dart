@@ -154,8 +154,8 @@ class OperationSources {
     if (!closed.closed) {
       throw const ValidationFailure(
           field: 'operation',
-          message: 'La operación de esta escala sigue abierta: solo se empieza '
-              'otra cuando la oficina la cierra.');
+          message: 'La operación de esta escala sigue abierta. Espera a que la '
+              'oficina la cierre para empezar otra.');
     }
     final operation = _after(closed,
         vesselName: closed.vesselName,

@@ -13,7 +13,9 @@ Una ancla que no cae sobre ninguna cadena de hoy es una clave muerta: decides
 en silencio lo que dice la regla por omisión, así que el censo se detiene y la
 lista. También se detiene si una cadena queda sin decisión, si una visible
 queda en inglés o mixta, si un control tiene color fijo o no tiene pantalla, o
-si un mensaje no dice su causa y su acción.
+si un mensaje no dice su causa y su acción y no está declarado en la tabla
+(T-152, 10.195: aviso con la acción en pantalla o aviso de estado sin acción
+propia, cada uno con su motivo, como las exclusiones declaradas de Material 3).
 
 El resto es de T-112 y T-114: agrega las decisiones y el vocabulario que
 piden las cadenas nuevas (cada una con su motivo), cambia la tabla de mensajes
@@ -804,6 +806,12 @@ def tablas_md(ri, idioma, m3, msgs, metr):
              ['Dicen la acción (sí)', str(metr['accion'].get('sí', 0)), str(n), pct(metr['accion'].get('sí', 0))],
              ['**Causa y acción explícitas**', f"**{metr['causa_y_accion_estricto']}**", str(n),
               f"**{pct(metr['causa_y_accion_estricto'])}**"],
+             [f'Declarados: {N.EN_PANTALLA}', str(metr['declarados_por_clase'].get(N.EN_PANTALLA, 0)), str(n),
+              pct(metr['declarados_por_clase'].get(N.EN_PANTALLA, 0))],
+             [f'Declarados: {N.DE_ESTADO}', str(metr['declarados_por_clase'].get(N.DE_ESTADO, 0)), str(n),
+              pct(metr['declarados_por_clase'].get(N.DE_ESTADO, 0))],
+             ['**Cubiertos (explícitas y declarados)**', f"**{metr['cubiertos']}**", str(n),
+              f"**{pct(metr['cubiertos'])}**"],
              ['Errores de lectura de un BAPLIE que nombran el segmento', str(metr['parseo_con_segmento']),
               str(metr['parseo_edifact']),
               f"{100 * metr['parseo_con_segmento'] / metr['parseo_edifact']:.1f}" if metr['parseo_edifact'] else '—']]
@@ -820,15 +828,21 @@ def tablas_md(ri, idioma, m3, msgs, metr):
     o += tabla(['#', 'Archivo:línea', 'Texto como se ve', 'Tipo', 'Causa', 'Acción', 'Parseo', 'Segmento'], filas)
     o += ['']
 
-    o += ['## Tabla T8 · Mensajes sin causa o sin acción explícitas', '']
+    o += ['## Tabla T8 · Mensajes sin causa o sin acción explícitas: los declarados', '']
     incompletos = [f for f in msgs if f['causa'] != 'sí' or f['accion'] != 'sí']
-    if incompletos:
-        o += ['Cada uno con su juicio y lo que falta (`arreglo`): el texto que se propone, o la razón por la que no '
-              'se propone ninguno. Cambiar un texto visible es decisión de Carlos y Yov, no del censo.', '']
-        o += tabla(['#', 'Texto como se ve', 'Causa', 'Acción', 'Qué falta'],
-                   [[f['id'], f['texto'], f['causa'], f['accion'], f['arreglo']] for f in incompletos])
+    declarados = [f for f in incompletos if f['declarado']]
+    sin_declarar = [f for f in incompletos if not f['declarado']]
+    o += ['Los mensajes que no dicen la causa o la acción explícitas están declarados en la tabla (T-152, 10.195), '
+          'con su clase y su motivo, como las exclusiones de Material 3. Declararlos no cambia su texto.', '']
+    if declarados:
+        o += tabla(['#', 'Texto como se ve', 'Causa', 'Acción', 'Declarado como', 'Motivo'],
+                   [[f['id'], f['texto'], f['causa'], f['accion'], f['declarado'], f['arreglo']] for f in declarados])
     else:
         o += ['Ninguno: todos los mensajes dicen la causa y la acción explícitas.']
+    if sin_declarar:
+        o += ['', 'Sin declarar: mientras haya uno aquí, el censo no cierra en verde.', '']
+        o += tabla(['#', 'Texto como se ve', 'Causa', 'Acción', 'Qué falta'],
+                   [[f['id'], f['texto'], f['causa'], f['accion'], f['arreglo']] for f in sin_declarar])
     o += ['']
     return '\n'.join(o)
 
@@ -873,6 +887,16 @@ def main():
         if not fila.get('retirado'):
             next(vivos)['id'] = f'M{k:03d}'
     metr = C.metricas_mensajes(msgs)
+    # T-152, Fase 2 bis (10.195): los avisos declarados en la tabla cuentan como
+    # cubiertos, como las exclusiones declaradas de Material 3. Los demás
+    # mensajes tienen que decir la causa y la acción explícitas.
+    declarados = [f for f in msgs if f['declarado']]
+    sin_declarar = [f for f in msgs
+                    if (f['causa'] != 'sí' or f['accion'] != 'sí') and not f['declarado']]
+    metr = {**metr,
+            'declarados': len(declarados),
+            'declarados_por_clase': dict(collections.Counter(f['declarado'] for f in declarados)),
+            'cubiertos': metr['causa_y_accion_estricto'] + len(declarados)}
 
     # Lo que el censo exige para cerrar en verde (T-152). Los archivos se
     # escriben siempre: el que corre decide con la evidencia en la mano, y el
@@ -886,9 +910,8 @@ def main():
              if f['incluido'] == 'sí' and f['color'].startswith('no')],
         'controles incluidos sin pantalla':
             [f"{f['archivo']}:{f['linea']} · {f['control']}" for f in m3 if f['incluido'] == 'sí' and not f['pantalla']],
-        'mensajes sin causa o sin acción explícitas':
-            [f"{f['id']} · {f['causa']}/{f['accion']} · {f['texto'][:70]}" for f in msgs
-             if f['causa'] != 'sí' or f['accion'] != 'sí'],
+        'mensajes sin causa o sin acción explícitas y sin declarar':
+            [f"{f['id']} · {f['causa']}/{f['accion']} · {f['texto'][:70]}" for f in sin_declarar],
     }
     fallas = {k: v for k, v in problemas.items() if v}
 
@@ -900,7 +923,7 @@ def main():
     C.escribir_csv(out / 'material3.csv', m3, ['pantalla', 'archivo', 'linea', 'control', 'origen', 'incluido',
                                                'material', 'color', 'excepcion', 'motivo'])
     C.escribir_csv(out / 'mensajes.csv', msgs, ['id', 'grupo', 'ubicacion', 'texto', 'tipo', 'causa', 'accion',
-                                                'parseo', 'segmento', 'arreglo'])
+                                                'parseo', 'segmento', 'declarado', 'arreglo'])
     C.escribir_csv(out / 'envolturas.csv', env, ['archivo', 'lineas', 'motivo'])
     resumen = {
         'idioma': {**ri, 'literales': lits, 'anidados': anid, 'framework_en_espanol': len(I.FRAMEWORK)},
@@ -911,7 +934,9 @@ def main():
                       'color_por_variable_sin_resolver': sum(1 for f in m3 if f['color'].startswith('revisar')),
                       'sin_pantalla': len(problemas['controles incluidos sin pantalla'])},
         'mensajes': {**metr, 'envolturas': len(env), 'retirados': retirados(),
-                     'sin_causa_o_accion': [f['id'] for f in msgs if f['causa'] != 'sí' or f['accion'] != 'sí']},
+                     'sin_causa_o_accion': [f['id'] for f in msgs if f['causa'] != 'sí' or f['accion'] != 'sí'],
+                     'ids_declarados': [f['id'] for f in declarados],
+                     'sin_causa_o_accion_sin_declarar': [f['id'] for f in sin_declarar]},
         'anclas': {'idioma_vivas': vivas, 'muertas': 0},
         'en_verde': not fallas,
     }
@@ -922,8 +947,8 @@ def main():
     (out / 'huellas.json').write_text(json.dumps(huellas, indent=2), encoding='utf-8')
     print(json.dumps({'idioma': {k: ri[k] for k in ('cadenas', 'visibles', 'visibles_por_idioma')},
                       'material3': resumen['material3'],
-                      'mensajes': {k: metr[k] for k in ('mensajes', 'causa_y_accion_estricto', 'parseo_edifact',
-                                                         'parseo_con_segmento')},
+                      'mensajes': {k: metr[k] for k in ('mensajes', 'causa_y_accion_estricto', 'declarados',
+                                                         'cubiertos', 'parseo_edifact', 'parseo_con_segmento')},
                       'anclas': resumen['anclas'],
                       'en_verde': not fallas,
                       'salida': str(out)}, ensure_ascii=False, indent=1))

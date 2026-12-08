@@ -391,7 +391,8 @@ class _ReadNotice extends StatelessWidget {
                         'El archivo trae un texto donde va la matrícula. Esas '
                         'celdas se leyeron como reservadas, con su tipo, sus '
                         'puertos, su línea y su peso: el vacío de cada una se '
-                        'asigna al cargar.'),
+                        'asigna al cargar. Revisa esas celdas con quien hizo el '
+                        'plan.'),
                   ),
                 if (notice.kind == BaplieReadNoticeKind.duplicate)
                   const Padding(

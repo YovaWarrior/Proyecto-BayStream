@@ -50,7 +50,8 @@ Future<void> onLoadingContainerTap(BuildContext context, WidgetRef ref,
   if (row == null) {
     ScaffoldMessenger.of(context).showSnackBar(avisoDelViaje(
         texto: data.needsRow(container.containerId) ??
-            '${container.containerId} espera el listado de la agencia.',
+            '${container.containerId} espera el listado de la agencia: '
+            'impórtalo para cargarlo.',
         corto: 'Espera el listado de la agencia.'));
     return;
   }

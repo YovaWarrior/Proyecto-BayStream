@@ -244,8 +244,8 @@ class DepartureBaplieWriter {
       throw StateError(
         errors.isNotEmpty
             ? errors.join('\n')
-            : 'Elige el dato válido en cada discrepancia antes de guardar el '
-                'BAPLIE de salida.',
+            : 'Hay discrepancias sin resolver. Elige el dato válido en cada '
+                'una antes de guardar el BAPLIE de salida.',
       );
     }
     final text = canSave
@@ -487,7 +487,8 @@ class DepartureBaplieWriter {
         // D5: no se inventa un código ni se escribe un texto libre con
         // `139:6`, que declara la lista de UN/LOCODE. Lo del plan se conserva.
         warnings.add('$who: el POD «${row.listPod}» del listado no tiene forma '
-            'de UN/LOCODE; el destino final no se escribió.');
+            'de UN/LOCODE; el destino final no se escribió. Corrige el POD en '
+            'el listado y vuelve a importarlo.');
       } else {
         final segment =
             'LOC+83+${field('POD (destino final)', row.listPod)}:139:6';
@@ -585,7 +586,8 @@ class DepartureBaplieWriter {
     } else if (dgs.isNotEmpty && !row.isDangerous) {
       warnings.add(
         '$who: el plan declara mercancías peligrosas y el listado no las declara. '
-        'Se conserva el DGS completo del plan.',
+        'Se conserva el DGS completo del plan; verifica la declaración de '
+        'peligrosas con la agencia.',
       );
     }
     if (row.isDangerous &&

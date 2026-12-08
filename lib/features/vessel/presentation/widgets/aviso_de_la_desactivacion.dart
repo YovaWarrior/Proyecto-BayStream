@@ -5,11 +5,12 @@ import '../../domain/repositories/session_repository.dart';
 import '../providers/sync_providers.dart';
 import 'avisos_del_viaje.dart';
 
-/// T-149 (D6; 10.181) · El texto del aviso: dice qué pasó con la cuenta y
-/// qué pasa con lo que se registre.
+/// T-149 (D6; 10.181) · El texto del aviso: dice qué pasó con la cuenta,
+/// qué pasa con lo que se registre y qué hacer (T-152, 10.195).
 const String textoDeLaDesactivacion =
     'Tu cuenta fue desactivada: lo que registres se queda solo en este equipo '
-    'hasta que el responsable la reactive.';
+    'hasta que el responsable la reactive. Pídele al responsable que la '
+    'reactive.';
 
 /// T-149 · El aviso cuando la cuenta se desactiva mientras la sesión está
 /// abierta. La lista de autorizados ya se escucha en tiempo real y el motor

@@ -1668,7 +1668,8 @@ void main() {
       expect(find.text('Administración de cuentas cerrada'), findsOneWidget);
       expect(
           find.text('Esta cuenta ya no es administradora: otro administrador le quitó '
-              'el rol. Se cerró la administración de cuentas.'),
+              'el rol. Se cerró la administración de cuentas; para recuperarlo, '
+              'pídeselo a otro administrador.'),
           findsOneWidget);
       expect(find.byKey(const ValueKey('account-card-uid-office-1')), findsNothing);
       expect(find.byKey(const ValueKey('account-authorize-button')), findsNothing);
@@ -1678,7 +1679,7 @@ void main() {
       expect(
           find.text('Tu cuenta está desactivada. Se cerró la administración de cuentas: '
               'lo que registres se queda solo en este equipo hasta que el '
-              'responsable la reactive.'),
+              'responsable la reactive. Pídele al responsable que la reactive.'),
           findsOneWidget);
 
       session.setOperator(null);

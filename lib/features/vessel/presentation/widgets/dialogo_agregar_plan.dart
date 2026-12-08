@@ -58,7 +58,8 @@ Future<bool> confirmarAgregarPlan(
                     '«$fileName» declara el viaje '
                     '${voyageNumberLabel(plan.voyageNumber)}. La operación '
                     'publicada es el viaje '
-                    '${voyageNumberLabel(operation.voyageNumber)}.',
+                    '${voyageNumberLabel(operation.voyageNumber)}. '
+                    'Confirma solo si es la escala y el viaje correctos.',
                     key: const ValueKey('attach-plan-voyage')),
               ],
               const SizedBox(height: 8),

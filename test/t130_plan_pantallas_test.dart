@@ -133,7 +133,8 @@ void main() {
       expect(cuando.data, startsWith('BUQUE PRUEBA · VTEST · GTSTC, publicada el '));
       expect(cuando.data, endsWith(', abierta, sin plan de carga.'));
       expect(
-          find.text('«carga_n.edi» declara el viaje VTESTN. La operación publicada es el viaje VTEST.'),
+          find.text('«carga_n.edi» declara el viaje VTESTN. La operación publicada es el viaje VTEST. '
+              'Confirma solo si es la escala y el viaje correctos.'),
           findsOneWidget);
       expect(find.text('Se cargan 1 contenedores y 1 celdas reservadas; se descargan 0.'),
           findsOneWidget);

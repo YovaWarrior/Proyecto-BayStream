@@ -108,7 +108,7 @@ String? nameProblem(String name) {
   final value = name.trim();
   if (value.isEmpty) {
     return 'Falta el nombre: es lo que lee quien revisa quién registró cada '
-        'movimiento.';
+        'movimiento. Escríbelo.';
   }
   if (value.length > AuthorizedAccount.maxNameLength) {
     return 'El nombre tiene ${value.length} caracteres y admite hasta '

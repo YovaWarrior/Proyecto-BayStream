@@ -13,6 +13,12 @@ r() y el censo los salta.
 
 Juicios: los mismos de T-98 (causa y acción «sí», «impl.» o «no»; segmento
 solo en los errores de lectura de un BAPLIE).
+
+T-152, Fase 2 bis (10.195) · Los avisos declarados. Un mensaje que no dice la
+causa o la acción explícitas por decisión de producto se declara con
+`declarado` (su clase: EN_PANTALLA o DE_ESTADO) y `arreglo` (su motivo). El
+censo lo cuenta como cubierto y lo lista con su motivo, como las exclusiones
+declaradas de Material 3. Los demás tienen que decirlas.
 """
 _P = 'lib/features/vessel/presentation/'
 _D = 'lib/features/vessel/domain/'
@@ -64,21 +70,36 @@ INTERNO = ('por un error interno de la aplicación; el detalle técnico quedó e
 ALMACEN = (': falló la lectura o la escritura de los datos guardados en este dispositivo. '
            'Inténtalo de nuevo y, si se repite, reinicia la aplicación.')
 
+# T-152, Fase 2 bis (10.195): las dos clases de aviso declarado.
+# - EN_PANTALLA: la acción se lee en la misma pantalla, al lado del aviso
+#   (el encabezado de la lista o el propio elemento que lo causa); repetirla en
+#   el aviso sería decirlo dos veces.
+# - DE_ESTADO: dice lo que pasó o lo que la app hizo; no hay nada que hacer.
+EN_PANTALLA = 'aviso con la acción en pantalla'
+DE_ESTADO = 'aviso de estado sin acción propio'
+
 M = []
 
 
 def m(grupo, archivo, fragmento, texto, tipo, causa='sí', accion='sí', arreglo='',
-      parseo='no', segmento='—'):
+      parseo='no', segmento='—', declarado=''):
+    # Un aviso se declara solo si le falta algo y con una clase de las dos; si
+    # no, la cuenta de cubiertos lo sumaría dos veces o sería cualquier cosa.
+    if declarado and (declarado not in (EN_PANTALLA, DE_ESTADO)
+                      or (causa == 'sí' and accion == 'sí')):
+        raise SystemExit(f'Declaración inválida ({declarado}): {texto}')
     M.append({'grupo': grupo, 'archivo': archivo, 'fragmento': fragmento,
               'texto': texto, 'tipo': tipo, 'causa': causa, 'accion': accion,
-              'parseo': parseo, 'segmento': segmento, 'arreglo': arreglo})
+              'parseo': parseo, 'segmento': segmento, 'arreglo': arreglo,
+              'declarado': declarado})
 
 
 def r(motivo):
     """Un mensaje que ya no existe en la app. Ocupa su número para que los
     demás no se corran; t112_censos.py lo salta y lo anota aparte."""
     M.append({'grupo': 'Retirados', 'archivo': None, 'fragmento': None, 'texto': motivo, 'tipo': 'retirado',
-              'causa': '—', 'accion': '—', 'parseo': 'no', 'segmento': '—', 'arreglo': '', 'retirado': True})
+              'causa': '—', 'accion': '—', 'parseo': 'no', 'segmento': '—', 'arreglo': '',
+              'declarado': '', 'retirado': True})
 
 
 G = 'Formateador común (vessel_error_message.dart)'
@@ -640,10 +661,10 @@ m(G, _P + 'widgets/hatch_operation_controls.dart', "error, stack, 'leer las tapa
 
 # T-152 (D12) · Lo que entró desde T-117. Va al final para que los
 # identificadores de T-112 (M001…M218) no se corran. Donde el mensaje no dice
-# la causa o la acción explícitas, el juicio lo dice y `arreglo` trae el texto
-# que falta o la razón por la que no se propone.
+# la causa o la acción explícitas (los 8 de 10.195), se declara con
+# `declarado` y `arreglo` trae su motivo. Los otros 15 de esa lista ya dicen
+# la causa y la acción desde la Fase 2 bis.
 DESACTIVADA = 'Pídele al responsable que la reactive.'
-NO_HAY_ACCION = 'Aviso de estado: dice lo que pasó o lo que la app hizo, no qué hacer. No se propone texto: la acción es decisión de producto.'
 
 G = 'Administrar cuentas (T-149): la nube'
 m(G, F_ADM, "'La nube no permitió leer la lista de cuentas: la tuya no es de '",
@@ -663,11 +684,9 @@ m(G, F_ADM, "message: 'Ese UID es el de tu propia cuenta, que ya está autorizad
 m(G, F_ADM, "message: 'Ese UID ya está autorizado. Para cambiar su rol o su '",
   'Ese UID ya está autorizado. Para cambiar su rol o su nombre, edita esa cuenta desde la lista en vez de crearla '
   'otra vez.', 'validación')
-m(G, F_ADM, "message: 'La cuenta no tiene UID con qué guardarla.'", 'La cuenta no tiene UID con qué guardarla.',
-  'validación', accion='no',
-  arreglo='Guardia de un estado que la pantalla no produce (edita cuentas que ya traen UID). No dice qué hacer; si '
-          'se quiere texto, la forma de INTERNO: «…con qué guardarla: es un error interno de la aplicación. '
-          'Inténtalo de nuevo y, si se repite, reinicia la aplicación.»')
+m(G, F_ADM, "message: 'La cuenta no tiene UID con qué guardarla: '",
+  'La cuenta no tiene UID con qué guardarla: es un error interno de la aplicación. Inténtalo de nuevo y, si se '
+  'repite, reinicia la aplicación.', 'validación')
 m(G, F_ADM, "message: 'No puedes desactivar tu propia cuenta ni quitarte el rol '",
   'No puedes desactivar tu propia cuenta ni quitarte el rol de administrador: siempre debe quedar al menos un '
   'administrador activo. Pide a otro administrador que lo haga.', 'validación')
@@ -698,23 +717,17 @@ m(G, F_ADP, "null => 'La sesión se cerró. Para administrar cuentas, vuelve a i
   'La sesión se cerró. Para administrar cuentas, vuelve a iniciar sesión con una cuenta de administrador.', 'rechazo')
 m(G, F_ADP, "'Tu cuenta está desactivada. Se cerró la administración de cuentas: lo '",
   'Tu cuenta está desactivada. Se cerró la administración de cuentas: lo que registres se queda solo en este equipo '
-  'hasta que el responsable la reactive.', 'rechazo', accion='impl.',
-  arreglo='La acción se deduce («hasta que el responsable la reactive»): «…hasta que el responsable la reactive. '
-          + DESACTIVADA + '»')
+  'hasta que el responsable la reactive. ' + DESACTIVADA, 'rechazo')
 m(G, F_ADP, "'Esta cuenta ya no es administradora: otro administrador le quitó '",
-  'Esta cuenta ya no es administradora: otro administrador le quitó el rol. Se cerró la administración de cuentas.',
-  'rechazo', accion='no',
-  arreglo='No dice qué hacer: «…le quitó el rol. Se cerró la administración de cuentas; para recuperarlo, pídeselo a '
-          'otro administrador.»')
+  'Esta cuenta ya no es administradora: otro administrador le quitó el rol. Se cerró la administración de cuentas; '
+  'para recuperarlo, pídeselo a otro administrador.', 'rechazo')
 m(G, F_ADP, "'No se pudo copiar el UID de $nombre. Inténtalo de nuevo.'",
   'No se pudo copiar el UID de {nombre}. Inténtalo de nuevo. (dice qué falló, no por qué: el portapapeles)', 'falla')
 m(G, F_ADP, "return 'Ese es tu UID: tu propia cuenta ya está autorizada. Para cambiar '",
   'Ese es tu UID: tu propia cuenta ya está autorizada. Para cambiar su nombre, edítala desde la lista.', 'validación')
 m(G, F_DES, "'Tu cuenta fue desactivada: lo que registres se queda solo en este equipo '",
-  'Tu cuenta fue desactivada: lo que registres se queda solo en este equipo hasta que el responsable la reactive.',
-  'rechazo', accion='impl.',
-  arreglo='La acción se deduce. Como «Esta cuenta está desactivada. Habla con el responsable.»: «…hasta que el '
-          'responsable la reactive. ' + DESACTIVADA + '»')
+  'Tu cuenta fue desactivada: lo que registres se queda solo en este equipo hasta que el responsable la reactive. '
+  + DESACTIVADA, 'rechazo')
 
 G = 'Cuentas autorizadas: el formulario (T-149)'
 m(G, F_ACC, "'Falta el UID: cópialo en Firebase Console (Authentication), en los '",
@@ -726,8 +739,7 @@ m(G, F_ACC, "'El UID solo lleva letras, números y los signos «_», «.», «:�
   'El UID solo lleva letras, números y los signos «_», «.», «:» y «-». Revísalo y cópialo de nuevo desde Firebase '
   'Console.', 'validación')
 m(G, F_ACC, "'Falta el nombre: es lo que lee quien revisa quién registró cada '",
-  'Falta el nombre: es lo que lee quien revisa quién registró cada movimiento.', 'validación', accion='impl.',
-  arreglo='Explica para qué sirve el nombre y no qué hacer: «…cada movimiento. Escríbelo.»')
+  'Falta el nombre: es lo que lee quien revisa quién registró cada movimiento. Escríbelo.', 'validación')
 m(G, F_ACC, "'El nombre tiene ${value.length} caracteres y admite hasta '",
   'El nombre tiene {n} caracteres y admite hasta 80. Acórtalo.', 'validación')
 m(G, F_ACC, "'Un administrador es siempre una cuenta de oficina. Elige '",
@@ -778,10 +790,8 @@ m(G, F_UNL, "'«$valor» es un código de convenio (XX…) y no se asigna a la t
 m(G, F_UNL, "'El país $pais no existe en ISO 3166-1: revisa las dos primeras '",
   'El país {país} no existe en ISO 3166-1: revisa las dos primeras letras del código.', 'validación')
 m(G, F_PCS, "'No se pudieron leer los colores compartidos: se usa la tabla '",
-  'No se pudieron leer los colores compartidos: se usa la tabla local hasta recuperar la conexión.', 'falla',
-  causa='impl.', accion='impl.',
-  arreglo='La lectura puede fallar por permiso, no solo por conexión: «…: se usa la tabla local. Si tienes red, '
-          'revisa que tu cuenta sea de oficina autorizada e inténtalo de nuevo.»')
+  'No se pudieron leer los colores compartidos: se usa la tabla local. Si tienes red, revisa que tu cuenta sea de '
+  'oficina autorizada e inténtalo de nuevo.', 'falla')
 
 G = 'Publicar, reemplazar y agregar (T-127 y T-130): la nube'
 m(G, F_FOS, "message: 'Ya hay una operación publicada y abierta de '",
@@ -821,10 +831,8 @@ m(G, F_FOS, "message: 'Sin respuesta de la nube: agregar un plan requiere '",
   'Sin respuesta de la nube: agregar un plan requiere conexión. Revisa la red e inténtalo de nuevo.', 'falla')
 
 G = 'Publicar, reemplazar y agregar: lo que decide este equipo (operation_sources.dart)'
-m(G, F_OSR, "message: 'La operación de esta escala sigue abierta: solo se empieza '",
-  'La operación de esta escala sigue abierta: solo se empieza otra cuando la oficina la cierra.', 'rechazo',
-  accion='impl.',
-  arreglo='La acción se deduce de la regla: «…sigue abierta. Espera a que la oficina la cierre para empezar otra.»')
+m(G, F_OSR, "message: 'La operación de esta escala sigue abierta. Espera a que la '",
+  'La operación de esta escala sigue abierta. Espera a que la oficina la cierre para empezar otra.', 'rechazo')
 m(G, F_OSR, "message: 'La operación de esta escala ya está cerrada y su '",
   'La operación de esta escala ya está cerrada y su listado no cambia. Para trabajar con otro listado, empieza una '
   'operación nueva desde «Nube y cuenta».', 'rechazo')
@@ -864,9 +872,8 @@ m(G, F_VUI, "'La escala ${portOfCall ?? 'de este plano'} ya tiene una operación
   'La escala {puerto|de este plano} ya tiene una operación publicada de este buque: confirma para agregar este plan.',
   'aviso de datos')
 m(G, F_DAP, "'«$fileName» declara el viaje '",
-  '«{archivo}» declara el viaje {n}. La operación publicada es el viaje {m}.', 'aviso de datos', accion='impl.',
-  arreglo='Solo informa de la diferencia; la acción está en los botones del diálogo: «…es el viaje {m}. Confirma '
-          'solo si es la escala y el viaje correctos.»')
+  '«{archivo}» declara el viaje {n}. La operación publicada es el viaje {m}. Confirma solo si es la escala y el viaje '
+  'correctos.', 'aviso de datos')
 
 G = 'Matrícula repetida en más de una celda (T-147)'
 m(G, F_REP, "return '$action: el $sourceName («$fileName») trae '",
@@ -895,9 +902,8 @@ m(G, F_CAR, "BaplieReadNoticeKind.dimension => 'Medidas DIM revisadas',",
 m(G, F_CAR, "BaplieReadNoticeKind.noNumber => 'Celdas sin matrícula en EQD',",
   'Celdas sin matrícula en EQD: {detalle con su cuenta} · se leyeron como celdas reservadas. + «El archivo trae un '
   'texto donde va la matrícula. Esas celdas se leyeron como reservadas, con su tipo, sus puertos, su línea y su '
-  'peso: el vacío de cada una se asigna al cargar.»', 'aviso de datos', accion='impl.',
-  arreglo='Dice cómo se leyeron, no qué hacer con ellas: «…el vacío de cada una se asigna al cargar. Revisa esas '
-          'celdas con quien hizo el plan.»', parseo='sí', segmento='sí')
+  'peso: el vacío de cada una se asigna al cargar. Revisa esas celdas con quien hizo el plan.»', 'aviso de datos',
+  parseo='sí', segmento='sí')
 m(G, F_CAR, "BaplieReadNoticeKind.duplicate => 'Matrículas repetidas en EQD',",
   'Matrículas repetidas en EQD: {n} contenedor(es) · revisa esas celdas con quien hizo el plan · detalle: «La misma '
   'matrícula viene en más de una celda. Un contenedor solo puede estar en una: pide el plan corregido antes de '
@@ -907,10 +913,9 @@ G = 'BAPLIE de salida, los nuevos (T-132 y T-147)'
 m(G, F_DBW, "'El vacío asignado $container no está en el listado; su fila '",
   'El vacío asignado {contenedor} no está en el listado; su fila trae la tara y el tipo exactos. Importa el listado '
   'de la agencia que lo incluye.', 'falla')
-m(G, F_DBW, "'Elige el dato válido en cada discrepancia antes de guardar el '",
-  'Elige el dato válido en cada discrepancia antes de guardar el BAPLIE de salida.', 'validación', causa='impl.',
-  arreglo='La causa se deduce de la instrucción: «Hay discrepancias sin resolver. Elige el dato válido en cada una '
-          'antes de guardar el BAPLIE de salida.»')
+m(G, F_DBW, "'Hay discrepancias sin resolver. Elige el dato válido en cada '",
+  'Hay discrepancias sin resolver. Elige el dato válido en cada una antes de guardar el BAPLIE de salida.',
+  'validación')
 m(G, F_DBW, "'El juego de caracteres ${charset.code} del UNB no está '",
   'Datos que impiden guardar · El juego de caracteres {juego} del UNB no está admitido para datos nuevos. Pide el '
   'plan en UNOA, UNOB o UNOC.', 'falla', parseo='sí', segmento='sí')
@@ -919,20 +924,18 @@ m(G, F_DBW, "'$who · fila ${row.sheetRow} · $name: el carácter '",
   '{juego}. Corrige la fila y vuelve a importar el listado.', 'falla')
 m(G, F_DBW, "'$who: el POD «${row.listPod}» del listado no tiene forma '",
   'Avisos de la salida · OR {n} · {contenedor}: el POD «{pod}» del listado no tiene forma de UN/LOCODE; el destino '
-  'final no se escribió.', 'aviso de datos', accion='no',
-  arreglo='Falta la acción: «…no se escribió. Corrige el POD en el listado y vuelve a importarlo.» (D5 de T-132: no '
-          'se inventa un código)')
+  'final no se escribió. Corrige el POD en el listado y vuelve a importarlo.', 'aviso de datos')
 m(G, F_DBW, "'$who: destino final ${row.listPod}, del listado; el '",
   'Avisos de la salida · OR {n} · {contenedor}: destino final {pod}, del listado; el plan decía {código|«sin '
-  'código»}.', 'aviso de datos', accion='no', arreglo=NO_HAY_ACCION)
+  'código»}.', 'aviso de datos', accion='no', declarado=DE_ESTADO,
+  arreglo='Dice qué dato mandó en el destino final (el del listado, D6 de T-132) y cuál decía el plan; no hay nada '
+          'que hacer.')
 m(G, F_DBW, "'$who: solo el listado declara mercancías peligrosas. '",
   'Avisos de la salida · OR {n} · {contenedor}: solo el listado declara mercancías peligrosas. La salida lleva los '
   'datos disponibles; verifica la declaración de peligrosas.', 'aviso de datos')
 m(G, F_DBW, "'$who: el plan declara mercancías peligrosas y el listado no las declara. '",
   'Avisos de la salida · OR {n} · {contenedor}: el plan declara mercancías peligrosas y el listado no las declara. '
-  'Se conserva el DGS completo del plan.', 'aviso de datos', accion='impl.',
-  arreglo='Dice qué se hizo, no qué hacer (su hermano sí lo dice): «…Se conserva el DGS completo del plan; verifica '
-          'la declaración de peligrosas con la agencia.»')
+  'Se conserva el DGS completo del plan; verifica la declaración de peligrosas con la agencia.', 'aviso de datos')
 m(G, F_DBW, "'$who · fila ${row.sheetRow} · REEFER TEMP: '",
   'Datos que impiden guardar · OR {n} · {contenedor} · fila {f} · REEFER TEMP: «{t}» no es una temperatura válida. '
   'Usa un número en °C o indica C/CEL o F/FAH y vuelve a importar el listado.', 'falla')
@@ -940,33 +943,31 @@ m(G, F_DBW, "'$who · fila ${row.sheetRow} · REEFER TEMP: '",
 m(G, F_DBW, "'El plan dice $planLabel; el listado, ${listTemperature.label}'",
   'Datos por confirmar · {contenedor} · Temperatura del refrigerado: El plan dice {a}; el listado, {b}. + «Elige el '
   'dato válido para cada contenedor. No se puede guardar hasta resolver todas las discrepancias.»', 'aviso de datos',
-  accion='impl.',
-  arreglo='La fila no dice qué hacer; la acción está en el encabezado de la lista. Con las dos de mercancías '
-          'peligrosas («El plan dice UN …; el listado, …», «El plan dice clase …; el listado, clase …»).')
+  accion='impl.', declarado=EN_PANTALLA,
+  arreglo='La fila solo enfrenta los dos datos; la acción está en el encabezado de la misma lista («Elige el dato '
+          'válido para cada contenedor. No se puede guardar hasta resolver todas las discrepancias.») y en sus botones '
+          'de elección. Con las dos filas de mercancías peligrosas («El plan dice UN …; el listado, …», «El plan dice '
+          'clase …; el listado, clase …»).')
 m(G, F_DBR, "'La salida contiene caracteres sin codificar: no se '",
   'La salida contiene caracteres sin codificar: no se guardó el BAPLIE. Revisa los avisos del listado.', 'falla')
 m(G, F_DBP, "'conflicto vigente', 'conflictos vigentes')}. Revisa el avance de la operación; '",
   '{n conflicto(s) vigente(s)}. Revisa el avance de la operación; la salida usa las posiciones físicas registradas.',
   'conflicto')
 m(G, F_DBP, "? '1 lleno va con los datos del plan de carga porque no tiene '",
-  '{1 lleno va|n llenos van} con los datos del plan de carga porque no tienen fila en el listado: {cuáles}.',
-  'aviso de datos', accion='no',
-  arreglo='Falta la acción: «…: {cuáles}. Importa el listado de la agencia que los incluye.» (como los rechazos del '
-          'escritor)')
+  '{1 lleno va|n llenos van} con los datos del plan de carga porque no tienen fila en el listado: {cuáles}. Importa '
+  'el listado de la agencia que {lo|los} incluye.', 'aviso de datos')
 m(G, F_DBP, "'Elige el dato válido para cada contenedor. '",
   'Datos por confirmar · Elige el dato válido para cada contenedor. No se puede guardar hasta resolver todas las '
   'discrepancias.', 'validación')
-m(G, F_DBP, "const Text('La operación no tiene un listado de la agencia.')",
-  'Filas del listado que no cargaron (0) · La operación no tiene un listado de la agencia.', 'aviso de datos',
-  accion='no',
-  arreglo='Falta la acción: «La operación no tiene un listado de la agencia: impórtalo desde «Listado de la '
-          'agencia» para ver qué filas no cargaron.»')
+m(G, F_DBP, "La operación no tiene un listado de la agencia: impórtalo desde ",
+  'Filas del listado que no cargaron (0) · La operación no tiene un listado de la agencia: impórtalo desde «Listado '
+  'de la agencia» para ver qué filas no cargaron.', 'aviso de datos')
 
 G = 'Listado de la agencia, los nuevos (T-122, T-127 y T-147)'
 m(G, F_ELI, "'No se puede importar: '", 'No se puede importar: {conflictos de equivalencias}.', 'rechazo',
-  accion='impl.',
-  arreglo='La acción viene en cada conflicto («corrige uno con el lápiz o quita el «también llena» que sobra»); el '
-          'encabezado no dice qué hacer')
+  accion='impl.', declarado=EN_PANTALLA,
+  arreglo='El encabezado dice que no se importó; la acción viene en cada conflicto que lista («…corrige uno con el '
+          'lápiz o quita el «también llena» que sobra»).')
 m(G, F_EXC, "return '$code lo declaran ${names.length == 2 ? 'dos' : names.length} tipos: '",
   '{código del plan} lo declaran {n} tipos: {cuáles}. Un código del plan lo llena un solo tipo: corrige uno con el '
   'lápiz o quita el «también llena» que sobra.', 'validación')
@@ -977,16 +978,22 @@ m(G, F_ELI, "'MARCHAMO una nota que no se reconoce: «${note.key}» '",
 m(G, F_ELI, "return 'En este dispositivo estaba guardada ${p.listCode} → $saved, y $why: '",
   'En este dispositivo estaba guardada {código del listado} → {tipo}, y {el plan dice …|la revisión anterior de este '
   'listado usa …|el plan no carga … en esta escala}: no se usó.', 'aviso de datos', accion='no',
-  arreglo=NO_HAY_ACCION)
+  declarado=DE_ESTADO,
+  arreglo='Dice lo que la app hizo con la equivalencia guardada en este dispositivo (no la usó) y por qué; la ficha '
+          'donde aparece es la de la equivalencia que se aplicó, con su botón para corregirla.')
 m(G, F_ELI, "'en el listado: el plan no carga ninguna'",
-  '{n} cancelada(s) en el listado: el plan no carga ninguna.', 'aviso de datos', accion='no', arreglo=NO_HAY_ACCION)
+  '{n} cancelada(s) en el listado: el plan no carga ninguna.', 'aviso de datos', accion='no', declarado=DE_ESTADO,
+  arreglo='Cuenta las canceladas del listado que no afectan a esta escala: el plan no carga ninguna y no hay nada que '
+          'hacer. Su hermana, la de las que el plan sí carga, trae la acción.')
 m(G, F_ELI, "'en el listado que el plan todavía carga',",
   'Canceladas en el listado que el plan todavía carga ({n}): {OR · contenedor · celda}… + «Cancela su embarque desde '
   'el detalle de la celda o pide el plan corregido. Si alguna sube, el muelle la registra con motivo.»',
   'aviso de datos')
 m(G, F_ELI, "? '1 contenedor ya cargado no está en el listado nuevo'",
   '{n} contenedor(es) ya cargado(s) no están en el listado nuevo. + «Los movimientos registrados no se pierden ni '
-  'cambian: se vuelven a leer con el listado nuevo.»', 'aviso de datos', accion='no', arreglo=NO_HAY_ACCION)
+  'cambian: se vuelven a leer con el listado nuevo.»', 'aviso de datos', accion='no', declarado=DE_ESTADO,
+  arreglo='Dice el efecto del listado nuevo sobre lo ya registrado, que no se pierde ni cambia (lo dice el encabezado '
+          'de la tarjeta); no hay nada que hacer.')
 m(G, F_LOP, "return '$containerId no está en el plan de carga de ${plan.portOfCall}: '",
   '{contenedor} no está en el plan de carga de {escala}: revisa el número o importa el listado.', 'rechazo')
 m(G, F_LOP, "ContainerStatus.empty => 'El vacío $containerId espera el listado de la '",
@@ -995,10 +1002,8 @@ m(G, F_LOP, "ContainerStatus.empty => 'El vacío $containerId espera el listado 
 m(G, F_LOP, "_ => '$containerId no declara lleno ni vacío en el plan: espera el '",
   '{contenedor} no declara lleno ni vacío en el plan: espera el listado de la agencia. Importa el listado para '
   'cargarlo.', 'rechazo')
-m(G, _P + 'widgets/loading_controls.dart', "'${container.containerId} espera el listado de la agencia.',",
-  '{contenedor} espera el listado de la agencia.', 'rechazo', accion='impl.',
-  arreglo='Es la versión sin motivo (cuando el plan no dice por qué): falta la acción «…de la agencia: impórtalo '
-          'para cargarlo.»')
+m(G, _P + 'widgets/loading_controls.dart', "'${container.containerId} espera el listado de la agencia: '",
+  '{contenedor} espera el listado de la agencia: impórtalo para cargarlo.', 'rechazo')
 m(G, F_LCK, "'el listado lo marca cancelado («$note»). Si sube a bordo, escribe '",
   'Pide motivo: {OR n} · {contenedor}[; el listado lo marca cancelado («{nota}»). Si sube a bordo, escribe el '
   'motivo: la oficina lo verá como conflicto]. Para cargarlo ahí, escribe el motivo; si no, usa la celda '
@@ -1013,10 +1018,14 @@ m(G, F_OTX, "'La operación está cerrada y es solo de consulta: '",
   '«Operación cerrada: solo consulta.»; en carga, descarga y deshacer)', 'rechazo')
 m(G, F_CIE, "'La oficina cerró la operación de $port. Lo que registres desde ahora se '",
   'La oficina cerró la operación de {puerto}. Lo que registres desde ahora se rechazará.', 'rechazo', accion='no',
-  arreglo=NO_HAY_ACCION)
+  declarado=DE_ESTADO,
+  arreglo='Avisa de un hecho de la oficina y de su consecuencia: la operación queda de consulta, y la píldora y '
+          '«Nube y cuenta» la dicen cerrada; en esta pantalla no hay nada que hacer.')
 m(G, _P + 'widgets/sync_status_chip.dart', "'${_count(status.rejected, 'rechazado', 'rechazados')}: la operación ya '",
   '{n} rechazado(s): la operación ya estaba cerrada · operación cerrada', 'estado de error', accion='no',
-  arreglo=NO_HAY_ACCION)
+  declarado=DE_ESTADO,
+  arreglo='Cuenta lo que la nube rechazó y por qué: con la operación cerrada, registrar de nuevo se rechaza otra vez; '
+          'no hay nada que hacer.')
 
 # Envolturas: muestran un mensaje de la tabla sin cambiarlo o con un prefijo
 # que no agrega causa ni acción. No suman filas.

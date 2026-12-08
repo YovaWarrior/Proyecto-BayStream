@@ -161,7 +161,8 @@ class _PortColorsSectionState extends ConsumerState<PortColorsSection> {
             SizedBox(height: medidas.espacioS),
             Text(
               'No se pudieron leer los colores compartidos: se usa la tabla '
-              'local hasta recuperar la conexión.',
+              'local. Si tienes red, revisa que tu cuenta sea de oficina '
+              'autorizada e inténtalo de nuevo.',
               style: textos.bodySmall?.copyWith(color: esquema.error),
             ),
           ],
