@@ -95,6 +95,8 @@ class LoadingPlanProgress {
     ];
   }
 
+  /// Devuelve el rótulo con que el avance nombra al objeto de esa clave, o
+  /// una raya si no lo tiene.
   String label(String key) => labels[key] ?? '—';
 
   /// El grupo de [number]: el suyo o, para una impar, el de la par que la
@@ -109,6 +111,12 @@ class LoadingPlanProgress {
   int get total => deck + hold;
 }
 
+/// Lo pendiente de cargar en el grupo de una bahía de referencia, contado
+/// por zona (cubierta o bodega) y por tipo (lleno o vacío).
+///
+/// Se va sumando mientras se calcula el avance; al final solo se lee. El
+/// grupo se rotula con su bahía de referencia, la par, y [paired] dice si
+/// cuenta también alguna impar vecina.
 class BayLoadingPending {
   final int bay;
 
@@ -126,6 +134,8 @@ class BayLoadingPending {
   int get hold => holdFull + holdEmpty;
   int get full => deckFull + holdFull;
   int get empty => deckEmpty + holdEmpty;
+  /// Cuenta un objeto pendiente más en su zona y su tipo: cubierta o
+  /// bodega, vacío o lleno.
   void add({required bool deck, required bool empty}) {
     if (deck) {
       if (empty) {

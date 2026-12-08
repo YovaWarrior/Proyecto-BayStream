@@ -35,5 +35,10 @@ abstract class AccountAdminRepository {
   /// mismo.
   Future<Either<Failure, void>> updateAccount(AuthorizedAccount account);
 
+  /// Deja de escuchar la sesión y la lista de autorizados y termina el flujo
+  /// de `watchAccounts`.
+  ///
+  /// La implementación que trabaja sin nube no tiene nada que liberar, pero
+  /// acepta la llamada.
   Future<void> dispose();
 }

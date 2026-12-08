@@ -2,10 +2,23 @@
 /// Solo codigos, cotejables con tool/t85_tabla_privada.dart; sin texto del Codigo.
 enum ImdgUnitPair { closedClosed, closedOpen, openOpen }
 
+/// Sentido en que se mide la separación entre dos unidades: a lo largo del
+/// buque (`longitudinal`) o de babor a estribor (`transverse`).
 enum ImdgAxis { longitudinal, transverse }
 
+/// Lo que exige la tabla del IMDG 42-24, 7.4.3.2, para dos unidades en la
+/// misma columna: `stacked`, que se pueden apilar; `openAboveClosed`, que se
+/// apilan solo con la abierta sobre la cerrada; `deck`, que hace falta una
+/// cubierta separadora; y `forbidden`, que no se admite.
 enum ImdgVerticalRule { stacked, openAboveClosed, deck, forbidden }
 
+/// Lo que basta, en un sentido, para separar dos unidades según la tabla del
+/// IMDG 42-24, 7.4.3.1.1: nada; uno, dos o tres huecos completos entre
+/// huellas; un mamparo, solo o junto a huecos; 24 m, que el cálculo
+/// aproxima por cuatro huecos de 20 pies; o que no se admite.
+///
+/// `space1OrBulkhead` acepta un hueco o un mamparo, y `bulkheadAnd24`
+/// exige las dos cosas.
 enum ImdgHorizontalRule {
   none,
   space1,
@@ -19,6 +32,13 @@ enum ImdgHorizontalRule {
   forbidden
 }
 
+/// Las tablas del IMDG 42-24 con que se evalúa la segregación, como códigos:
+/// la lista de clases, la matriz de segregación por clase y las reglas
+/// verticales y horizontales por exigencia.
+///
+/// Solo hay una copia y no se instancia. Filas y columnas van en el orden
+/// de [classes]; en las reglas horizontales, el índice combina sentido, tipo
+/// de pareja y zona.
 class Imdg4224Data {
   Imdg4224Data._();
   static const classes = [
@@ -134,6 +154,11 @@ class Imdg4224Data {
       ImdgHorizontalRule.forbidden,
     ],
   ];
+  /// Devuelve la regla horizontal del IMDG 42-24, 7.4.3.1.1 para una
+  /// exigencia, un sentido, un tipo de pareja y una zona.
+  ///
+  /// Es una lectura directa de la tabla [horizontal]: no deduce nada. La
+  /// exigencia se cuenta desde 1, como en la tabla.
   static ImdgHorizontalRule horizontalRule(
           int requirement, ImdgAxis axis, ImdgUnitPair pair,
           {required bool onDeck}) =>

@@ -15,6 +15,10 @@ class DangerousGoods extends Equatable {
       Iterable<String> labels = const []})
       : labels = List.unmodifiable(labels);
 
+  /// Lo que se guarda y exporta de la declaración: las etiquetas y la
+  /// regulación siempre, y el número ONU y la clase de riesgo solo cuando el
+  /// archivo los trae. Lo lee [DangerousGoods.fromJson], que vuelve a `IMD`
+  /// si falta la regulación.
   Map<String, dynamic> toJson() => {
         if (unNumber != null) 'unNumber': unNumber,
         if (hazardClass != null) 'hazardClass': hazardClass,

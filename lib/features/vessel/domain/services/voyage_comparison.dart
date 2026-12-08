@@ -40,6 +40,12 @@ class PermanentContainer {
   bool get changed => changes.isNotEmpty;
 }
 
+/// El resultado de comparar dos viajes por número de contenedor: lo que
+/// bajó, lo que subió y lo que cambió en lo que sigue a bordo.
+///
+/// Es un cálculo sobre lo que el lector entregó: no publica, no guarda ni
+/// lee archivos. Los números repetidos y las reservas, que no tienen número,
+/// no se clasifican: se cuentan aparte.
 class VoyageComparison {
   /// Solo en el primero: lo que bajó.
   final List<ContainerUnit> discharged;

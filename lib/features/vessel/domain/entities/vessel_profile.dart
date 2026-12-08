@@ -5,6 +5,12 @@ import 'vessel_geometry.dart';
 import 'vessel_voyage.dart';
 import 'hatch_covers.dart';
 
+/// De dónde sale un dato del perfil: `template`, de la plantilla del buque;
+/// `proposedFromFile`, propuesto a partir de un BAPLIE leído, que no equivale
+/// a una declaración; y `declaredByUser`, declarado por el operador.
+///
+/// El nombre interno se guarda con el perfil; uno sin el origen de las tomas
+/// reefer se lee como `proposedFromFile`.
 enum VesselProfileOrigin { template, proposedFromFile, declaredByUser }
 
 /// Parámetros persistentes del buque, separados de la carga de cada viaje.
@@ -101,10 +107,19 @@ class VesselProfile extends Equatable {
   /// `null` significa que no hay límite declarado, nunca un umbral supuesto.
   double? get stackWeightLimitKg => geometry.stackWeightLimitKg;
 
+  /// Devuelve si la posición, como código de siete dígitos, está entre las
+  /// tomas reefer del perfil.
   bool hasReeferSocket(String position) => reeferSlots.contains(position);
 
   static const _unchanged = Object();
 
+  /// Devuelve una copia del perfil con los campos indicados; un argumento en
+  /// `null` conserva el valor actual, salvo en `stackWeightLimitKg`, que sí
+  /// acepta `null` para quitar el límite.
+  ///
+  /// La base de cubierta y los primeros niveles se cambian aquí mismo y van
+  /// a parar a la geometría de la copia; el resto de la geometría, con
+  /// `geometry`.
   VesselProfile copyWith({
     VesselIdentity? identity,
     String? vesselName,
@@ -146,6 +161,13 @@ class VesselProfile extends Equatable {
     );
   }
 
+  /// Lo que se guarda y publica del perfil, en el almacén local y en la
+  /// nube: identidad, nombre, geometría, tapas por bahía, bahías de bodega
+  /// observadas, tomas reefer, los dos orígenes y la fecha de actualización.
+  ///
+  /// Las listas van ordenadas, para que dos perfiles iguales se guarden
+  /// igual. Lo lee [VesselProfile.fromJson]; renombrar un valor de
+  /// [VesselProfileOrigin] rompe los perfiles ya guardados.
   Map<String, dynamic> toJson() => {
         'identity': identity.toJson(),
         'vesselName': vesselName,

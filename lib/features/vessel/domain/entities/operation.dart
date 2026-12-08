@@ -64,6 +64,8 @@ class Operation extends Equatable {
   String get departureVoyageNumber =>
       source(OperationSourceKind.loadingBaplie)?.voyage ?? voyageNumber;
 
+  /// Devuelve la fuente de la operación de ese tipo (un BAPLIE o el
+  /// listado), o `null` si la operación no la tiene.
   OperationSource? source(OperationSourceKind kind) {
     for (final s in sources) {
       if (s.kind == kind) return s;
@@ -71,6 +73,11 @@ class Operation extends Equatable {
     return null;
   }
 
+  /// Devuelve una copia con los campos indicados; un argumento en `null`
+  /// conserva el valor actual, así que no sirve para vaciar uno.
+  ///
+  /// Id, buque, viaje, puerto de escala y fecha de creación nunca cambian:
+  /// son la identidad de la operación.
   Operation copyWith({
     Iterable<OperationSource>? sources,
     bool? published,
@@ -134,6 +141,11 @@ class Operation extends Equatable {
       );
 }
 
+/// Los tres archivos que puede llevar una operación: el BAPLIE de llegada, el
+/// de carga y el listado de exportación de la agencia.
+///
+/// [wire] es el nombre con que viaja y con que se nombran sus trozos en la
+/// nube: renombrarlo rompe lo ya publicado.
 enum OperationSourceKind {
   arrivalBaplie('arrival_baplie'),
   loadingBaplie('loading_baplie'),
@@ -143,6 +155,12 @@ enum OperationSourceKind {
   final String wire;
 }
 
+/// Uno de los archivos que lleva una operación: su tipo, su nombre y el
+/// texto entero tal como se publicó.
+///
+/// El texto es la huella de la fuente: al bajarla de la nube se comprueba
+/// contra el manifiesto antes de guardarla. El listado puede traer una
+/// revisión, y un BAPLIE agregado después de publicar, otro viaje.
 class OperationSource extends Equatable {
   final OperationSourceKind kind;
   final String fileName;
@@ -191,6 +209,10 @@ class OperationSource extends Equatable {
   @override
   List<Object?> get props => [kind, fileName, content, revision, voyage];
 
+  /// Lo que se guarda y publica de la fuente: tipo por su nombre de red y
+  /// nombre del archivo siempre; el texto solo con [includeContent] (la
+  /// exportación de la bitácora lo omite), y la revisión y el viaje solo si
+  /// los hay. Lo lee [OperationSource.fromJson].
   Map<String, dynamic> toJson({bool includeContent = true}) => {
         'kind': kind.wire,
         'fileName': fileName,
@@ -220,6 +242,8 @@ enum PlanRole {
   transit,
 }
 
+/// Qué clase de objeto es un elemento del plan: un contenedor, o una reserva
+/// de celda que aún no tiene matrícula.
 enum PlanItemKind { container, reservedSlot }
 
 /// Un objeto del plan con su clave natural (T-79a 2.2). Nunca usa el `id`
@@ -243,6 +267,11 @@ class PlanItem extends Equatable {
     this.reservedSlot,
   });
 
+  /// Devuelve este mismo elemento del plan situado en [position]: cambia la
+  /// posición prevista y, con ella, la del contenedor o de la reserva.
+  ///
+  /// Clave, tipo y papel no cambian. La posición entra normalizada, con su
+  /// código ISO de siete dígitos.
   PlanItem at(String position) {
     final coordinate = IsoCoordinateParser.parse(position);
     return PlanItem(key: key, kind: kind, role: role,
@@ -381,6 +410,11 @@ class OperationPlan {
   bool get hasArrival => arrival.isNotEmpty;
   bool get hasLoading => loading.isNotEmpty;
 
+  /// Devuelve este plan con los objetos de carga reubicados según
+  /// [positions], que va de la clave de cada objeto a su nueva posición.
+  ///
+  /// Solo cambia los objetos de carga cuya clave está en el mapa; los de
+  /// llegada, las tapas y los grupos de vacíos quedan como están.
   OperationPlan withPositions(Map<String, String> positions) => OperationPlan._(
       portOfCall, arrival,
       Map.unmodifiable({for (final entry in loading.entries)
@@ -401,6 +435,10 @@ class OperationPlan {
 /// Estado operativo de T-72: planificado, movido o cancelado.
 enum ItemState { planned, moved, cancelled }
 
+/// Por qué un movimiento no se pudo aplicar tal cual al plan de la escala.
+///
+/// [cancelledInList] no nace de un movimiento: cada equipo lo deriva del
+/// listado de la agencia, como [otherGroup].
 enum ConflictKind {
   /// Un movimiento sobre un objeto que no está en el plan de la escala.
   notInPlan,
@@ -435,8 +473,18 @@ enum ConflictKind {
   cancelledInList,
 }
 
+/// En qué situación está una solicitud de cambio de posición: `pending`
+/// mientras la oficina no responde; `approved` o `rejected` según lo que
+/// decidió; y `conflict` cuando ya no se puede aplicar porque el plan
+/// cambió, ya sea al derivar el estado o al aprobarla.
 enum ChangeRequestStatus { pending, approved, rejected, conflict }
 
+/// Una solicitud de cambio de posición con la decisión que tenga: pendiente
+/// mientras la oficina no responde, o con el movimiento que la aprobó o
+/// rechazó.
+///
+/// La solicitud es el movimiento que la registró; [changes] son los cambios
+/// que pide, leídos de su carga útil (vacío si no se pueden interpretar).
 class ChangeRequest {
   final Movement movement;
   final ChangeRequestStatus status;
@@ -510,6 +558,12 @@ class ItemStatus extends Equatable {
 
   bool get inConflict => conflicts.isNotEmpty;
 
+  /// Devuelve una copia con los campos indicados; un argumento en `null`
+  /// conserva el valor actual, así que no sirve para vaciar uno.
+  ///
+  /// La excepción es la posición actual: para dejarla sin valor se usa
+  /// `clearPosition`, que manda sobre [position]. Clave, tipo, papel y
+  /// posición prevista nunca cambian.
   ItemStatus copyWith({
     ItemState? state,
     String? position,
@@ -565,6 +619,8 @@ class ProgressCount extends Equatable {
 
   const ProgressCount({this.pending = 0, this.moved = 0, this.cancelled = 0});
 
+  /// Devuelve otro conteo con un objeto más en el estado dado: suma uno a
+  /// previsto, movido o cancelado según [state]; este conteo no cambia.
   ProgressCount add(ItemState state) => ProgressCount(
         pending: pending + (state == ItemState.planned ? 1 : 0),
         moved: moved + (state == ItemState.moved ? 1 : 0),
@@ -613,6 +669,8 @@ class OperationState {
         voided = Set.unmodifiable(voided),
         _isDeckTier = isDeckTier;
 
+  /// Devuelve el estado del objeto del plan con esa clave, o `null` si el
+  /// objeto no está en el plan.
   ItemStatus? operator [](String key) => items[key];
 
   /// Una declaración PROVISIONAL solo avisa en la fila de bodega que cubre.

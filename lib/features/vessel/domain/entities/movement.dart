@@ -30,6 +30,8 @@ enum MovementType {
   /// Nombre en el documento persistido y en Firestore.
   final String wire;
 
+  /// Devuelve el tipo cuyo nombre de red es [value], o `null` si no se
+  /// reconoce, también con `null`.
   static MovementType? fromWire(String? value) {
     for (final type in values) {
       if (type.wire == value) return type;
@@ -63,6 +65,9 @@ class MovementAuthor extends Equatable {
   @override
   List<Object?> get props => [uid, name, role];
 
+  /// Lo que se guarda y viaja del autor: uid, nombre y el rol por su nombre
+  /// interno. Lo lee [MovementAuthor.fromJson], que lee un rol que no
+  /// reconoce como `dock`.
   Map<String, dynamic> toJson() =>
       {'uid': uid, 'name': name, 'role': role.name};
 
@@ -74,6 +79,13 @@ class MovementAuthor extends Equatable {
       );
 }
 
+/// Una entrada de la bitácora de una operación: lo que se hizo, con qué
+/// datos, quién lo registró y desde qué dispositivo.
+///
+/// Es inmutable. Su [id] es el mismo en todos los equipos y en la nube, así
+/// que recibirlo dos veces no lo duplica. El orden de la bitácora no depende
+/// de cuándo llegó cada movimiento a cada dispositivo: lo da [compareOrder],
+/// con campos que no cambian.
 class Movement extends Equatable {
   static const int schema = 1;
 
@@ -157,6 +169,10 @@ class Movement extends Equatable {
         receivedAt,
       ];
 
+  /// Lo que se guarda en la bitácora local y lo que viaja en el documento de
+  /// la nube: todos los campos, con el tipo por su nombre de red, las horas
+  /// en UTC y como texto ISO-8601, y `receivedAt` solo si ya llegó. Lo lee
+  /// el `fromJson` de la misma clase.
   Map<String, dynamic> toJson() => {
         'id': id,
         'schema': schema,
@@ -404,8 +420,18 @@ class PositionChange extends Equatable {
   final String to;
   const PositionChange(this.target, this.from, this.to);
 
+  /// Lo que se guarda del cambio: objetivo, posición de origen y destino.
+  /// Las posiciones van con siete dígitos, como las normaliza [readAll].
   Map<String, Object?> toJson() => {'target': target, 'from': from, 'to': to};
 
+  /// Reconstruye la lista de cambios que viaja en la solicitud, o `null` si
+  /// no se puede usar tal cual.
+  ///
+  /// Devuelve `null` si no es una lista de una a cuatro entradas con las
+  /// tres claves de texto, si un objetivo o una posición no tienen el formato
+  /// esperado, si un cambio no mueve de celda, o si un objetivo o un destino
+  /// sale repetido. Las posiciones entran rellenadas a siete dígitos y la
+  /// lista es inmutable.
   static List<PositionChange>? readAll(Object? value) {
     if (value is! List || value.isEmpty || value.length > 4) return null;
     final result = <PositionChange>[];
@@ -438,6 +464,12 @@ class PositionChange extends Equatable {
 /// en Windows y, hasta T-79, en todos los clientes.
 enum SendState { localOnly, pending, confirmed, rejected }
 
+/// Un movimiento tal como se guarda en la bitácora: el movimiento en sí y su
+/// situación de envío.
+///
+/// El estado empieza siendo local; solo con cuenta y en una operación
+/// publicada un movimiento propio queda pendiente de subir. La copia local
+/// es la fuente de verdad: lo que la nube confirma o rechaza se anota aquí.
 class MovementRecord extends Equatable {
   final Movement movement;
   final SendState state;

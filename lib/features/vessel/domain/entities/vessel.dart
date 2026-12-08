@@ -56,6 +56,8 @@ class Vessel extends Equatable {
   @override
   List<Object?> get props => [id, name, imoNumber, callSign, flag, operator];
 
+  /// Devuelve una copia con los campos indicados; un argumento en `null`
+  /// conserva el valor actual, así que no sirve para vaciar uno.
   Vessel copyWith({
     String? id,
     String? name,
@@ -74,6 +76,9 @@ class Vessel extends Equatable {
     );
   }
 
+  /// Lo que se guarda y exporta del buque: `id` y `name` siempre, y los
+  /// demás campos solo cuando tienen valor, que es como los lee
+  /// [Vessel.fromJson].
   Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
@@ -99,6 +104,10 @@ class Vessel extends Equatable {
 /// La procedencia forma parte de la clave: un indicativo no es un IMO.
 enum VesselIdentitySource { imo, callSign, name }
 
+/// Lo que sale de cotejar la identidad de un buque con otra: `automatic`,
+/// que coinciden por IMO o indicativo y se puede tomar el perfil sin
+/// preguntar; `requiresConfirmation`, que solo coinciden por nombre; y
+/// `none`, que no coinciden.
 enum VesselIdentityMatch { automatic, requiresConfirmation, none }
 
 /// Clave natural seleccionada del TDT, serializable sin paquetes de datos.
@@ -141,9 +150,16 @@ class VesselIdentity extends Equatable {
 
   String get key => '${source.name}:$value';
 
+  /// Devuelve si esta identidad y [other] son la misma y basta por sí sola
+  /// para decidir: cierto solo cuando la fuente no es el nombre.
   bool matchesAutomatically(VesselIdentity other) =>
       source != VesselIdentitySource.name && this == other;
 
+  /// La fuente y el valor de la identidad, con el nombre interno de la
+  /// fuente; lo lee [VesselIdentity.fromJson].
+  ///
+  /// `key` usa también ese nombre interno, y con esa clave se guardan los
+  /// perfiles: renombrar un valor rompe los perfiles ya guardados.
   Map<String, dynamic> toJson() => {'source': source.name, 'value': value};
 
   factory VesselIdentity.fromJson(Map<String, dynamic> json) => VesselIdentity(

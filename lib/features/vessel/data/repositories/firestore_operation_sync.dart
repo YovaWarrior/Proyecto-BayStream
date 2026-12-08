@@ -713,6 +713,13 @@ class FirestoreRemoteMovementStore implements RemoteMovementStore {
 class FirestoreProfileCodec {
   const FirestoreProfileCodec._();
 
+  /// Convierte el perfil en el mapa que se guarda en Firestore: su `toJson()`
+  /// con las tapas reescritas, porque Firestore no admite listas dentro de
+  /// listas.
+  ///
+  /// Cada tapa va con su clave, el tipo (`kind`) y las filas en un mapa
+  /// numerado `1`, `2`, `3`…, cada fila ordenada. Lo lee `decode` de esta
+  /// misma clase: cambiar una clave rompe los perfiles ya publicados.
   static Map<String, dynamic> encode(VesselProfile profile) {
     final json = profile.toJson();
     json['hatchCovers'] = {
@@ -728,6 +735,12 @@ class FirestoreProfileCodec {
     return json;
   }
 
+  /// Reconstruye el perfil del documento de Firestore, devolviendo las tapas
+  /// a su forma local.
+  ///
+  /// Exige que las filas de cada tapa estén numeradas `1`, `2`, `3`… sin
+  /// huecos ni más de tres; si no, lanza `FormatException` y el documento no
+  /// queda interpretado a medias.
   static VesselProfile decode(Map data) {
     final json = jsonDecode(jsonEncode(data)) as Map<String, dynamic>;
     final declarations = json['hatchCovers'] as Map<String, dynamic>?;
@@ -751,6 +764,13 @@ class FirestoreProfileCodec {
 class FirestoreMovementCodec {
   const FirestoreMovementCodec._();
 
+  /// Convierte el movimiento en el documento que se sube a Firestore, con
+  /// las horas como `Timestamp` y `receivedAt` como marca del servidor, que
+  /// es quien la pone.
+  ///
+  /// `operatedAt` viaja como `Timestamp` solo si es texto; el tipo y el rol
+  /// van por su nombre de red. El mismo id es siempre el mismo documento, por
+  /// eso reenviar no duplica.
   static Map<String, Object?> encode(Movement movement) => {
         'id': movement.id,
         'schema': Movement.schema,
@@ -784,6 +804,12 @@ class FirestoreMovementCodec {
     }
   }
 
+  /// Reconstruye un movimiento del documento de Firestore, con `operatedAt`
+  /// de vuelta como texto en UTC y `order` como entero.
+  ///
+  /// Lanza `FormatException` si el tipo no se reconoce; un campo que falte o
+  /// venga con otro tipo también lanza, así que la escucha de la nube lo usa
+  /// a través de `tryDecode`.
   static Movement decode(Map<String, dynamic> data) {
     final type = MovementType.fromWire(data['type'] as String?);
     if (type == null) throw FormatException('Tipo desconocido: ${data['type']}');

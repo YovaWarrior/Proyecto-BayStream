@@ -12,6 +12,17 @@ import 'un_locode.dart';
 class DepartureBaplieWriter {
   const DepartureBaplieWriter();
 
+  /// Genera el BAPLIE de salida de la operación a partir de su plan de
+  /// carga: para lo que sigue a bordo manda el plan de carga, y el plano de
+  /// llegada solo respalda datos que aquel no declara. Las posiciones son
+  /// las físicas derivadas de los movimientos.
+  ///
+  /// Lanza `StateError`, con el mensaje para el operador, si la operación no
+  /// tiene plan de carga o si el plan efectivo aún no está disponible. El
+  /// archivo solo se puede guardar si no hay errores ni decisiones de
+  /// [choices] sin resolver; fuera de [preview], también lanza en ese caso.
+  /// En vista previa devuelve el resultado sin texto, con lo que falte. Antes
+  /// de devolverlo comprueba que todo el texto cabe en un byte por carácter.
   DepartureBaplie generate({
     required Operation operation,
     required OperationState state,
@@ -855,6 +866,13 @@ class DepartureBaplieWriter {
   }
 }
 
+/// El BAPLIE de salida ya generado: su texto y lo que la oficina necesita
+/// saber antes de guardarlo.
+///
+/// Los conteos y las listas dicen qué queda pendiente, qué se canceló, qué
+/// no se cargó y qué avisos, errores y decisiones salieron. [canSave] es
+/// falso cuando hay errores o decisiones sin resolver, y entonces [text] va
+/// vacío. No se guarda solo: eso lo hace el repositorio de exportación.
 class DepartureBaplie {
   final String text;
   final int containers;

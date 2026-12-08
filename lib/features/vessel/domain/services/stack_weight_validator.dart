@@ -13,6 +13,14 @@ import '../entities/vessel_voyage.dart';
 class StackWeightValidator {
   const StackWeightValidator();
 
+  /// Compara el peso de cada pila del viaje (bahía, fila y zona) con el
+  /// límite del perfil y devuelve un resultado por cada pila con problema;
+  /// lista vacía si el perfil no declara límite o si todas están bien.
+  ///
+  /// Una pila cuya suma conocida supera el límite queda `nonConforming`
+  /// con severidad de error, aunque falten pesos. Una que no lo supera pero
+  /// tiene contenedores sin peso queda `notEvaluated`, con aviso: no se
+  /// puede afirmar que cumple.
   List<StowageValidationResult> validate(
       VesselVoyage voyage, VesselProfile profile) {
     final limit = profile.stackWeightLimitKg;

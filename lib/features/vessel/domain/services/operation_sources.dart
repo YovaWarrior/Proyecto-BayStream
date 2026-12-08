@@ -63,6 +63,10 @@ final class SeveralOpenOperations extends PlanAttachment {
 class OperationSources {
   const OperationSources._();
 
+  /// Deduce de qué tipo es un BAPLIE por lo que se hace en un puerto:
+  /// `loadingBaplie` si solo hay cargas, `arrivalBaplie` si solo hay
+  /// descargas, y `null` si hay de las dos o de ninguna, que no se puede
+  /// saber mirando ese puerto.
   static OperationSourceKind? baplieKind(VesselVoyage voyage, String port) {
     final cargo = voyage.cargoCountsFor(port);
     final reservations = voyage.reservedCountsFor(port);

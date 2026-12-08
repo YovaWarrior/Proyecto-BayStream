@@ -59,6 +59,12 @@ class PlanArrival extends Equatable {
   List<Object?> get props => [kind, fileName, voyage];
 }
 
+/// Lo que el motor de sincronización dice de una operación en un momento
+/// dado: su estado y cuántos movimientos hay en cada situación.
+///
+/// Es un valor: se compara campo a campo, y el motor solo emite cuando
+/// cambia. `local` es el estado sin nube: sin cuenta, sin publicar o sin
+/// Firebase.
 class SyncStatus extends Equatable {
   final SyncState state;
 
@@ -142,6 +148,12 @@ class PublishedOperation extends Equatable {
       [id, vesselName, voyageNumber, portOfCall, createdAt, sources];
 }
 
+/// Contrato de la nube de una operación: publicarla, unirse a ella desde el
+/// muelle, cerrarla, cambiar sus fuentes y seguirla.
+///
+/// La oficina escribe (publicar, cerrar, agregar o reemplazar una fuente) y
+/// el muelle lee y se une. Las operaciones que devuelven `Either` señalan el
+/// fallo con un `Left`.
 abstract class OperationSyncRepository {
   SyncCapability get capability;
 
@@ -150,6 +162,11 @@ abstract class OperationSyncRepository {
   Future<Either<Failure, Operation>> publish(
       Operation operation, VesselProfile profile);
 
+  /// Escucha las operaciones publicadas y aún abiertas en la nube, para que
+  /// el muelle elija a cuál unirse.
+  ///
+  /// Emite la lista al suscribirse y en cada cambio; un documento que no se
+  /// entiende se omite.
   Stream<List<PublishedOperation>> watchOpenOperations();
 
   /// Muelle: descarga la operación y sus fuentes, comprueba la huella de cada
@@ -194,5 +211,7 @@ abstract class OperationSyncRepository {
   /// Vuelve a poner en cola lo rechazado y reenvía lo pendiente.
   Future<void> retry(String operationId);
 
+  /// Detiene todos los motores que siguen una operación (`follow`), con lo
+  /// que sus flujos de estado se cierran.
   Future<void> dispose();
 }

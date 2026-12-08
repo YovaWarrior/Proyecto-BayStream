@@ -216,6 +216,10 @@ class PortColorAssignments extends Equatable {
     );
   }
 
+  /// Lo que se guarda en la nube y en la copia local: la versión del esquema,
+  /// las ranuras con el número como texto, y la fecha y el autor del último
+  /// cambio solo si los hay. Lo lee [PortColorAssignments.fromJson], que
+  /// omite lo que esté fuera de rango.
   Map<String, dynamic> toJson() => <String, dynamic>{
         'schema': schema,
         'slots': <String, String>{
@@ -269,6 +273,9 @@ class PortColorAssignments extends Equatable {
     );
   }
 
+  /// Igual que [PortColorAssignments.fromJson], pero sin lanzar: con `null`
+  /// o con un documento que no se puede leer, devuelve `empty`, para que un
+  /// arranque sin red no se quede bloqueado por esta copia.
   static PortColorAssignments tryFromJson(Map<String, dynamic>? json) {
     if (json == null) return empty;
     try {

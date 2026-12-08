@@ -9,6 +9,14 @@ import '../entities/vessel_voyage.dart';
 class ContainerStackingValidator {
   const ContainerStackingValidator();
 
+  /// Busca contenedores de 20 pies apoyados sobre la huella de uno de 40 y
+  /// devuelve un resultado `nonConforming` por cada uno, con el mensaje para
+  /// el operador; si no hay ninguno, la lista es vacía.
+  ///
+  /// Solo mira la carga inmediatamente inferior de la misma columna (fila y
+  /// zona de cubierta o bodega): no vuelve a avisar por cada 20 que siga
+  /// encima de ese 20, y no tiene en cuenta lo que esté fuera de la
+  /// geometría ni lo que no tenga posición.
   List<StowageValidationResult> validate(
       VesselVoyage voyage, VesselGeometry geometry) {
     final shadows = voyage.neighborOccupiedSlots();

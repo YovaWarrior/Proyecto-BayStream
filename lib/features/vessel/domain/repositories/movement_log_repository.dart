@@ -28,6 +28,10 @@ abstract class MovementLogRepository {
   /// confirmado y lo propio pasa a confirmado. Un id repetido no se duplica.
   Future<Either<Failure, void>> acceptRemote(Iterable<Movement> movements);
 
+  /// Marca el movimiento como confirmado por la nube y, si se da, anota la
+  /// hora de recepción que dio el servidor.
+  ///
+  /// Si el movimiento no existe o ya no hay nada que cambiar, no escribe.
   Future<Either<Failure, void>> markConfirmed(String id, {DateTime? receivedAt});
 
   /// RECHAZADO no cuenta para el estado, pero no se borra (T-79a 4.2).
@@ -45,13 +49,20 @@ abstract class MovementLogRepository {
   /// Punto de control del 14-oct: la bitácora en JSON, sin red.
   Future<Either<Failure, String>> exportJson(String operationId);
 
+  /// Guarda o reemplaza la operación en este dispositivo, con sus fuentes:
+  /// es la copia con la que la app la vuelve a abrir.
   Future<Either<Failure, void>> saveOperation(Operation operation);
+  /// Devuelve las operaciones guardadas en este dispositivo, publicadas o
+  /// no.
   Future<Either<Failure, List<Operation>>> getOperations();
+  /// Devuelve la operación guardada con ese id, o `null` si no existe.
   Future<Either<Failure, Operation?>> getOperation(String id);
 
   /// Rechaza con `operation_has_movements` si la operación tiene algún
   /// movimiento que no está confirmado en la nube: sería la única copia.
   Future<Either<Failure, void>> deleteOperation(String id);
 
+  /// Cierra la bitácora de este dispositivo, esperando antes las escrituras
+  /// en curso, y termina el flujo de `watch`.
   Future<Either<Failure, void>> close();
 }

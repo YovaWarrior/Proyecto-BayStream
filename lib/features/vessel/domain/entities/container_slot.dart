@@ -107,6 +107,11 @@ class ContainerSlot extends Equatable {
         restrictions,
       ];
 
+  /// Devuelve una copia del slot con los campos indicados; un argumento en
+  /// `null` conserva el valor actual.
+  ///
+  /// Por eso no quita el contenedor: `clearContainer` llama con
+  /// `container: null`, que lo deja como estaba.
   ContainerSlot copyWith({
     int? row,
     int? tier,
@@ -136,6 +141,9 @@ class ContainerSlot extends Equatable {
   ContainerSlot assignContainer(ContainerUnit newContainer) =>
       copyWith(container: newContainer);
 
+  /// Lo que se guarda del slot, dentro de la bahía: fila, nivel y bahía
+  /// siempre; contenedor, motivo de bloqueo y peso máximo, solo si los hay;
+  /// y las restricciones por nombre interno. Lo lee [ContainerSlot.fromJson].
   Map<String, dynamic> toJson() => {
         'row': row,
         'tier': tier,

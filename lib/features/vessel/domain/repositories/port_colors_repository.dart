@@ -22,5 +22,10 @@ abstract class PortColorsRepository {
   /// Libera la ranura [slot] (`15..23`) en la nube y actualiza la copia local.
   Future<Either<Failure, PortColorAssignments>> clearSlot(int slot);
 
+  /// Deja de escuchar la nube y de seguir la sesión, y termina el flujo de
+  /// `watchAssignments`.
+  ///
+  /// La implementación que trabaja sin nube no tiene nada que liberar, pero
+  /// acepta la llamada.
   Future<void> dispose();
 }

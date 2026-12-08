@@ -20,6 +20,13 @@ class PdfReportService {
 
   const PdfReportService();
 
+  /// Genera el reporte del viaje en PDF y devuelve sus bytes.
+  ///
+  /// Carga las fuentes Roboto del paquete de assets, por eso es asíncrono. El
+  /// documento lleva una portada, una página apaisada por bahía (de menor a
+  /// mayor `bayNumber`, con la rejilla que define [geometry]) y, al final, el
+  /// detalle de contenedores. El número de viaje sale como en pantalla, con
+  /// `voyageNumberLabel`.
   Future<Uint8List> generate(
     VesselVoyage voyage, {
     required VesselGeometry geometry,
@@ -54,6 +61,12 @@ class PdfReportService {
     return document.save();
   }
 
+  /// Devuelve los contenedores del viaje ordenados por posición de estiba y,
+  /// a igual posición, por número de contenedor.
+  ///
+  /// Es el orden del detalle de contenedores del reporte. Los que no tienen
+  /// posición van al final, ordenados como `9999999`. No modifica la lista
+  /// del viaje.
   List<ContainerUnit> sortedContainers(VesselVoyage voyage) {
     final containers = List<ContainerUnit>.from(voyage.containers);
     containers.sort((a, b) {

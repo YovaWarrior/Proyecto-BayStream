@@ -9,6 +9,24 @@ import '../../domain/entities/app_theme_preference.dart';
 import '../../domain/repositories/local_vessel_repository.dart';
 import '../datasources/hive_vessel_data_source.dart';
 
+/// Implementación de [LocalVesselRepository] sobre [HiveVesselDataSource].
+///
+/// Todos los métodos delegan en la fuente; salvo `saveProfile`, lo hacen
+/// dentro de `_guard`: cualquier error del almacén se anota con `debugPrint` y
+/// vuelve como `Left` de `CacheFailure` sin código, sin llegar como excepción.
+///
+/// `saveProfile` añade lo que el contrato no dice:
+///
+/// - Un perfil con un error de tapas se rechaza con `invalid_hatch_covers`.
+/// - La comprobación de homónimos y la escritura van en una cola propia, para
+///   que dos guardados a la vez no introduzcan un homónimo.
+/// - Si ningún perfil guardado encaja por identidad pero otro tiene la misma
+///   clave o el mismo nombre de buque, exige la confirmación del nombre: sin
+///   ella devuelve `profile_confirmation_required`, sin tocar el almacén.
+/// - Si falla la lectura de los perfiles guardados, vuelve un `CacheFailure`
+///   sin código y con un mensaje propio.
+///
+/// `close` espera esa cola antes de cerrar el almacén.
 class LocalVesselRepositoryImpl implements LocalVesselRepository {
   final HiveVesselDataSource _source;
   Future<void> _profileWrites = Future.value();

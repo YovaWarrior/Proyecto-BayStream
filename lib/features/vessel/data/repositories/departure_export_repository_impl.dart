@@ -4,6 +4,21 @@ import '../../domain/entities/operation.dart';
 import '../../domain/repositories/departure_export_repository.dart';
 import '../../domain/services/departure_baplie_review.dart';
 
+/// Implementación de [DepartureExportRepository] sobre `FilePicker`.
+///
+/// Guarda con el selector nativo de archivos, sin estado y sin tocar ningún
+/// almacén. El texto llega ya generado: aquí solo se preparan el nombre y los
+/// bytes que recibe el selector.
+///
+/// - El nombre propuesto es `BayStream_<buque>_<viaje>_salida.edi`. El viaje
+///   es el del plan de carga (el de la operación, salvo que el plan declare
+///   otro). Cada parte va recortada y con `_` en lugar de los caracteres
+///   `<>:"/\|?*` y de los caracteres de control; si queda vacía, `sin_dato`.
+/// - Los bytes son los del texto tal cual. Si alguno no cabe en un byte,
+///   lanza `StateError` antes de abrir el selector.
+///
+/// Devuelve lo que devuelve el selector. La pantalla del BAPLIE de salida lo
+/// da por exportado cuando no es `null` (o siempre en Web).
 class DepartureExportRepositoryImpl implements DepartureExportRepository {
   const DepartureExportRepositoryImpl();
 

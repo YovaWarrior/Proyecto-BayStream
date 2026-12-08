@@ -141,6 +141,8 @@ class SourceManifest extends Equatable {
     });
   }
 
+  /// Devuelve la entrada del manifiesto para el tipo de fuente [kind], o
+  /// `null` si no la declara o no se entendió al leerla.
   SourceManifestEntry? operator [](OperationSourceKind kind) => entries[kind];
 
   /// La entrada del listado de la agencia (T-127), si la hay.

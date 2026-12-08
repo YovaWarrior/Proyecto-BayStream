@@ -163,6 +163,14 @@ class OperationProgress {
   }
 }
 
+/// El avance de un grupo de bahía en la escala: cuánto queda y cuánto se
+/// hizo de cada cosa (descargas, cargas de llenos y de vacíos, por zona),
+/// más sus reestibas, conflictos y tapas, y el último movimiento.
+///
+/// Se va sumando mientras se calcula el avance; al final solo se lee. La
+/// bahía es la de referencia del grupo (la par), y [paired] dice si cuenta
+/// también alguna impar vecina. Los totales que expone suman cubierta y
+/// bodega.
 class BayOperationProgress {
   /// La bahía de referencia del grupo: la par (T-122, H5; `reference_bay.dart`).
   final int bay;
@@ -226,6 +234,9 @@ class BayOperationProgress {
   }
 }
 
+/// Un conflicto tal como se muestra en el avance: el conflicto de la
+/// bitácora, la celda donde ocurrió, si se sabe, y el movimiento que lo
+/// causó, si lo hay.
 class ProgressConflict {
   final OperationConflict conflict;
   final String? position;
@@ -233,6 +244,10 @@ class ProgressConflict {
   const ProgressConflict(this.conflict, this.position, this.movement);
 }
 
+/// El enlace entre una celda del plano y el objeto de la operación que está
+/// o se prevé en ella: la clave del objeto, la posición y su papel.
+///
+/// [displayKey] es la clave para mostrar; si no se da, es la misma [key].
 class OperationCellLink {
   final String key;
   final String displayKey;

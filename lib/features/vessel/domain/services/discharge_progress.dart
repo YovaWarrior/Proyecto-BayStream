@@ -111,6 +111,8 @@ class DischargeProgress {
     }
   }
 
+  /// Devuelve el estado del contenedor en el plano de llegada, o `null` si
+  /// el plano de llegada no lo trae o el estado no lo conoce.
   ItemStatus? statusOf(String containerId) => state['C:$containerId'];
 
   /// El movimiento que dejó al contenedor como está, si lo hay.
@@ -124,6 +126,8 @@ class DischargeProgress {
       .where((c) => plan.arrival.containsKey(c.key))
       .toList(growable: false);
 
+  /// Devuelve los conteos de esa bahía, o `null` si el plano de llegada no
+  /// tiene nada en ella.
   BayDischargePending? forBay(int number) => bays[number];
 
   int get deckPending => bays.values.fold(0, (s, b) => s + b.deckPending);
@@ -133,6 +137,12 @@ class DischargeProgress {
   int get restows => bays.values.fold(0, (s, b) => s + b.restows);
 }
 
+/// Los conteos de una bahía en la descarga del plano de llegada: lo
+/// pendiente en cubierta y en bodega, lo descargado, lo cancelado y las
+/// reestibas, también por zona.
+///
+/// Se va sumando mientras se recorre el plano; al final solo se lee. El
+/// número de bahía sale con dos dígitos en [label].
 class BayDischargePending {
   final int bay;
   int deckPending = 0;

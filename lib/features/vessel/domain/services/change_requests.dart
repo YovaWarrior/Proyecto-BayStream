@@ -14,6 +14,8 @@ class ChangeRequests {
   static const signInToMove = 'Mover exige una cuenta autorizada: inicia sesión '
       'o pide al responsable que autorice la tuya.';
 
+  /// Devuelve si el objeto del plan de carga con esa clave sigue pendiente:
+  /// es de carga y aún no se movió ni se canceló.
   bool pending(LoadingOperation data, String key) =>
       data.plan.loading[key]?.role == PlanRole.load &&
       data.state[key]?.state == ItemState.planned;
@@ -66,6 +68,12 @@ class ChangeRequests {
     return draft;
   }
 
+  /// Prepara el movimiento que cancela un objeto pendiente del plan de
+  /// carga; no lo registra, solo devuelve el borrador.
+  ///
+  /// Exige una cuenta de oficina autorizada y una operación publicada y
+  /// abierta. Lanza `StateError` con el mensaje para el operador si el
+  /// objeto no está pendiente o si el borrador no es válido.
   MovementDraft cancel(Operation operation, Operator? actor,
       LoadingOperation data, String key, String reason) {
     _access(operation, actor, OperatorRole.office);
@@ -80,6 +88,9 @@ class ChangeRequests {
     return draft;
   }
 
+  /// Devuelve los cambios de oficina sobre ese objeto que se pueden
+  /// deshacer: su cancelación, o un cambio de posición que no sea una
+  /// solicitud. Van del más reciente al más antiguo; los anulados no entran.
   List<Movement> undoable(LoadingOperation data, String key) => data.movements
       .where((m) =>
           !data.state.voided.contains(m.id) &&
@@ -91,6 +102,13 @@ class ChangeRequests {
       .toList()
     ..sort((a, b) => Movement.compareOrder(b, a));
 
+  /// Prepara el movimiento que anula uno de los cambios que se pueden
+  /// deshacer sobre ese objeto; no lo registra, solo devuelve el borrador.
+  ///
+  /// Exige una cuenta de oficina autorizada y una operación publicada y
+  /// abierta, que el objeto siga siendo de carga, que el movimiento siga
+  /// vigente y un motivo de hasta 300 caracteres. Si no, lanza `StateError`
+  /// con el mensaje para el operador.
   MovementDraft undo(Operation operation, Operator? actor,
       LoadingOperation data, String key, String movementId, String reason) {
     _access(operation, actor, OperatorRole.office);
@@ -120,6 +138,17 @@ class ChangeRequests {
     }
   }
 
+  /// Revisa si un lote de cambios de posición se puede aplicar al plan de
+  /// carga tal como está, y devuelve el mensaje para el operador si no, o
+  /// `null` si se puede.
+  ///
+  /// Comprueba, para cada cambio: que el objeto esté en el plan de carga,
+  /// que su origen no haya cambiado, que la celda destino exista en la
+  /// geometría del buque, que el tamaño quepa en esa bahía (un 20 en impar,
+  /// un 40 en par), y que la celda no choque con lo que hay a bordo, con lo
+  /// previsto para otros objetos ni con los destinos del propio lote. Los
+  /// orígenes de los objetos del lote no cuentan como ocupación, para que
+  /// un intercambio sea posible.
   String? review(LoadingOperation data, List<PositionChange> changes) {
     final batch = PositionChange.readAll(
       changes.map((c) => c.toJson()).toList(),
@@ -258,6 +287,13 @@ class ChangeRequests {
       // T-112: sin segunda frase, la acción por defecto.
       ' ${then ?? 'Elige otra celda.'}';
 
+  /// Prepara la solicitud de cambio de posición que envía el muelle; no la
+  /// registra, solo devuelve el borrador.
+  ///
+  /// Exige una cuenta de muelle autorizada y una operación publicada y
+  /// abierta. Antes valida el borrador y pasa [preview]: solo objetos de
+  /// carga pendientes y reservas del mismo grupo en un intercambio. Si algo
+  /// no vale, lanza `StateError` con el mensaje para el operador.
   MovementDraft request(Operation operation, Operator? actor,
       LoadingOperation data, List<PositionChange> changes, String reason) {
     _access(operation, actor, OperatorRole.dock);
@@ -267,6 +303,14 @@ class ChangeRequests {
     return draft;
   }
 
+  /// Prepara la decisión de la oficina sobre una solicitud: la aprueba con
+  /// el movimiento que aplica sus cambios, o la rechaza. No registra nada,
+  /// solo devuelve el borrador.
+  ///
+  /// Exige una cuenta de oficina autorizada y una operación publicada y
+  /// abierta, y que la solicitud siga pendiente. Para aprobar, vuelve a
+  /// pasar [review]: si el plan cambió y ya no se puede aplicar, lanza
+  /// `StateError` con el motivo en vez de aprobarla.
   MovementDraft decide(Operation operation, Operator? actor,
       LoadingOperation data, String requestId, String reason,
       {required bool approve}) {

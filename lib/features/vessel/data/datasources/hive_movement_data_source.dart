@@ -60,6 +60,16 @@ class HiveMovementDataSource {
     return HiveMovementDataSource._(operations, movements, device, deviceId, sequence);
   }
 
+  /// Devuelve el número de secuencia siguiente para esta instalación y avanza
+  /// el contador en memoria.
+  ///
+  /// El contador no se guarda aparte: al abrir sale del mayor `sequence` entre
+  /// los movimientos guardados de este dispositivo. Llamarlo ya consume el
+  /// número, aunque el movimiento que lo recibe no llegue a guardarse.
+  ///
+  /// El repositorio lo pone en `Movement.sequence` al registrar un movimiento;
+  /// desempata el orden de la bitácora cuando la hora y el dispositivo
+  /// coinciden.
   int nextSequence() => ++_sequence;
 
   Future<void> _write(Future<void> Function() operation) {
@@ -69,6 +79,12 @@ class HiveMovementDataSource {
     return result;
   }
 
+  /// Guarda o reemplaza el registro de un movimiento, con la clave de su id,
+  /// y escribe a disco antes de terminar.
+  ///
+  /// El registro lleva la versión del esquema, el movimiento y su estado de
+  /// envío, así que sobrescribe por completo el anterior: quien llama debe
+  /// entregar el registro completo. Espera su turno en la cola de escritura.
   Future<void> putMovement(MovementRecord record) => _write(() async {
         await _movements.put(record.movement.id, _encodeMovement(record));
         await _movements.flush();
@@ -82,16 +98,33 @@ class HiveMovementDataSource {
         await _movements.flush();
       });
 
+  /// Devuelve el registro guardado con ese id, con su estado de envío, o
+  /// `null` si no existe.
+  ///
+  /// Lee de la caja en memoria, sin esperar la cola de escritura. Un registro
+  /// con otra versión de esquema lanza `FormatException` al decodificarse, y
+  /// un estado de envío que no se reconoce se lee como `localOnly`.
   MovementRecord? movement(String id) {
     final record = _movements.get(id);
     return record == null ? null : _decodeMovement(record);
   }
 
+  /// Devuelve los registros de los movimientos de esa operación, en el orden
+  /// de las claves de la caja, que no es el de la hora.
+  ///
+  /// No filtra por estado de envío: entran los propios, los recibidos y los
+  /// rechazados. Si no hay ninguno, la lista es vacía.
   List<MovementRecord> movements(String operationId) => _movements.values
       .map(_decodeMovement)
       .where((r) => r.movement.operationId == operationId)
       .toList();
 
+  /// Guarda o reemplaza una operación, con la clave de su id, y escribe a
+  /// disco antes de terminar.
+  ///
+  /// El registro lleva la versión del esquema y el `toJson()` completo de la
+  /// operación: es la copia con la que la app vuelve a abrir la operación en
+  /// este dispositivo. Espera su turno en la cola de escritura.
   Future<void> putOperation(Operation operation) => _write(() async {
         await _operations.put(operation.id, jsonEncode({
           'schemaVersion': schemaVersion,
@@ -100,19 +133,37 @@ class HiveMovementDataSource {
         await _operations.flush();
       });
 
+  /// Devuelve la operación guardada con ese id, o `null` si no existe.
+  ///
+  /// Lee de la caja en memoria, sin esperar la cola de escritura. Un registro
+  /// con otra versión de esquema lanza `FormatException` al decodificarse.
   Operation? operation(String id) {
     final record = _operations.get(id);
     return record == null ? null : _decodeOperation(record);
   }
 
+  /// Devuelve las operaciones guardadas en este dispositivo, de la más
+  /// reciente a la más antigua por `createdAt`.
+  ///
+  /// Entra todo lo guardado, publicado o no. Un registro con otra versión de
+  /// esquema lanza `FormatException` al decodificarse.
   List<Operation> operations() => _operations.values.map(_decodeOperation).toList()
     ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
+  /// Borra de este dispositivo la operación con ese id y escribe a disco.
+  ///
+  /// Es un borrado solo local: no toca sus movimientos ni la nube. Si el id
+  /// no existe, no cambia nada. Espera su turno en la cola de escritura.
   Future<void> deleteOperation(String id) => _write(() async {
         await _operations.delete(id);
         await _operations.flush();
       });
 
+  /// Espera la cola de escritura y cierra las tres cajas, también si falla el
+  /// cierre de alguna.
+  ///
+  /// Cierra la del dispositivo en un `finally`, para no dejarla abierta si
+  /// falla otra. Después de cerrar, la fuente no sirve para más.
   Future<void> close() async {
     await _writes;
     try {

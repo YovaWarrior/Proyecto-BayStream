@@ -75,6 +75,10 @@ class ReservedSlot extends Equatable {
         dangerousGoods
       ];
 
+  /// Lo que se guarda del slot reservado, dentro del viaje: la posición de
+  /// estiba, el estado por su nombre interno y las declaraciones DGS siempre;
+  /// el resto solo si tiene valor. Lo lee [ReservedSlot.fromJson], que lee
+  /// un estado que no reconoce como `unknown`.
   Map<String, dynamic> toJson() => {
         'stowagePosition': stowagePosition.toJson(),
         if (isoSizeType != null) 'isoSizeType': isoSizeType,

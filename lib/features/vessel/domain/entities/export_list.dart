@@ -27,19 +27,30 @@ class CodeEquivalences extends Equatable {
 
   static final empty = CodeEquivalences();
 
+  /// Devuelve la tabla de equivalencias de esa clase, del código del listado
+  /// al del plan. No se puede modificar: los cambios se hacen con [put] y
+  /// [remove], que devuelven otra tabla.
   Map<String, String> of(EquivalenceKind kind) => _tables[kind]!;
 
+  /// Devuelve con qué código del plan equivale el del listado, o `null` si
+  /// no está en la tabla.
   String? lookup(EquivalenceKind kind, String code) => _tables[kind]![code];
 
+  /// Devuelve el código del plan que equivale al del listado o, si no está
+  /// en la tabla, el mismo código tal cual.
   String translate(EquivalenceKind kind, String code) => lookup(kind, code) ?? code;
 
   bool get isEmpty => _tables.values.every((t) => t.isEmpty);
 
+  /// Devuelve otra tabla con esa equivalencia agregada o reemplazada; la
+  /// actual no cambia.
   CodeEquivalences put(EquivalenceKind kind, String from, String to) => CodeEquivalences({
         ..._tables,
         kind: {..._tables[kind]!, from: to},
       });
 
+  /// Devuelve otra tabla sin esa equivalencia; si el código no estaba, la
+  /// tabla devuelta es igual a la actual.
   CodeEquivalences remove(EquivalenceKind kind, String from) => CodeEquivalences({
         ..._tables,
         kind: {..._tables[kind]!}..remove(from),
@@ -59,6 +70,9 @@ class CodeEquivalences extends Equatable {
               .join(','),
       ];
 
+  /// Lo que se guarda en los ajustes del dispositivo: una entrada por clase,
+  /// con el nombre de red de la clase como clave. Lo lee
+  /// [CodeEquivalences.fromJson], que deja vacía la clase que falte.
   Map<String, dynamic> toJson() => {
         for (final kind in EquivalenceKind.values) kind.wire: _tables[kind],
       };
@@ -255,6 +269,11 @@ class ExportListRow extends Equatable {
   /// Grupo de un vacío: tipo, puerto de descarga y línea, ya traducidos.
   ({String type, String pod, String line}) get group => (type: type, pod: pod, line: line);
 
+  /// Devuelve esta fila con los códigos vigentes traducidos por la tabla de
+  /// equivalencias: tipo, puerto de carga, puerto de descarga y línea.
+  ///
+  /// La traducción parte siempre de los códigos del Excel (`list*`), nunca de
+  /// una traducción anterior, y deja todo lo demás igual.
   ExportListRow translated(CodeEquivalences equivalences) => ExportListRow(
         sheetRow: sheetRow,
         order: order,
@@ -288,6 +307,9 @@ class ExportListRow extends Equatable {
         hour, seal, agency, section, imdgClass, unNumbers,
       ];
 
+  /// Lo que se guarda y publica de la fila del listado: fila y orden,
+  /// matrícula, el estado por su nombre interno, los códigos ya traducidos y
+  /// también los del Excel. Lo lee el `fromJson` de la misma clase.
   Map<String, dynamic> toJson() => {
         'row': sheetRow,
         'order': order,
@@ -380,6 +402,8 @@ class ExportListIssue extends Equatable {
   @override
   List<Object?> get props => [sheetRow, message];
 
+  /// Lo que se guarda del problema de lectura: el número de fila del Excel y
+  /// el mensaje. Lo lee [ExportListIssue.fromJson].
   Map<String, dynamic> toJson() => {'row': sheetRow, 'message': message};
 
   factory ExportListIssue.fromJson(Map<String, dynamic> json) =>
@@ -502,6 +526,9 @@ class ExportList extends Equatable {
   /// Cuántas agencias trae el listado, sin contar «AGREGADOS».
   int get agencyCount => agencyGroups.where((g) => !g.added).length;
 
+  /// Devuelve la fila del listado con esa matrícula, o `null` si no está.
+  ///
+  /// Si la matrícula sale en más de una fila, devuelve la primera.
   ExportListRow? byContainer(String containerId) {
     for (final row in rows) {
       if (row.containerId == containerId) return row;
@@ -509,6 +536,10 @@ class ExportList extends Equatable {
     return null;
   }
 
+  /// Devuelve la fila del listado con ese orden (su número de OR), o `null`
+  /// si no está.
+  ///
+  /// Si el orden sale en más de una fila, devuelve la primera.
   ExportListRow? byOrder(int order) {
     for (final row in rows) {
       if (row.order == order) return row;

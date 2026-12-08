@@ -10,6 +10,11 @@ import 'source_revisions.dart';
 /// Clase de error remoto, ya clasificada por el adaptador (T-79a 4.5).
 enum RemoteErrorKind { unauthenticated, permissionDenied, unavailable, invalid }
 
+/// Falla del almacén remoto, ya clasificada por el adaptador para que el
+/// motor la trate sin conocer el SDK de la nube.
+///
+/// Lleva la clase del error, el código tal como lo dio el servicio y, si lo
+/// hay, un detalle; `toString()` los reúne para el registro.
 class RemoteStoreException implements Exception {
   final RemoteErrorKind kind;
   final String code;
@@ -21,8 +26,17 @@ class RemoteStoreException implements Exception {
   String toString() => 'RemoteStoreException($code${detail == null ? '' : ': $detail'})';
 }
 
+/// Lo que la nube responde sobre una cuenta cuando el motor pregunta si
+/// puede escribir: `active` si está autorizada, `inactive` si figura pero
+/// está desactivada, `absent` si no está en la lista y `unknown` si la nube
+/// no pudo responder.
 enum RemoteAuthorization { active, inactive, absent, unknown }
 
+/// Un aviso de la escucha de una operación: los movimientos que la nube
+/// tiene y de dónde salió el aviso.
+///
+/// El motor usa `fromServer` para no confundir la caché local del SDK con
+/// una respuesta del servidor.
 class RemoteSnapshot {
   /// Movimientos que el servidor ya tiene: sin escrituras pendientes de
   /// este cliente.
@@ -49,7 +63,16 @@ class RemoteOperationDocument {
 abstract class RemoteMovementStore {
   /// `set()` con id = `movement.id`. Termina cuando el servidor confirma.
   Future<void> put(Movement movement);
+  /// Escucha los movimientos de esa operación tal como los tiene la nube,
+  /// con un aviso por cada cambio.
+  ///
+  /// Cada aviso dice si vino del servidor o de la caché local del SDK.
   Stream<RemoteSnapshot> watch(String operationId);
+  /// Pregunta a la nube si esa cuenta está autorizada a escribir.
+  ///
+  /// Responde con [RemoteAuthorization]: `absent` si su documento no existe,
+  /// `active` o `inactive` según su estado, y `unknown` si la nube no pudo
+  /// responder, caso en el que el motor no saca conclusiones.
   Future<RemoteAuthorization> authorizationOf(String uid);
 
   /// Cuándo se cerró la operación en la nube; null si sigue abierta.
@@ -86,12 +109,18 @@ class OwnSourceWrites {
   static String _key(String operationId, OperationSourceKind kind, String sha256) =>
       '$operationId/${kind.wire}/$sha256';
 
+  /// Anota una escritura propia en vuelo, por operación, tipo de fuente y
+  /// huella del texto entero.
   void begin(String operationId, OperationSourceKind kind, String sha256) =>
       _inFlight.add(_key(operationId, kind, sha256));
 
+  /// Quita la anotación de esa escritura, cuando el adaptador terminó de
+  /// guardar en local o falló.
   void end(String operationId, OperationSourceKind kind, String sha256) =>
       _inFlight.remove(_key(operationId, kind, sha256));
 
+  /// Devuelve si esa fuente sigue anotada: mientras lo esté, el motor no la
+  /// baja ni avisa aunque ya aparezca en el manifiesto.
   bool contains(String operationId, OperationSourceKind kind, String sha256) =>
       _inFlight.contains(_key(operationId, kind, sha256));
 
@@ -196,6 +225,11 @@ class SyncEngine {
   SyncStatus get current => _current;
   Stream<SyncStatus> get status => _status.stream;
 
+  /// Arranca el motor: se pone a seguir la bitácora local de la operación,
+  /// enciende el reloj de reintentos y fija quién es el operador.
+  ///
+  /// Desde entonces, cada cambio en la bitácora y cada tick disparan el envío
+  /// de lo pendiente y la revisión de las fuentes.
   Future<void> start(Operator? operator) async {
     _local = log.watch(operation.id).listen((records) {
       _records = records;
@@ -647,6 +681,10 @@ class SyncEngine {
     _status.add(next);
   }
 
+  /// Detiene el motor: cancela el reloj, cierra las escuchas (remota, de
+  /// fuentes y de la bitácora) y cierra el flujo de estado.
+  ///
+  /// Después de detenido, el motor ya no envía ni vuelve a intentarlo.
   Future<void> stop() async {
     _stopped = true;
     _timer?.cancel();

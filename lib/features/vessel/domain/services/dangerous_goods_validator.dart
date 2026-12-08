@@ -12,6 +12,14 @@ import 'segregation_rules.dart';
 class DangerousGoodsValidator {
   const DangerousGoodsValidator();
 
+  /// Evalúa todas las parejas de declaraciones de mercancías peligrosas y
+  /// devuelve un resultado por cada hallazgo; lista vacía si no hay ninguno.
+  ///
+  /// Un contenedor peligroso sin lista completa de DGS, o con una
+  /// declaración incompleta, da un resultado `notEvaluated` y no entra en
+  /// las parejas. Cada pareja se evalúa con [evaluatePair], también dos
+  /// declaraciones del mismo contenedor, que si exigen segregación queda
+  /// `nonConforming`.
   List<StowageValidationResult> validate(
       Iterable<ContainerUnit> containers, VesselGeometry geometry,
       {Map<int, HatchCoverDeclaration> hatchCovers = const {}}) {
@@ -61,6 +69,19 @@ class DangerousGoodsValidator {
     return List.unmodifiable(results);
   }
 
+  /// Evalúa una pareja de declaraciones contra la tabla de segregación del
+  /// IMDG y devuelve un único resultado, con el estado, el mensaje y las
+  /// referencias de lo que se aplicó o de lo que faltó.
+  ///
+  /// Toma la exigencia más alta entre las clases de ambas, también con sus
+  /// peligros secundarios. Si falta algo para comparar (declaración
+  /// incompleta, tipo de unidad, posición, tamaño), o el caso queda fuera de
+  /// esta evaluación, devuelve `notEvaluated`. Si están en zonas distintas,
+  /// la cubierta entre ellas satisface la exigencia, salvo con bodega
+  /// abierta declarada. Si no, se miran primero la disposición vertical y
+  /// después los huecos entre huellas, longitudinal o transversal.
+  /// [occupiedCenterRows] y [hatchCovers] permiten contar la fila central
+  /// como hueco y saber si hay una bodega abierta entre las unidades.
   StowageValidationResult evaluatePair(ContainerUnit a, DangerousGoods da,
       ContainerUnit b, DangerousGoods db, VesselGeometry geometry,
       {Set<(bool, int)> occupiedCenterRows = const {},

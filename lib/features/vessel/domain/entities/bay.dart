@@ -184,6 +184,8 @@ class Bay extends Equatable {
         slotsOccupiedByNeighbors,
       ];
 
+  /// Devuelve una copia de la bahía con los campos indicados; un argumento
+  /// en `null` conserva el valor actual, así que no sirve para vaciar uno.
   Bay copyWith({
     int? bayNumber,
     bool? is40FtBay,

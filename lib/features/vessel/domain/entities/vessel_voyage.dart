@@ -101,6 +101,8 @@ class VesselVoyage extends Equatable {
 
   int get totalReservedSlots => reservedSlots.length;
 
+  /// Devuelve los slots reservados cuya bahía es [bayNumber], en el orden en
+  /// que están en el viaje; vacío si no hay ninguno.
   List<ReservedSlot> getReservedSlotsInBay(int bayNumber) => reservedSlots
       .where((slot) => slot.stowagePosition.bay == bayNumber).toList();
   
@@ -356,6 +358,11 @@ class VesselVoyage extends Equatable {
         vesselProfileKey,
       ];
 
+  /// Devuelve una copia del viaje con los campos indicados; un argumento en
+  /// `null` conserva el valor actual, así que no sirve para vaciar uno.
+  ///
+  /// La excepción es el puerto de escala: para dejarlo sin valor se usa
+  /// `clearPortOfCall`, que manda sobre [portOfCall].
   VesselVoyage copyWith({
     String? id,
     Vessel? vessel,
@@ -567,6 +574,9 @@ class BaplieMetadata extends Equatable {
         preparationDateTime,
       ];
 
+  /// Lo que se guarda de la cabecera del BAPLIE, dentro del viaje: cada campo
+  /// solo si el archivo lo trae, y la fecha de preparación en ISO 8601. Lo
+  /// lee [BaplieMetadata.fromJson].
   Map<String, dynamic> toJson() => {
         if (messageReference != null) 'messageReference': messageReference,
         if (messageType != null) 'messageType': messageType,
@@ -623,6 +633,12 @@ enum BaplieReadNoticeKind {
       this == duplicate;
 }
 
+/// Un aviso de lectura del BAPLIE: los contenedores o segmentos con un
+/// problema del mismo tipo ([kind]), descritos en [details].
+///
+/// Es inmutable y se compara por tipo y detalles. Viaja con el viaje en el
+/// almacén local y en la nube: al guardar, unos tipos llevan el detalle como
+/// texto y otros la posición del contenedor, para no repetir matrículas.
 class BaplieReadNotice extends Equatable {
   final BaplieReadNoticeKind kind;
   final List<String> details;

@@ -68,6 +68,12 @@ class Operator extends Equatable {
   @override
   List<Object?> get props => [uid, name, role, authorized, cached, isAdmin];
 
+  /// Lo que queda en la copia local del último operador: uid, nombre, rol, y
+  /// si está autorizada y es administradora. No incluye `cached`, que es
+  /// cierto justamente porque viene de esta copia.
+  ///
+  /// Al leerla, un rol que no se reconoce entra como `dock` y una copia
+  /// antigua sin `isAdmin`, como falso.
   Map<String, dynamic> toJson() => {
         'uid': uid,
         'name': name,
@@ -92,6 +98,12 @@ class Operator extends Equatable {
   }
 }
 
+/// Contrato de la sesión con cuenta: quién opera, iniciar y cerrar sesión, y
+/// recuperar la contraseña.
+///
+/// La sesión y la copia local del último operador conviven: sin red, la app
+/// arranca con el último operador conocido. En una compilación sin Firebase
+/// no hay cuentas y `supportsAccounts` es falso.
 abstract class SessionRepository {
   /// Falso en una compilación sin Firebase: la app sigue en el modo de un
   /// solo dispositivo y no ofrece iniciar sesión.
@@ -102,13 +114,31 @@ abstract class SessionRepository {
   Stream<Operator?> watchOperator();
   Operator? get current;
 
+  /// Inicia sesión con correo y contraseña y devuelve el operador con el
+  /// rol y la autorización que da la lista de autorizados.
+  ///
+  /// Un rechazo del servicio de cuentas vuelve como `Left` de
+  /// `ServerFailure` con el código del caso. Al conseguirlo, actualiza la
+  /// copia local del último operador.
   Future<Either<Failure, Operator>> signIn(String email, String password);
+  /// Cierra la sesión con el servicio de cuentas; de ahí en adelante
+  /// `watchOperator` emite `null`.
+  ///
+  /// No toca la bitácora: los movimientos registrados quedan como están y
+  /// los pendientes de envío esperan a que su autor vuelva a iniciar sesión.
   Future<Either<Failure, void>> signOut();
+  /// Pide al servicio de cuentas el correo para restablecer la contraseña
+  /// de esa cuenta.
+  ///
+  /// No inicia sesión ni cambia la sesión actual. Un rechazo del servicio
+  /// vuelve como `Left` de `ServerFailure`.
   Future<Either<Failure, void>> sendPasswordReset(String email);
 
   /// Pregunta al servidor si la sesión sigue valiendo. Si la cuenta se
   /// deshabilitó, cierra la sesión; los movimientos pendientes esperan.
   Future<void> verify();
 
+  /// Cierra las escuchas de la cuenta y de la lista de autorizados y termina
+  /// el flujo de `watchOperator`.
   Future<void> dispose();
 }

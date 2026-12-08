@@ -50,6 +50,16 @@ class HiveVesselDataSource {
     return result;
   }
 
+  /// Guarda el viaje por su id en la caja `<namespace>_voyages` y deja como
+  /// máximo los cinco últimos incorporados.
+  ///
+  /// El registro es el del codificador con un `savedOrder` al nivel superior:
+  /// uno más que el del último si el id es nuevo, o el que ya tenía si estaba
+  /// guardado. El orden de «Recientes» sale de ahí, no de la fecha del
+  /// archivo. Al pasar de cinco borra los más antiguos por ese orden y
+  /// compacta la caja; también la compacta al reemplazar un viaje.
+  ///
+  /// Espera su turno en la cola de escritura y hace `flush` antes de terminar.
   Future<void> saveVoyage(VesselVoyage voyage) => _writeVoyages(() async {
     final keys = _orderedKeys();
     final existing = _voyages.get(voyage.id);
@@ -73,6 +83,10 @@ class HiveVesselDataSource {
     }
   });
 
+  /// Devuelve el viaje guardado con ese id, o `null` si no está.
+  ///
+  /// Lee de la caja en memoria, sin esperar la cola de escritura. Un registro
+  /// con otra versión de esquema lanza `FormatException` al decodificarse.
   VesselVoyage? getVoyageById(String id) {
     final record = _voyages.get(id);
     return record == null ? null : _codec.decodeVoyage(record);
@@ -90,36 +104,64 @@ class HiveVesselDataSource {
     });
   }
 
+  /// Devuelve los viajes guardados, del último incorporado al primero.
+  ///
+  /// El orden es el de `savedOrder` (y el de la clave si coincide), no el de
+  /// la fecha del archivo; es el orden en que se listan los recientes.
   List<VesselVoyage> getAllVoyages() => _orderedKeys().reversed
       .map((key) => _codec.decodeVoyage(_voyages.get(key)!)).toList();
 
+  /// Borra de la caja el viaje con ese id, escribe a disco y compacta.
+  ///
+  /// Compacta siempre, para que el viaje borrado no quede en el registro
+  /// histórico del archivo. Si el id no existe, no cambia nada. Espera su
+  /// turno en la cola de escritura.
   Future<void> deleteVoyage(String id) => _writeVoyages(() async {
     await _voyages.delete(id);
     await _voyages.flush();
     await compactLocalStore(_voyages.compact);
   });
 
+  /// Guarda o reemplaza el perfil con la clave de `profile.key` y escribe a
+  /// disco antes de terminar.
+  ///
+  /// A diferencia de los viajes y los ajustes, no pasa por la cola de
+  /// escritura: quien necesite que dos guardados no se crucen debe
+  /// serializarlos, como hace `LocalVesselRepositoryImpl`.
   Future<void> saveProfile(VesselProfile profile) async {
     await _profiles.put(profile.key, _codec.encodeProfile(profile));
     await _profiles.flush();
   }
 
+  /// Devuelve el último puerto de escala confirmado que quedó guardado en los
+  /// ajustes del dispositivo, o `null` si aún no hay ninguno.
   String? getLastConfirmedPortOfCall() => _settings.get('lastConfirmedPortOfCall');
 
+  /// Devuelve si la barra de herramientas del plano queda recogida.
+  ///
+  /// Solo el valor guardado `false` la deja desplegada: sin valor guardado,
+  /// o con otro texto, cuenta como recogida.
   bool getPlanToolbarCollapsed() =>
       _settings.get('planToolbarCollapsed') != 'false';
 
+  /// Guarda, como texto, si la barra de herramientas del plano queda
+  /// recogida. Es un ajuste del dispositivo y espera su turno en la cola de
+  /// escritura.
   Future<void> setPlanToolbarCollapsed(bool collapsed) => _writeVoyages(() async {
     await _settings.put('planToolbarCollapsed', collapsed.toString());
     await _settings.flush();
   });
 
+  /// Devuelve el tema elegido en este dispositivo; sin valor guardado, o con
+  /// uno que no se reconoce, sigue al del sistema.
   AppThemePreference getThemePreference() => switch (_settings.get('themePreference')) {
     'light' => AppThemePreference.light,
     'dark' => AppThemePreference.dark,
     _ => AppThemePreference.system,
   };
 
+  /// Guarda el tema elegido por su nombre interno en los ajustes del
+  /// dispositivo.
   Future<void> setThemePreference(AppThemePreference preference) => _writeVoyages(() async {
     await _settings.put('themePreference', preference.name);
     await _settings.flush();
@@ -128,6 +170,8 @@ class HiveVesselDataSource {
   /// T-117 · Preferencias de la interfaz, en la misma caja de ajustes.
   String? getUiPreference(UiPreference key) => _settings.get('ui.${key.name}');
 
+  /// Guarda una preferencia de la interfaz bajo `ui.<nombre>`; con `null`
+  /// borra la entrada y la lectura vuelve al valor por defecto.
   Future<void> setUiPreference(UiPreference key, String? value) => _writeVoyages(() async {
     if (value == null) {
       await _settings.delete('ui.${key.name}');
@@ -137,6 +181,8 @@ class HiveVesselDataSource {
     await _settings.flush();
   });
 
+  /// Guarda el último puerto de escala confirmado; con `null` borra la
+  /// entrada.
   Future<void> setLastConfirmedPortOfCall(String? port) => _writeVoyages(() async {
     if (port == null) {
       await _settings.delete('lastConfirmedPortOfCall');
@@ -154,6 +200,8 @@ class HiveVesselDataSource {
         : CodeEquivalences.fromJson(jsonDecode(record) as Map<String, dynamic>);
   }
 
+  /// Guarda las equivalencias del listado como JSON en los ajustes del
+  /// dispositivo, reemplazando las anteriores.
   Future<void> saveCodeEquivalences(CodeEquivalences equivalences) => _writeVoyages(() async {
     await _settings.put('codeEquivalences', jsonEncode(equivalences.toJson()));
     await _settings.flush();
@@ -173,6 +221,10 @@ class HiveVesselDataSource {
     }
   }
 
+  /// Guarda la copia local de los colores de puerto como JSON.
+  ///
+  /// Con una asignación vacía y sin fecha ni autor borra la entrada en vez de
+  /// escribir una vacía, y la lectura vuelve a `PortColorAssignments.empty`.
   Future<void> savePortColorAssignments(PortColorAssignments assignments) =>
       _writeVoyages(() async {
         if (assignments.isEmpty &&
@@ -188,9 +240,16 @@ class HiveVesselDataSource {
         await _settings.flush();
       });
 
+  /// Devuelve todos los perfiles guardados en este dispositivo, en el orden
+  /// de las claves de la caja.
   List<VesselProfile> getAllProfiles() =>
       _profiles.values.map(_codec.decodeProfile).toList();
 
+  /// Espera la cola de escritura y cierra las tres cajas, también si falla el
+  /// cierre de alguna.
+  ///
+  /// Cierra primero la de viajes, después la de perfiles y al final la de
+  /// ajustes. Después de cerrar, la fuente no sirve para más.
   Future<void> close() async {
     await _voyageWrites;
     try {

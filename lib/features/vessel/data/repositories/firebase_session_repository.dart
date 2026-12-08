@@ -14,10 +14,18 @@ import '../../domain/repositories/session_repository.dart';
 /// Copia local del último operador, para arrancar sin red (T-79a 3.3).
 /// Guarda uid, nombre y rol; nunca el correo ni la contraseña.
 abstract class LastOperatorStore {
+  /// Devuelve el último operador que inició sesión en este dispositivo, o
+  /// `null` si no hay ninguno guardado.
   Operator? read();
+  /// Reemplaza la copia local del último operador; con `null` la borra.
   Future<void> write(Operator? operator);
 }
 
+/// Implementación de [LastOperatorStore] en una caja de Hive, con una sola
+/// clave (`lastOperator`).
+///
+/// Guarda solo lo que emite `Operator.toJson()`. Al leer, un registro
+/// ausente o que no se puede interpretar devuelve `null`.
 class HiveLastOperatorStore implements LastOperatorStore {
   final Box<String> _box;
   HiveLastOperatorStore._(this._box);
@@ -171,6 +179,12 @@ class FirebaseSessionRepository implements SessionRepository {
     }
   }
 
+  /// Traduce un código de rechazo de Firebase al mensaje que ve el operador
+  /// al iniciar sesión.
+  ///
+  /// El correo o la contraseña incorrectos comparten un mismo mensaje, para
+  /// no revelar cuál de los dos falla. Un código que BayStream no reconoce se
+  /// anota con `debugPrint` y vuelve un mensaje que no lo muestra.
   static String signInMessage(String code) => switch (code) {
         'invalid-credential' ||
         'wrong-password' ||

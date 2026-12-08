@@ -31,6 +31,12 @@ class RepeatedContainer {
       [for (final p in positions) if (p != position) p]);
 }
 
+/// Las consultas sobre matrículas repetidas en un plan: cuáles hay, qué
+/// celdas quedan sin poder operarse y cómo se muestran y se explican.
+///
+/// No se instancia: todo son consultas estáticas, sin estado. Un contenedor
+/// solo puede estar en una celda, y el plan que lo trae en más de una no
+/// entra a la nube.
 class RepeatedContainers {
   const RepeatedContainers._();
 
@@ -69,6 +75,9 @@ class RepeatedContainers {
       : '${position.substring(0, 3)}-${position.substring(3, 5)}-'
           '${position.substring(5)}';
 
+  /// Devuelve las celdas como se escriben en un aviso, separadas por comas y
+  /// con «y» antes de la última: «018-01-82 y 018-00-82». Con una sola, solo
+  /// esa; sin ninguna, texto vacío.
   static String joined(List<String> positions) {
     final cells = [for (final p in positions) cell(p)];
     if (cells.length < 2) return cells.join();

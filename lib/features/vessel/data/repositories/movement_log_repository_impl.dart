@@ -11,6 +11,25 @@ import '../../domain/entities/operation.dart';
 import '../../domain/repositories/movement_log_repository.dart';
 import '../datasources/hive_movement_data_source.dart';
 
+/// Implementación de [MovementLogRepository] sobre [HiveMovementDataSource].
+///
+/// Las lecturas y escrituras pasan por `_guard`: un error dentro se anota con
+/// `debugPrint` y vuelve como `Left` de `CacheFailure`. `watch` no pasa por
+/// ahí: devuelve su flujo tal cual.
+///
+/// Lo que el contrato no dice:
+///
+/// - El `createdAt` de un movimiento sale de `clock`, la hora del sistema si
+///   no se inyecta otra, truncada a milisegundos para que el orden sea igual
+///   en los tres clientes.
+/// - `append` rechaza un borrador inválido con un `ValidationFailure` antes de
+///   tocar el almacén. En las cargas y en la asignación de vacíos pone
+///   `operatedAt` con esa hora si el borrador no lo trae.
+/// - `acceptRemote` no reescribe lo propio: de la nube solo entra la hora de
+///   recepción.
+/// - `markConfirmed` y `markRejected` no escriben si el movimiento no
+///   existe, ni cuando ya no hay nada que cambiar.
+/// - `close` cierra primero el flujo de `watch`, después el almacén.
 class MovementLogRepositoryImpl implements MovementLogRepository {
   final HiveMovementDataSource _source;
   final DateTime Function() _clock;

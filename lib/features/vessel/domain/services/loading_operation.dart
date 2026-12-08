@@ -99,6 +99,8 @@ class LoadingOperation {
         repeated);
   }
 
+  /// Devuelve el objeto del plan de carga que corresponde a esa fila por su
+  /// matrícula, o `null` si el plan no lo carga aquí.
   PlanItem? numbered(ExportListRow row) {
     final item = plan.loading['C:${row.containerId}'];
     return item?.role == PlanRole.load ? item : null;
@@ -209,6 +211,9 @@ class LoadingOperation {
         movements.where((movement) => !replaced.contains(movement.id)));
   }
 
+  /// Devuelve si el contenedor de esa fila todavía se puede operar: no está
+  /// cancelado ni ya movido. Con [correcting], se mira el estado como estaba
+  /// antes de ese movimiento, para poder corregirlo.
   bool available(ExportListRow row, {Movement? correcting}) {
     final before = _before(correcting);
     if (before['C:${row.containerId}']?.state == ItemState.cancelled) {
@@ -237,6 +242,13 @@ class LoadingOperation {
   OperationState? _operatedOf;
   Set<String>? _operatedSet;
 
+  /// Devuelve las reservas del plan de carga donde se puede asignar ese
+  /// vacío: del mismo grupo (tipo, puerto y línea), donde cabe, pendientes y
+  /// con su celda libre. Si no es un vacío sin número o no está disponible,
+  /// la lista es vacía.
+  ///
+  /// Van primero las de la bahía mostrada de [selectedBay] y luego por
+  /// posición.
   List<ReservedSlot> slots(ExportListRow row,
       {int? selectedBay, Movement? correcting}) {
     if (!row.isEmpty ||
@@ -275,6 +287,7 @@ class LoadingOperation {
   /// de la par de referencia (`reference_bay.dart`), con las bahías que el
   /// plan dibuja.
   int displayBay(int bay) => referenceBay(bay, hasBay: loading.bays.containsKey);
+  /// Devuelve el número de bahía de una posición, por su código ISO.
   int bayOf(String position) => IsoCoordinateParser.parse(position).bay;
 
   /// T-122 (H6, 10.56) · Los vacíos asignados a una reserva, como contenedores
@@ -313,6 +326,9 @@ class LoadingOperation {
     return result;
   }
 
+  /// Devuelve el movimiento que dejó el objeto con esa clave como está, o
+  /// `null` si no tiene. Si fue una carga rechazada por ocupación, devuelve
+  /// esa carga, para que también se pueda deshacer o corregir.
   Movement? movementOf(String key) {
     final id = state[key]?.movementId;
     for (final event in movements) {

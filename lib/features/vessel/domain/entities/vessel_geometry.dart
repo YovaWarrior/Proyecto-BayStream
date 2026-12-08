@@ -272,6 +272,9 @@ class VesselGeometry extends Equatable {
        deckTierFloor, firstHoldTier, firstDeckTier,
        centerRowOnDeck, centerRowInHold];
 
+  /// Devuelve una copia con los campos indicados; un argumento en `null`
+  /// conserva el valor actual, salvo en las dos filas centrales, que sí
+  /// aceptan `null` porque su valor puede ser «sin fila central».
   VesselGeometry copyWith({
     int? portRows,
     int? starboardRows,
@@ -313,6 +316,10 @@ class VesselGeometry extends Equatable {
         deckTiers: deckTiers,
       );
 
+  /// Lo que se guarda de la geometría, dentro del perfil: niveles y filas
+  /// siempre, y el límite de apilamiento solo si está declarado. Lo lee
+  /// [VesselGeometry.fromJson], que pone `80`, `2` y `82` donde falta la
+  /// base de cubierta o los primeros niveles.
   Map<String, dynamic> toJson() => {
         'deckTierFloor': deckTierFloor,
         'firstHoldTier': firstHoldTier,

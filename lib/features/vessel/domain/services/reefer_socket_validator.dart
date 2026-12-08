@@ -17,6 +17,16 @@ import '../entities/vessel_profile.dart';
 class ReeferSocketValidator {
   const ReeferSocketValidator();
 
+  /// Comprueba cada contenedor refrigerado contra las tomas del perfil y
+  /// devuelve un resultado por cada caso dudoso; lista vacía si todos tienen
+  /// toma.
+  ///
+  /// La toma se busca en la celda física: el código del contenedor y, en una
+  /// bahía par, las de sus dos impares vecinas. Un 20 en impar con toma solo
+  /// en una par vecina da `notEvaluated` con aviso: la celda tiene toma,
+  /// pero no se sabe en qué extremo. Sin toma que conste, el resultado es
+  /// `nonConforming` solo si el inventario lo declaró el usuario; con tomas
+  /// propuestas o de plantilla, o sin posición, es `notEvaluated`.
   List<StowageValidationResult> validate(
       Iterable<ContainerUnit> containers, VesselProfile profile) {
     final results = <StowageValidationResult>[];

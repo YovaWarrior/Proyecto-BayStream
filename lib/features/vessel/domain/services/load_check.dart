@@ -34,6 +34,12 @@ enum LoadIssueKind {
   listCancelled,
 }
 
+/// Un problema que encuentra la comprobación de una carga, con el mensaje
+/// para el operador.
+///
+/// Según su tipo, pide un motivo y la carga sigue, o impide registrarla:
+/// [blocks] es cierto para lo físicamente imposible (tamaño, celda que no
+/// existe, objeto cancelado), que no se registra ni con motivo.
 class LoadIssue extends Equatable {
   final LoadIssueKind kind;
   final String message;
@@ -50,6 +56,10 @@ class LoadIssue extends Equatable {
   List<Object?> get props => [kind, message];
 }
 
+/// Resultado de comparar el peso de una pila con el límite del perfil:
+/// `withinLimit` si no lo supera, `exceeded` si lo supera con los pesos
+/// conocidos, y `notEvaluated` si el perfil no declara límite o si hay
+/// contenedores de la pila sin peso.
 enum StackWeightStatus { withinLimit, exceeded, notEvaluated }
 
 /// Peso de la pila donde queda el contenedor, con él dentro. Es la pila de

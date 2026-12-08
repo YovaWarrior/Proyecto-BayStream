@@ -4,6 +4,12 @@ import '../../../../core/utils/iso_coordinate_parser.dart';
 import 'vessel_geometry.dart';
 import 'vessel_voyage.dart';
 
+/// Cómo se declara una bahía a efectos de tapas de bodega: `openHold`, bodega
+/// abierta sin tapas; `automatic`, la tapa automática, que también ocupa el
+/// número 1; y `crane`, tapas de grúa, de una a tres.
+///
+/// El nombre interno viaja en el `toJson()` del perfil, también hacia la
+/// nube: renombrar un valor rompe los perfiles guardados y publicados.
 enum HatchCoverKind { openHold, automatic, crane }
 
 /// Identidad natural de T-79a; la automática también ocupa el número 1.
@@ -18,6 +24,11 @@ class HatchCoverStatus extends Equatable {
     required this.kind, required this.rows, this.removed = false, this.movementId});
   String get key => 'T:$bay-$number';
   String get label => kind == HatchCoverKind.automatic ? 'Automática' : 'T$number';
+  /// Devuelve esta misma tapa marcada como quitada (con [remove] en verdadero)
+  /// o puesta, anotando el movimiento que lo hizo.
+  ///
+  /// Bahía, número, tipo y filas no cambian: la identidad de la tapa es la
+  /// misma antes y después de operarla.
   HatchCoverStatus operated(bool remove, String id) => HatchCoverStatus(
     bay: bay, number: number, kind: kind, rows: rows, removed: remove, movementId: id);
   @override
@@ -33,6 +44,13 @@ class HatchCoverDeclaration extends Equatable {
       : covers = List.unmodifiable(
             covers.map((rows) => Set<int>.unmodifiable(rows)));
 
+  /// Comprueba la declaración contra la geometría de la bahía y devuelve el
+  /// mensaje para el operador si hay algo que corregir, o `null` si vale.
+  ///
+  /// Una bahía sin bodega no admite tapas; la bodega abierta no lleva
+  /// ninguna; la automática es exactamente una; las de grúa, de una a tres.
+  /// Cada tapa necesita al menos una fila, sus filas deben pertenecer a la
+  /// geometría de bodega y ninguna puede repetirse entre tapas.
   String? validate(VesselGeometry geometry, {required bool hasHold}) {
     if (!hasHold || geometry.holdTiers.isEmpty) {
       return 'Una bahía sin bodega no puede declarar tapas: déjala «Sin declarar».';
@@ -74,6 +92,9 @@ class HatchCoverDeclaration extends Equatable {
     return null;
   }
 
+  /// Lo que se guarda del perfil: el nombre interno del tipo y las filas de
+  /// cada tapa, ya ordenadas. Lo lee [HatchCoverDeclaration.fromJson]; la
+  /// ausencia de esta declaración en el perfil significa «sin declarar».
   Map<String, dynamic> toJson() => {
         'kind': kind.name,
         'covers': [for (final rows in covers) rows.toList()..sort()],

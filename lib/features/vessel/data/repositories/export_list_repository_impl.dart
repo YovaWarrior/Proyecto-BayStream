@@ -7,6 +7,17 @@ import '../../domain/entities/export_list.dart';
 import '../../domain/repositories/export_list_repository.dart';
 import '../services/export_list_parser_service.dart';
 
+/// Implementación de [ExportListRepository] sobre [ExportListParserService].
+///
+/// Cualquier excepción del lector se convierte en `Left`: nada llega como
+/// excepción al llamador. La lectura ocurre en el hilo de quien llama, con el
+/// lector del constructor (por defecto, `const ExportListParserService()`).
+///
+/// - Si el libro no se puede leer como listado, `Left` de `ValidationFailure`
+///   con el campo `listado` y el mensaje del lector.
+/// - Cualquier otro error se anota con `debugPrint` y vuelve como `Left` de
+///   `ValidationFailure`, también con el campo `listado` y con un mensaje
+///   que no expone el detalle técnico.
 class ExportListRepositoryImpl implements ExportListRepository {
   final ExportListParserService _parser;
 

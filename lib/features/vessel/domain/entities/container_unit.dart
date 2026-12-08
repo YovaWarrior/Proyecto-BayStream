@@ -228,6 +228,9 @@ class ContainerUnit extends Equatable {
         overLengthRear,
       ];
 
+  /// Devuelve una copia del contenedor con los campos indicados; un
+  /// argumento en `null` conserva el valor actual, así que no sirve para
+  /// vaciar uno, ni la posición de estiba ni las declaraciones DGS.
   ContainerUnit copyWith({
     String? id,
     String? containerId,
@@ -284,6 +287,10 @@ class ContainerUnit extends Equatable {
     );
   }
 
+  /// Lo que se guarda y exporta del contenedor: `id`, `containerId`, estado
+  /// y los indicadores siempre; el resto solo si tiene valor. El estado va
+  /// por su nombre interno y las declaraciones DGS con su propio `toJson()`.
+  /// Lo lee [ContainerUnit.fromJson].
   Map<String, dynamic> toJson() => {
         'id': id,
         'containerId': containerId,

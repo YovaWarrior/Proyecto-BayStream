@@ -24,6 +24,14 @@ class OperationStateDeriver {
 
   const OperationStateDeriver();
 
+  /// Calcula el estado de la escala a partir del plan y de la bitácora: el
+  /// plan efectivo, el estado de cada objeto, las solicitudes y los
+  /// conflictos.
+  ///
+  /// Es una función pura: los mismos movimientos dan el mismo estado en
+  /// cualquier dispositivo y en cualquier orden de llegada. Primero deja sin
+  /// efecto lo anulado o corregido, después aplica los cambios de posición
+  /// al plan, y solo entonces evalúa cada movimiento contra ese plan final.
   OperationState derive(OperationPlan plan, Iterable<Movement> movements) {
     final byId = <String, Movement>{for (final m in movements) m.id: m};
     final voided = _voided(byId);

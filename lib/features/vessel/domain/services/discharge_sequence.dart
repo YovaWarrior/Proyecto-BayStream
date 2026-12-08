@@ -18,8 +18,15 @@ Set<int> bayFootprint(int bay) => bay.isOdd ? {bay} : {bay - 1, bay + 1};
 bool footprintsTouch(int a, int b) =>
     bayFootprint(a).intersection(bayFootprint(b)).isNotEmpty;
 
+/// Lo que hace cada paso de la secuencia de descarga: `discharge`, bajar un
+/// contenedor a muelle; `restowOut`, apartar a bordo el que estorba;
+/// `coverOff` y `coverOn`, quitar y volver a poner una tapa; y `restowBack`,
+/// devolver a su sitio lo que se apartó.
 enum DischargeStepKind { discharge, restowOut, coverOff, coverOn, restowBack }
 
+/// Por qué hay que reestibar un contenedor en la secuencia: `column`, para
+/// liberar la columna de un contenedor que baja, o `cover`, para quitar una
+/// tapa.
 enum RestowReason { column, cover }
 
 /// Una tapa física. Las copias de la misma tapa en bahías de la misma celda,
@@ -35,6 +42,8 @@ class PhysicalHatchCover {
 
   bool get crane => kind == HatchCoverKind.crane;
   Set<int> get footprint => {for (final b in bays) ...bayFootprint(b)};
+  /// Devuelve si la huella de esa bahía toca la de la tapa, comparando las
+  /// bahías físicas: una par cuenta por sus dos impares vecinas.
   bool touches(int bay) => footprint.intersection(bayFootprint(bay)).isNotEmpty;
   int get firstBay => bays.reduce((a, b) => a < b ? a : b);
 
@@ -89,6 +98,13 @@ class DischargeCell {
   int get movesByQuay => discharges + 2 * restows + 2 * craneCovers;
 }
 
+/// El orden de descarga sugerido para un puerto, celda por celda, con las
+/// reestibas y las tapas de cada una.
+///
+/// Es un cálculo sobre el archivo leído: no registra nada ni sigue el
+/// avance. Los campos que cuentan aparte dicen lo que no entró en la
+/// secuencia (contenedores sin posición, sin puerto de descarga, bodegas sin
+/// tapa declarada), para que nada quede sin avisar.
 class DischargeSequence {
   final String port;
 
