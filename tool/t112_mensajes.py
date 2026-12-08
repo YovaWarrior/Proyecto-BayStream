@@ -1,10 +1,15 @@
-"""T-112 · El censo de los mensajes de error (RNF-006) sobre el árbol de T-112.
+"""T-112 · El censo de los mensajes de error (RNF-006), sobre el árbol de hoy.
 
-Los mismos 218 mensajes de tool/t98c_mensajes.py, con el mismo orden y los
-mismos identificadores (M001…M218), cada uno con su texto nuevo, el fragmento
-que lo ubica en el código y su juicio. El script de T-98 aporta ubicar() y
-censo(): t112_censos.py reemplaza su tabla por esta antes de correrlo, así que
-un fragmento que no aparece detiene el censo.
+Los 218 mensajes de tool/t98c_mensajes.py, con el mismo orden y los mismos
+identificadores (M001…M218), cada uno con su texto nuevo, el fragmento que lo
+ubica en el código y su juicio. El script de T-98 aporta ubicar() y censo():
+t112_censos.py reemplaza su tabla por esta antes de correrlo, así que un
+fragmento que no aparece detiene el censo.
+
+T-152 (D12) · Lo que entró desde T-117 (T-115, T-130, T-132, T-143, T-144,
+T-147, T-149) se agrega después, con identificadores nuevos (M219…), para que
+los de T-112 no se corran. Los mensajes que ya no existen se declaran con
+r() y el censo los salta.
 
 Juicios: los mismos de T-98 (causa y acción «sí», «impl.» o «no»; segmento
 solo en los errores de lectura de un BAPLIE).
@@ -34,6 +39,25 @@ F_GEO = _P + 'pages/vessel_geometry_page.dart'
 F_RSR = _D + 'services/reefer_socket_ranges.dart'
 F_OSD = _D + 'services/operation_state_deriver.dart'
 F_CAR = _P + 'widgets/voyage_summary_card.dart'
+# T-152 (D12): archivos con mensajes nuevos desde T-117.
+F_ADM = _DA + 'repositories/firestore_account_admin_repository.dart'
+F_PCM = _DA + 'repositories/firestore_port_colors_repository.dart'
+F_ADP = _P + 'pages/account_admin_page.dart'
+F_PCS = _P + 'widgets/port_colors_section.dart'
+F_ACC = _D + 'entities/authorized_account.dart'
+F_PCA = _D + 'entities/port_color_assignments.dart'
+F_UNL = _D + 'services/un_locode.dart'
+F_OSR = _D + 'services/operation_sources.dart'
+F_PAP = _P + 'providers/plan_attach_provider.dart'
+F_DAP = _P + 'widgets/dialogo_agregar_plan.dart'
+F_REP = _D + 'services/repeated_containers.dart'
+F_DBR = _D + 'services/departure_baplie_review.dart'
+F_EXC = _D + 'services/export_list_cross_checker.dart'
+F_OTX = _P + 'formatters/operation_text.dart'
+F_VUI = _P + 'providers/voyage_ui_state.dart'
+F_BPS = _DA + 'services/baplie_parser_service.dart'
+F_CIE = _P + 'widgets/aviso_del_cierre.dart'
+F_DES = _P + 'widgets/aviso_de_la_desactivacion.dart'
 
 INTERNO = ('por un error interno de la aplicación; el detalle técnico quedó en el registro. '
            'Inténtalo de nuevo y, si se repite, reinicia la aplicación.')
@@ -48,6 +72,13 @@ def m(grupo, archivo, fragmento, texto, tipo, causa='sí', accion='sí', arreglo
     M.append({'grupo': grupo, 'archivo': archivo, 'fragmento': fragmento,
               'texto': texto, 'tipo': tipo, 'causa': causa, 'accion': accion,
               'parseo': parseo, 'segmento': segmento, 'arreglo': arreglo})
+
+
+def r(motivo):
+    """Un mensaje que ya no existe en la app. Ocupa su número para que los
+    demás no se corran; t112_censos.py lo salta y lo anota aparte."""
+    M.append({'grupo': 'Retirados', 'archivo': None, 'fragmento': None, 'texto': motivo, 'tipo': 'retirado',
+              'causa': '—', 'accion': '—', 'parseo': 'no', 'segmento': '—', 'arreglo': '', 'retirado': True})
 
 
 G = 'Formateador común (vessel_error_message.dart)'
@@ -70,9 +101,10 @@ m(G, F_ERR, "return 'No se pudo ${operation ?? 'completar la operación'}: fall�
   'No se pudo {la operación que nombra el llamador|completar la operación}' + ALMACEN, 'falla')
 
 G = 'Carga del BAPLIE, perfil y viajes (vessel_providers.dart y pantallas)'
-m(G, F_OVR, "'guardar la preferencia de la barra'",
-  'No se pudo guardar la preferencia de la barra ' + INTERNO + ' (con el almacén local: «…' + ALMACEN + '»)',
-  'falla')
+# T-117 reemplazó la preferencia de la barra plegable por la del panel lateral.
+m(G, _P + 'pages/parameters_page.dart', "'No se guardó la preferencia: falló el almacén local de '",
+  'No se guardó la preferencia: falló el almacén local de este equipo. Vale hasta cerrar la app; elígela de nuevo al '
+  'volver a abrirla. (corto: «No se guardó la preferencia.»)', 'falla')
 m(G, F_OVR, "'exportar ${format.label}'",
   'No se pudo exportar {PDF|CSV|JSON} ' + INTERNO + ' (con el almacén local: «…' + ALMACEN + '»)', 'falla')
 m(G, F_VPR, 'No hay un buque nuevo confirmado para usar la plantilla',
@@ -114,9 +146,11 @@ m(G, _DA + 'services/baplie_parser_service.dart', "        : 'la cabecera UNH de
   'Archivo «{nombre}»: Versión BAPLIE no admitida: la cabecera UNH declara {identificador S009}. BayStream lee la '
   'familia 2.x (SMDG20, SMDG21 y SMDG22). [El archivo contiene más de un mensaje.] Pide una exportación '
   'compatible.', 'falla', parseo='sí', segmento='sí')
-m(G, _P + 'pages/recent_voyages_page.dart', "'No se aplicó del perfil vigente: '",
+# T-61: el aviso se ve sobre el plano, también al reabrir desde «Viajes recientes».
+m(G, _P + 'widgets/avisos_del_viaje.dart', "texto: 'No se aplicó del perfil vigente: ",
   'No se aplicó del perfil vigente: {parámetros}. Dejaría contenedores de este viaje fuera del plano; se conserva '
-  'el valor guardado con el viaje. Revisa el perfil del buque.', 'aviso de datos')
+  'el valor guardado con el viaje. Revisa el perfil del buque. (corto: «No se aplicó todo el perfil vigente.»)',
+  'aviso de datos')
 m(G, _P + 'pages/parameters_page.dart', "vesselErrorMessage(error, stack, 'guardar el tema')",
   'No se pudo guardar el tema ' + INTERNO + ' (con el almacén local: «…' + ALMACEN + '»)', 'falla')
 m(G, _P + 'pages/parameters_page.dart', "'No se pudo leer el tema guardado: falló la lectura de las preferencias '",
@@ -178,8 +212,8 @@ m(G, F_FOS, "return 'La nube devolvió un error que BayStream no reconoce; el c�
   'La nube devolvió un error que BayStream no reconoce; el código técnico quedó en el registro. Inténtalo de nuevo '
   'y, si se repite, avisa al responsable.', 'falla')
 m(G, F_FOS, "message: 'La operación ya no está en la nube: se retiró después de '",
-  'La operación ya no está en la nube: se retiró después de publicarse. Pide a la oficina que la publique de '
-  'nuevo.', 'falla')
+  'La operación ya no está en la nube: se retiró después de publicarse. Publícala de nuevo antes de importar el '
+  'listado|antes de agregar el plan. (T-127 y T-130: dos sitios)', 'falla')
 m(G, F_FOS, "message: 'La fuente «${_sourceName(kind)}» llegó incompleta o '",
   'La fuente «{plano de llegada|plan de carga|listado de la agencia}» llegó incompleta o distinta de la publicada. '
   'No se guardó nada: vuelve a intentarlo.', 'falla')
@@ -198,9 +232,13 @@ m(G, _DA + 'repositories/local_only_operation_sync.dart',
   "'en un solo dispositivo. Para sincronizar, pide al responsable una '",
   'Esta compilación no tiene la nube configurada: la app trabaja en un solo dispositivo. Para sincronizar, pide al '
   'responsable una compilación con la nube.', 'rechazo')
-m(G, _D + 'services/operation_sources.dart', "message: 'La operación de esta escala ya está publicada y sus fuentes '",
-  'La operación de esta escala ya está publicada y sus fuentes no cambian. Abre la fuente publicada desde «Nube y '
-  'cuenta».', 'rechazo')
+# T-130: la búsqueda de la oficina decide por tipo (PlanAttachment) y el
+# texto de «ya está» lo escribe replaceMessage.
+m(G, _D + 'services/operation_sources.dart', "static String replaceMessage(OperationSourceKind kind, String fileName) =>",
+  'La operación publicada de esta escala ya tiene el {plano de llegada|plan de carga} («{archivo}») y los BAPLIE de '
+  'una operación publicada no cambian. Si este archivo lo corrige, cierra la operación y publica una nueva con los '
+  'planos correctos; si es otra escala o viaje, cámbialo en «Parámetros del buque». (T-130; también en la banda del '
+  'previo)', 'rechazo')
 
 G = 'Estado de envío con error (sync_status_chip.dart: barra, Bay Plan, Avance, Solicitudes)'
 m(G, F_SYN, "'Sesión vencida: inicia sesión para enviar ${status.pending}'",
@@ -351,14 +389,15 @@ m(G, F_LCK, "'${stack.message} Para cargarlo ahí, escribe el motivo; si no, eli
   'Pide motivo: {Pila de cubierta|bodega} {bahía}, fila {f}: quedaría en {x} t y el límite del perfil es {y} t[; '
   '{n} contenedores de la pila no traen peso, el peso real es mayor]. Para cargarlo ahí, escribe el motivo; si no, '
   'elige otra pila.', 'aviso de datos')
-m(G, _P + 'widgets/loading_controls.dart', "Text('Este contenedor no tiene OR en el listado de la agencia: '",
-  'Este contenedor no tiene OR en el listado de la agencia: importa el listado actualizado.', 'rechazo')
+r('T-122 (H4, 10.51): en el muelle, un lleno del plan sin fila en el listado ya se carga por su número de '
+  'contenedor, así que el aviso dejó de existir. Los que sí esperan el listado (vacíos y sin estado) dicen por qué.')
 m(G, _P + 'widgets/loading_controls.dart', "throw StateError('Hora no válida: escríbela como HH:mm (00:00 a 23:59).');",
   'Hora no válida: escríbela como HH:mm (00:00 a 23:59).', 'validación')
 
 G = 'Descarga y tapas'
-m(G, _P + 'widgets/discharge_controls.dart', "content: Text('Esta escala no tiene operación guardada: vuelve a '",
-  'Esta escala no tiene operación guardada: vuelve a abrir el BAPLIE de llegada y confirma la escala.', 'rechazo')
+m(G, _P + 'widgets/resumen_del_modo.dart', "'Esta escala todavía no tiene operación guardada: vuelve a '",
+  'Esta escala no tiene operación guardada: vuelve a abrir el BAPLIE de llegada y confirma la escala para registrar. '
+  '(T-117: en la ficha «revisar» del resumen del modo descarga)', 'rechazo')
 m(G, F_HAT, "'Una bahía sin bodega no puede declarar tapas: déjala «Sin declarar».'",
   'Una bahía sin bodega no puede declarar tapas: déjala «Sin declarar».', 'validación')
 m(G, F_HAT, "'Una bodega abierta no lleva tapas: quita las filas de tapa.'",
@@ -420,9 +459,9 @@ m(G, F_ELI, "Text('Fila ${issue.sheetRow}: ${issue.message} Corrige esa fila en 
   'importarlo.', 'aviso de datos', parseo='Excel')
 
 G = 'BAPLIE de salida'
-m(G, F_DBW, "throw StateError('La operación no tiene el plan de carga (BAPLIE): '",
+m(G, F_DBW, "'La operación no tiene el plan de carga (BAPLIE): '",
   'La operación no tiene el plan de carga (BAPLIE): impórtalo antes de generar la salida.', 'rechazo')
-m(G, F_DBW, "throw StateError('No está disponible el plan efectivo de la operación: '",
+m(G, F_DBW, "'No está disponible el plan efectivo de la operación: '",
   'No está disponible el plan efectivo de la operación: espera a que termine de cargar e inténtalo de nuevo.',
   'falla')
 m(G, F_DBW, "'Hay ocupantes duplicados en el estado derivado; '",
@@ -430,15 +469,18 @@ m(G, F_DBW, "'Hay ocupantes duplicados en el estado derivado; '",
 m(G, F_DBW, "'no se puede conservar su información. Vuelve a importar el plano '",
   'Falta la fuente del ocupante {contenedor}; no se puede conservar su información. Vuelve a importar el plano de '
   'llegada y el plan de carga.', 'falla')
-m(G, F_DBW, "'listado; faltan sus datos exactos. Importa el listado de la agencia '",
-  'El contenedor cargado {contenedor} no está en el listado; faltan sus datos exactos. Importa el listado de la '
-  'agencia que lo incluye.', 'falla')
-m(G, F_DBW, "throw StateError('El listado contiene un peso inválido: corrige los pesos '",
-  'El listado contiene un peso inválido: corrige los pesos en el Excel y vuelve a importarlo.', 'aviso de datos')
+# T-122 (H4): el que sí trae su grupo en el plan va con esos datos; el que
+# no, y el vacío asignado, se rechazan con su motivo (M-… de T-152).
+m(G, F_DBW, "'El contenedor cargado $container no está en el listado ni '",
+  'El contenedor cargado {contenedor} no está en el listado ni trae su grupo en el plan de carga; faltan sus datos. '
+  'Importa el listado de la agencia que lo incluye. (T-122, H4)', 'falla')
+m(G, F_DBW, "'$who: el listado contiene un peso inválido. Corrige '",
+  'OR {n} · {contenedor}: el listado contiene un peso inválido. Corrige los pesos en el Excel y vuelve a '
+  'importarlo.', 'aviso de datos')
 m(G, F_DBW, "'El listado no declara lleno/vacío para ${row.containerId}: corrige '",
   'El listado no declara lleno/vacío para {contenedor}: corrige esa fila en el Excel y vuelve a importarlo.',
   'aviso de datos')
-m(G, F_DBW, "throw StateError('El listado no declara el VGM de ${row.containerId}: '",
+m(G, F_DBW, "'El listado no declara el VGM de ${row.containerId}: '",
   'El listado no declara el VGM de {contenedor}: pide el VGM a la agencia y vuelve a importar el listado.',
   'aviso de datos')
 m(G, F_DBW, "'El plan de carga debe contener un único mensaje BAPLIE con sus '",
@@ -595,36 +637,429 @@ m(G, (_P + 'widgets/plan_drag_confirmation.dart', _P + 'widgets/loading_controls
 m(G, _P + 'widgets/hatch_operation_controls.dart', "error, stack, 'leer las tapas de la operación'))",
   'No se pudo leer las tapas de la operación ' + INTERNO + ' (con el almacén local: «…' + ALMACEN + '»)', 'falla')
 
+
+# T-152 (D12) · Lo que entró desde T-117. Va al final para que los
+# identificadores de T-112 (M001…M218) no se corran. Donde el mensaje no dice
+# la causa o la acción explícitas, el juicio lo dice y `arreglo` trae el texto
+# que falta o la razón por la que no se propone.
+DESACTIVADA = 'Pídele al responsable que la reactive.'
+NO_HAY_ACCION = 'Aviso de estado: dice lo que pasó o lo que la app hizo, no qué hacer. No se propone texto: la acción es decisión de producto.'
+
+G = 'Administrar cuentas (T-149): la nube'
+m(G, F_ADM, "'La nube no permitió leer la lista de cuentas: la tuya no es de '",
+  'La nube no permitió leer la lista de cuentas: la tuya no es de administrador activa o las reglas nuevas todavía '
+  'no están publicadas. Revisa tu cuenta e inténtalo de nuevo.', 'rechazo')
+m(G, F_ADM, "'No se pudo leer la lista de cuentas: puede faltar la conexión o '",
+  'No se pudo leer la lista de cuentas: puede faltar la conexión o el servicio de la nube respondió con un error; el '
+  'código quedó en el registro. Revisa la conexión y vuelve a intentar.', 'falla')
+m(G, F_ADM, "message: 'Cambiar la lista de cuentas exige sesión: inicia sesión con '",
+  'Cambiar la lista de cuentas exige sesión: inicia sesión con una cuenta de administrador.', 'rechazo')
+m(G, F_ADM, "'Solo una cuenta de administrador autorizada puede cambiar '",
+  'Solo una cuenta de administrador autorizada puede cambiar la lista de cuentas: inicia sesión con una o pide al '
+  'responsable que te dé ese rol.', 'rechazo')
+m(G, F_ADM, "message: 'Ese UID es el de tu propia cuenta, que ya está autorizada. '",
+  'Ese UID es el de tu propia cuenta, que ya está autorizada. Para cambiar su nombre, edítala desde la lista.',
+  'validación')
+m(G, F_ADM, "message: 'Ese UID ya está autorizado. Para cambiar su rol o su '",
+  'Ese UID ya está autorizado. Para cambiar su rol o su nombre, edita esa cuenta desde la lista en vez de crearla '
+  'otra vez.', 'validación')
+m(G, F_ADM, "message: 'La cuenta no tiene UID con qué guardarla.'", 'La cuenta no tiene UID con qué guardarla.',
+  'validación', accion='no',
+  arreglo='Guardia de un estado que la pantalla no produce (edita cuentas que ya traen UID). No dice qué hacer; si '
+          'se quiere texto, la forma de INTERNO: «…con qué guardarla: es un error interno de la aplicación. '
+          'Inténtalo de nuevo y, si se repite, reinicia la aplicación.»')
+m(G, F_ADM, "message: 'No puedes desactivar tu propia cuenta ni quitarte el rol '",
+  'No puedes desactivar tu propia cuenta ni quitarte el rol de administrador: siempre debe quedar al menos un '
+  'administrador activo. Pide a otro administrador que lo haga.', 'validación')
+m(G, F_ADM, "message: 'La cuenta «${account.name.trim()}» ya no está en la '",
+  'La cuenta «{nombre}» ya no está en la lista de autorizados: cambió desde otro equipo. Vuelve a cargar la lista.',
+  'conflicto')
+m(G, F_ADM, "message: 'Sin respuesta de la nube al $action: esta operación requiere '",
+  'Sin respuesta de la nube al {autorizar la cuenta|guardar la cuenta}: esta operación requiere conexión. Revisa la '
+  'red e inténtalo de nuevo.', 'falla')
+m(G, F_ADM, "'La nube no aceptó el cambio en la lista de cuentas: la tuya no '",
+  'La nube no aceptó el cambio en la lista de cuentas: la tuya no es de administrador activa o las reglas nuevas '
+  'todavía no lo admiten. Revisa tu cuenta e inténtalo de nuevo.', 'rechazo')
+m(G, F_ADM, "'Sin conexión con la nube al $action: esta operación requiere '",
+  'Sin conexión con la nube al {autorizar la cuenta|guardar la cuenta}: esta operación requiere red. Conéctate e '
+  'inténtalo de nuevo.', 'falla')
+m(G, F_ADM, "message: 'No se pudo $action por un error inesperado de la nube; el '",
+  'No se pudo {autorizar la cuenta|guardar la cuenta} por un error inesperado de la nube; el detalle quedó en el '
+  'registro. Inténtalo de nuevo.', 'falla')
+m(G, F_ADM, "return 'No se pudo $action: la nube respondió con un error que BayStream '",
+  'No se pudo {autorizar la cuenta|guardar la cuenta}: la nube respondió con un error que BayStream no reconoce; el '
+  'código quedó en el registro. Revisa la conexión e inténtalo de nuevo.', 'falla')
+
+G = 'Administrar cuentas (T-149): la pantalla y el aviso de la cuenta'
+m(G, F_ADP, "'No se pudieron leer las cuentas. Revisa la conexión y vuelve '",
+  'No se pudieron leer las cuentas. Revisa la conexión y vuelve a intentar. (solo si el error no trae mensaje; si lo '
+  'trae, se muestra tal cual, con «Reintentar»)', 'falla')
+m(G, F_ADP, "null => 'La sesión se cerró. Para administrar cuentas, vuelve a iniciar '",
+  'La sesión se cerró. Para administrar cuentas, vuelve a iniciar sesión con una cuenta de administrador.', 'rechazo')
+m(G, F_ADP, "'Tu cuenta está desactivada. Se cerró la administración de cuentas: lo '",
+  'Tu cuenta está desactivada. Se cerró la administración de cuentas: lo que registres se queda solo en este equipo '
+  'hasta que el responsable la reactive.', 'rechazo', accion='impl.',
+  arreglo='La acción se deduce («hasta que el responsable la reactive»): «…hasta que el responsable la reactive. '
+          + DESACTIVADA + '»')
+m(G, F_ADP, "'Esta cuenta ya no es administradora: otro administrador le quitó '",
+  'Esta cuenta ya no es administradora: otro administrador le quitó el rol. Se cerró la administración de cuentas.',
+  'rechazo', accion='no',
+  arreglo='No dice qué hacer: «…le quitó el rol. Se cerró la administración de cuentas; para recuperarlo, pídeselo a '
+          'otro administrador.»')
+m(G, F_ADP, "'No se pudo copiar el UID de $nombre. Inténtalo de nuevo.'",
+  'No se pudo copiar el UID de {nombre}. Inténtalo de nuevo. (dice qué falló, no por qué: el portapapeles)', 'falla')
+m(G, F_ADP, "return 'Ese es tu UID: tu propia cuenta ya está autorizada. Para cambiar '",
+  'Ese es tu UID: tu propia cuenta ya está autorizada. Para cambiar su nombre, edítala desde la lista.', 'validación')
+m(G, F_DES, "'Tu cuenta fue desactivada: lo que registres se queda solo en este equipo '",
+  'Tu cuenta fue desactivada: lo que registres se queda solo en este equipo hasta que el responsable la reactive.',
+  'rechazo', accion='impl.',
+  arreglo='La acción se deduce. Como «Esta cuenta está desactivada. Habla con el responsable.»: «…hasta que el '
+          'responsable la reactive. ' + DESACTIVADA + '»')
+
+G = 'Cuentas autorizadas: el formulario (T-149)'
+m(G, F_ACC, "'Falta el UID: cópialo en Firebase Console (Authentication), en los '",
+  'Falta el UID: cópialo en Firebase Console (Authentication), en los datos del usuario que creaste.', 'validación')
+m(G, F_ACC, "'El UID tiene ${value.length} caracteres y necesita entre 4 y 128. '",
+  'El UID tiene {n} caracteres y necesita entre 4 y 128. Cópialo entero desde Firebase Console (Authentication).',
+  'validación')
+m(G, F_ACC, "'El UID solo lleva letras, números y los signos «_», «.», «:» y '",
+  'El UID solo lleva letras, números y los signos «_», «.», «:» y «-». Revísalo y cópialo de nuevo desde Firebase '
+  'Console.', 'validación')
+m(G, F_ACC, "'Falta el nombre: es lo que lee quien revisa quién registró cada '",
+  'Falta el nombre: es lo que lee quien revisa quién registró cada movimiento.', 'validación', accion='impl.',
+  arreglo='Explica para qué sirve el nombre y no qué hacer: «…cada movimiento. Escríbelo.»')
+m(G, F_ACC, "'El nombre tiene ${value.length} caracteres y admite hasta '",
+  'El nombre tiene {n} caracteres y admite hasta 80. Acórtalo.', 'validación')
+m(G, F_ACC, "'Un administrador es siempre una cuenta de oficina. Elige '",
+  'Un administrador es siempre una cuenta de oficina. Elige «Administrador» o quita el privilegio.', 'validación')
+
+G = 'Colores de puerto (T-115 y T-144)'
+m(G, F_PCM, "message: 'Esta compilación no tiene la nube configurada: los colores de '",
+  'Esta compilación no tiene la nube configurada: los colores de puerto usan la tabla fija y el cálculo automático. '
+  'Para compartir asignaciones, pide al responsable una compilación con la nube.', 'rechazo')
+m(G, F_PCM, "message: 'Cambiar los colores de puerto exige sesión: inicia sesión '",
+  'Cambiar los colores de puerto exige sesión: inicia sesión con una cuenta de oficina.', 'rechazo')
+m(G, F_PCM, "'Solo una cuenta de oficina autorizada puede cambiar los '",
+  'Solo una cuenta de oficina autorizada puede cambiar los colores de puerto: inicia sesión con una o pide al '
+  'responsable que autorice la tuya.', 'rechazo')
+m(G, F_PCM, "'La ranura $slot no es asignable: elige una ranura entre '",
+  'La ranura {n} no es asignable: elige una ranura entre {15} y {23}. (al asignar y al liberar)', 'validación')
+m(G, F_PCM, "'«$normalized» ya tiene color fijo en la paleta y no se '",
+  '«{puerto}» ya tiene color fijo en la paleta y no se reasigna. Elige otro puerto.', 'validación')
+m(G, F_PCM, "message: 'Sin respuesta de la nube al $action: esta operación requiere '",
+  'Sin respuesta de la nube al {asignar el color de puerto|liberar la ranura de color}: esta operación requiere '
+  'conexión. Revisa la red e inténtalo de nuevo.', 'falla')
+m(G, F_PCM, "'La nube no aceptó los colores de puerto: la cuenta no es de '",
+  'La nube no aceptó los colores de puerto: la cuenta no es de oficina autorizada o las reglas publicadas todavía '
+  'no lo admiten. Revisa tu cuenta e inténtalo de nuevo.', 'rechazo')
+m(G, F_PCM, "'Sin conexión con la nube al $action: esta operación requiere '",
+  'Sin conexión con la nube al {asignar el color de puerto|liberar la ranura de color}: esta operación requiere red. '
+  'Conéctate e inténtalo de nuevo.', 'falla')
+m(G, F_PCM, "message: 'No se pudo $action por un error inesperado de la nube; el '",
+  'No se pudo {asignar el color de puerto|liberar la ranura de color} por un error inesperado de la nube; el detalle '
+  'quedó en el registro. Inténtalo de nuevo.', 'falla')
+m(G, F_PCM, "return 'No se pudo $action: la nube respondió con un error que BayStream '",
+  'No se pudo {asignar el color de puerto|liberar la ranura de color}: la nube respondió con un error que BayStream '
+  'no reconoce; el código quedó en el registro. Revisa la conexión e inténtalo de nuevo.', 'falla')
+m(G, F_PCA, "return 'La ranura $slot no es asignable: elige una ranura libre entre '",
+  'La ranura {n} no es asignable: elige una ranura libre entre {15} y {23}.', 'validación')
+m(G, F_PCA, "return '«$code» ya tiene color fijo en la paleta y no se reasigna. '",
+  '«{puerto}» ya tiene color fijo en la paleta y no se reasigna. Elige otro puerto.', 'validación')
+m(G, F_PCA, "return '«$code» ya está asignado a la ranura $existingSlot. '",
+  '«{puerto}» ya está asignado a la ranura {n}. Libérala primero o cámbiala ahí.', 'validación')
+m(G, F_UNL, "'Falta el código del puerto: escribe un UN/LOCODE de 5 caracteres '",
+  'Falta el código del puerto: escribe un UN/LOCODE de 5 caracteres (por ejemplo, MXVER).', 'validación')
+m(G, F_UNL, "'«$valor» no tiene forma de UN/LOCODE: escribe 2 letras de país y '",
+  '«{valor}» no tiene forma de UN/LOCODE: escribe 2 letras de país y 3 caracteres de lugar (por ejemplo, MXVER).',
+  'validación')
+m(G, F_UNL, "'«$valor» es un código de convenio (XX…) y no se asigna a la tabla '",
+  '«{valor}» es un código de convenio (XX…) y no se asigna a la tabla de colores. Escribe un puerto UN/LOCODE real.',
+  'validación')
+m(G, F_UNL, "'El país $pais no existe en ISO 3166-1: revisa las dos primeras '",
+  'El país {país} no existe en ISO 3166-1: revisa las dos primeras letras del código.', 'validación')
+m(G, F_PCS, "'No se pudieron leer los colores compartidos: se usa la tabla '",
+  'No se pudieron leer los colores compartidos: se usa la tabla local hasta recuperar la conexión.', 'falla',
+  causa='impl.', accion='impl.',
+  arreglo='La lectura puede fallar por permiso, no solo por conexión: «…: se usa la tabla local. Si tienes red, '
+          'revisa que tu cuenta sea de oficina autorizada e inténtalo de nuevo.»')
+
+G = 'Publicar, reemplazar y agregar (T-127 y T-130): la nube'
+m(G, F_FOS, "message: 'Ya hay una operación publicada y abierta de '",
+  'Ya hay una operación publicada y abierta de {buque} · {viaje} · {escala}[, publicada el {fecha}]. No se publica '
+  'otra: únete a ella desde «Operaciones abiertas en la nube».', 'rechazo')
+m(G, F_FOS, "message: 'En una operación publicada solo cambia el listado de la '",
+  'En una operación publicada solo cambia el listado de la agencia: los BAPLIE son el contrato de la operación. '
+  'Para otro plan, publica una operación nueva.', 'rechazo')
+m(G, F_FOS, "message: 'La operación ya está cerrada en la nube y su listado no '",
+  'La operación ya está cerrada en la nube y su listado no cambia. Para trabajar con otro listado, abre el plan de '
+  'carga como una operación nueva.', 'rechazo')
+m(G, F_FOS, "'La nube no aceptó el listado: la operación está cerrada, la '",
+  'La nube no aceptó el listado: la operación está cerrada, la cuenta no es de oficina o alguien acaba de cambiar '
+  'el listado. Vuelve a abrir «Listado de la agencia» e inténtalo de nuevo.', 'rechazo')
+m(G, F_FOS, "'unavailable' => 'Sin conexión con la nube: reemplazar el listado de '",
+  'Sin conexión con la nube: reemplazar el listado de una operación publicada requiere red. Conéctate e inténtalo '
+  'de nuevo.', 'falla')
+m(G, F_FOS, "message: 'Sin respuesta de la nube: reemplazar el listado requiere '",
+  'Sin respuesta de la nube: reemplazar el listado requiere conexión. Revisa la red e inténtalo de nuevo.', 'falla')
+m(G, F_FOS, "message: 'El listado de la agencia se agrega o se reemplaza con '",
+  'El listado de la agencia se agrega o se reemplaza con revisión, no como un plan: vuelve a importarlo desde '
+  '«Listado de la agencia».', 'rechazo')
+m(G, F_FOS, "message: 'La operación ya está cerrada en la nube y sus BAPLIE no '",
+  'La operación ya está cerrada en la nube y sus BAPLIE no cambian. Para trabajar con este archivo, ábrelo como una '
+  'operación nueva.', 'rechazo')
+m(G, F_FOS, "message: 'La operación publicada ya tiene el '",
+  'La operación publicada ya tiene el {plano de llegada|plan de carga} («{archivo}») y los BAPLIE de una operación '
+  'publicada no cambian. Si este archivo lo corrige, cierra la operación y publica una nueva con los planos '
+  'correctos.', 'rechazo')
+m(G, F_FOS, "'La nube no aceptó el plan: la operación está cerrada, ya tiene '",
+  'La nube no aceptó el plan: la operación está cerrada, ya tiene ese plan, la cuenta no es de oficina o las reglas '
+  'publicadas todavía no lo admiten. Vuelve a abrir el plano e inténtalo de nuevo.', 'rechazo')
+m(G, F_FOS, "'unavailable' => 'Sin conexión con la nube: agregar un plan a una '",
+  'Sin conexión con la nube: agregar un plan a una operación publicada requiere red. Conéctate e inténtalo de '
+  'nuevo.', 'falla')
+m(G, F_FOS, "message: 'Sin respuesta de la nube: agregar un plan requiere '",
+  'Sin respuesta de la nube: agregar un plan requiere conexión. Revisa la red e inténtalo de nuevo.', 'falla')
+
+G = 'Publicar, reemplazar y agregar: lo que decide este equipo (operation_sources.dart)'
+m(G, F_OSR, "message: 'La operación de esta escala sigue abierta: solo se empieza '",
+  'La operación de esta escala sigue abierta: solo se empieza otra cuando la oficina la cierra.', 'rechazo',
+  accion='impl.',
+  arreglo='La acción se deduce de la regla: «…sigue abierta. Espera a que la oficina la cierre para empezar otra.»')
+m(G, F_OSR, "message: 'La operación de esta escala ya está cerrada y su '",
+  'La operación de esta escala ya está cerrada y su listado no cambia. Para trabajar con otro listado, empieza una '
+  'operación nueva desde «Nube y cuenta».', 'rechazo')
+m(G, F_OSR, "message: 'El listado de una operación publicada se reemplaza por '",
+  'El listado de una operación publicada se reemplaza por la nube, y esta compilación no la tiene configurada. Pide '
+  'al responsable una compilación con la nube.', 'rechazo')
+m(G, F_OSR, "message: 'La operación de esta escala ya está publicada y no tiene '",
+  'La operación de esta escala ya está publicada y no tiene este {plano de carga}: para agregarlo, confirma el plano '
+  'desde la banda y acepta «Agregar a la operación».', 'rechazo')
+m(G, F_OSR, "message: 'El plan que falta en una operación publicada se agrega por '",
+  'El plan que falta en una operación publicada se agrega por la nube, y esta compilación no la tiene configurada. '
+  'Pide al responsable una compilación con la nube.', 'rechazo')
+m(G, F_OSR, 'static String closedMessage({bool added = false}) =>',
+  'La operación de esta escala ya está cerrada y sus BAPLIE no cambian: {el plan no se agregó|este archivo no se '
+  'guardó}. Para trabajar la escala otra vez, pulsa «Empezar una operación nueva» en «Nube y cuenta» y confirma este '
+  'archivo de nuevo. En el muelle no se empieza: únete a la que publique la oficina, en «Operaciones abiertas en la '
+  'nube».', 'rechazo')
+# El mismo rechazo, en el diálogo que T-147 abre por rol.
+m(G, F_OVR, "? 'La operación de esta escala ya está cerrada y este archivo no se '",
+  'La operación de esta escala ya está cerrada y este archivo no se guardó. En el muelle no se empieza otra: únete a '
+  'la que publique la oficina en «Operaciones abiertas en la nube».', 'rechazo')
+m(G, F_OVR, ": 'La operación de esta escala ya está cerrada y sus BAPLIE no cambian: '",
+  'La operación de esta escala ya está cerrada y sus BAPLIE no cambian: este archivo no se guardó. Para trabajar la '
+  'escala otra vez, empieza una operación nueva en «Nube y cuenta» y ábrelo de nuevo.', 'rechazo')
+
+G = 'Agregar un plan a la operación publicada (T-130): la banda y el diálogo'
+m(G, F_PAP, "return 'La escala $port ya tiene una operación publicada (viaje '",
+  'La escala {puerto} ya tiene una operación publicada (viaje {n}) sin {plano de carga}: confirma para agregarlo.',
+  'aviso de datos')
+m(G, F_PAP, "return 'La escala $port ya tiene una operación publicada de este buque '",
+  'La escala {puerto} ya tiene una operación publicada de este buque (viaje {n}) que este equipo no tiene. Únete en '
+  '«Nube y cuenta» y vuelve a abrir el plan para agregarlo.', 'aviso de datos')
+m(G, F_PAP, "return 'Hay ${candidates.length} operaciones publicadas y abiertas de '",
+  'Hay {n} operaciones publicadas y abiertas de {buque} en {puerto}: {viajes y fechas}. Cierra la que no corresponde '
+  'desde «Nube y cuenta» y vuelve a abrir el plan.', 'aviso de datos')
+m(G, F_VUI, "'La escala ${portOfCall ?? 'de este plano'} ya tiene una operación '",
+  'La escala {puerto|de este plano} ya tiene una operación publicada de este buque: confirma para agregar este plan.',
+  'aviso de datos')
+m(G, F_DAP, "'«$fileName» declara el viaje '",
+  '«{archivo}» declara el viaje {n}. La operación publicada es el viaje {m}.', 'aviso de datos', accion='impl.',
+  arreglo='Solo informa de la diferencia; la acción está en los botones del diálogo: «…es el viaje {m}. Confirma '
+          'solo si es la escala y el viaje correctos.»')
+
+G = 'Matrícula repetida en más de una celda (T-147)'
+m(G, F_REP, "return '$action: el $sourceName («$fileName») trae '",
+  '{No se publica|No se agrega}: el {plano de carga} («{archivo}») trae {n matrículas} en más de una celda: '
+  '{cuáles}[; y {m} más]. Un contenedor solo puede estar en una. Pide el plan corregido a quien lo hizo y ábrelo de '
+  'nuevo.', 'rechazo')
+m(G, F_REP, "return 'Plan con $repetidas: $perdidas. Pide el plan corregido.';",
+  'Plan con {n matrículas repetidas}: {n cargas|descargas} no se pueden registrar. Pide el plan corregido.', 'rechazo')
+m(G, F_REP, "'El plan trae ${repeated.containerId} también en '",
+  'El plan trae {matrícula} también en {otras celdas}. Esta celda no se puede operar hasta abrir el plan corregido.',
+  'rechazo')
+m(G, F_REP, "'${repeated.containerId}: el $sourceName lo trae en '",
+  'Avisos de la salida · {matrícula}: el {plano de carga} lo trae en {n} celdas ({celdas}). Un contenedor solo '
+  'puede estar en una: la salida escribe un solo grupo para esa matrícula. Pide el plan corregido.', 'aviso de datos')
+
+G = 'Avisos de lectura del BAPLIE, los nuevos (T-144 y T-147)'
+# La tarjeta compone cada aviso: título, cuenta, acción y el detalle guardado con el viaje.
+m(G, F_CAR, "BaplieReadNoticeKind.locode => 'Códigos de puerto que no son UN/LOCODE',",
+  'Códigos de puerto que no son UN/LOCODE: {n} contenedor(es)|caso(s) · revisa esos puertos con la agencia · detalle: '
+  '«Cabecera: LOC+{cualificador} «{código}»: no tiene la forma de un UN/LOCODE (2 letras de país y 3 de lugar)|el '
+  'país {país} no existe en ISO 3166-1», «Celda reservada {celda}: …», «LOC+{cualificador} «{código}»: …»',
+  'aviso de datos', parseo='sí', segmento='sí')
+m(G, F_CAR, "BaplieReadNoticeKind.dimension => 'Medidas DIM revisadas',",
+  'Medidas DIM revisadas: {n} contenedor(es) · revisa esas medidas antes de estibar · detalle: «DIM+{cualificador} '
+  'con un valor que no es una medida («{texto}»)»', 'aviso de datos', parseo='sí', segmento='sí')
+m(G, F_CAR, "BaplieReadNoticeKind.noNumber => 'Celdas sin matrícula en EQD',",
+  'Celdas sin matrícula en EQD: {detalle con su cuenta} · se leyeron como celdas reservadas. + «El archivo trae un '
+  'texto donde va la matrícula. Esas celdas se leyeron como reservadas, con su tipo, sus puertos, su línea y su '
+  'peso: el vacío de cada una se asigna al cargar.»', 'aviso de datos', accion='impl.',
+  arreglo='Dice cómo se leyeron, no qué hacer con ellas: «…el vacío de cada una se asigna al cargar. Revisa esas '
+          'celdas con quien hizo el plan.»', parseo='sí', segmento='sí')
+m(G, F_CAR, "BaplieReadNoticeKind.duplicate => 'Matrículas repetidas en EQD',",
+  'Matrículas repetidas en EQD: {n} contenedor(es) · revisa esas celdas con quien hizo el plan · detalle: «La misma '
+  'matrícula viene en más de una celda. Un contenedor solo puede estar en una: pide el plan corregido antes de '
+  'operar esas celdas.»', 'aviso de datos', parseo='sí', segmento='sí')
+
+G = 'BAPLIE de salida, los nuevos (T-132 y T-147)'
+m(G, F_DBW, "'El vacío asignado $container no está en el listado; su fila '",
+  'El vacío asignado {contenedor} no está en el listado; su fila trae la tara y el tipo exactos. Importa el listado '
+  'de la agencia que lo incluye.', 'falla')
+m(G, F_DBW, "'Elige el dato válido en cada discrepancia antes de guardar el '",
+  'Elige el dato válido en cada discrepancia antes de guardar el BAPLIE de salida.', 'validación', causa='impl.',
+  arreglo='La causa se deduce de la instrucción: «Hay discrepancias sin resolver. Elige el dato válido en cada una '
+          'antes de guardar el BAPLIE de salida.»')
+m(G, F_DBW, "'El juego de caracteres ${charset.code} del UNB no está '",
+  'Datos que impiden guardar · El juego de caracteres {juego} del UNB no está admitido para datos nuevos. Pide el '
+  'plan en UNOA, UNOB o UNOC.', 'falla', parseo='sí', segmento='sí')
+m(G, F_DBW, "'$who · fila ${row.sheetRow} · $name: el carácter '",
+  'Datos que impiden guardar · OR {n} · {contenedor} · fila {f} · {campo}: el carácter «{c}» (U+XXXX) no cabe en '
+  '{juego}. Corrige la fila y vuelve a importar el listado.', 'falla')
+m(G, F_DBW, "'$who: el POD «${row.listPod}» del listado no tiene forma '",
+  'Avisos de la salida · OR {n} · {contenedor}: el POD «{pod}» del listado no tiene forma de UN/LOCODE; el destino '
+  'final no se escribió.', 'aviso de datos', accion='no',
+  arreglo='Falta la acción: «…no se escribió. Corrige el POD en el listado y vuelve a importarlo.» (D5 de T-132: no '
+          'se inventa un código)')
+m(G, F_DBW, "'$who: destino final ${row.listPod}, del listado; el '",
+  'Avisos de la salida · OR {n} · {contenedor}: destino final {pod}, del listado; el plan decía {código|«sin '
+  'código»}.', 'aviso de datos', accion='no', arreglo=NO_HAY_ACCION)
+m(G, F_DBW, "'$who: solo el listado declara mercancías peligrosas. '",
+  'Avisos de la salida · OR {n} · {contenedor}: solo el listado declara mercancías peligrosas. La salida lleva los '
+  'datos disponibles; verifica la declaración de peligrosas.', 'aviso de datos')
+m(G, F_DBW, "'$who: el plan declara mercancías peligrosas y el listado no las declara. '",
+  'Avisos de la salida · OR {n} · {contenedor}: el plan declara mercancías peligrosas y el listado no las declara. '
+  'Se conserva el DGS completo del plan.', 'aviso de datos', accion='impl.',
+  arreglo='Dice qué se hizo, no qué hacer (su hermano sí lo dice): «…Se conserva el DGS completo del plan; verifica '
+          'la declaración de peligrosas con la agencia.»')
+m(G, F_DBW, "'$who · fila ${row.sheetRow} · REEFER TEMP: '",
+  'Datos que impiden guardar · OR {n} · {contenedor} · fila {f} · REEFER TEMP: «{t}» no es una temperatura válida. '
+  'Usa un número en °C o indica C/CEL o F/FAH y vuelve a importar el listado.', 'falla')
+# Las filas de «Datos por confirmar»: dos de T-132 (mercancías peligrosas) y una de T-147.
+m(G, F_DBW, "'El plan dice $planLabel; el listado, ${listTemperature.label}'",
+  'Datos por confirmar · {contenedor} · Temperatura del refrigerado: El plan dice {a}; el listado, {b}. + «Elige el '
+  'dato válido para cada contenedor. No se puede guardar hasta resolver todas las discrepancias.»', 'aviso de datos',
+  accion='impl.',
+  arreglo='La fila no dice qué hacer; la acción está en el encabezado de la lista. Con las dos de mercancías '
+          'peligrosas («El plan dice UN …; el listado, …», «El plan dice clase …; el listado, clase …»).')
+m(G, F_DBR, "'La salida contiene caracteres sin codificar: no se '",
+  'La salida contiene caracteres sin codificar: no se guardó el BAPLIE. Revisa los avisos del listado.', 'falla')
+m(G, F_DBP, "'conflicto vigente', 'conflictos vigentes')}. Revisa el avance de la operación; '",
+  '{n conflicto(s) vigente(s)}. Revisa el avance de la operación; la salida usa las posiciones físicas registradas.',
+  'conflicto')
+m(G, F_DBP, "? '1 lleno va con los datos del plan de carga porque no tiene '",
+  '{1 lleno va|n llenos van} con los datos del plan de carga porque no tienen fila en el listado: {cuáles}.',
+  'aviso de datos', accion='no',
+  arreglo='Falta la acción: «…: {cuáles}. Importa el listado de la agencia que los incluye.» (como los rechazos del '
+          'escritor)')
+m(G, F_DBP, "'Elige el dato válido para cada contenedor. '",
+  'Datos por confirmar · Elige el dato válido para cada contenedor. No se puede guardar hasta resolver todas las '
+  'discrepancias.', 'validación')
+m(G, F_DBP, "const Text('La operación no tiene un listado de la agencia.')",
+  'Filas del listado que no cargaron (0) · La operación no tiene un listado de la agencia.', 'aviso de datos',
+  accion='no',
+  arreglo='Falta la acción: «La operación no tiene un listado de la agencia: impórtalo desde «Listado de la '
+          'agencia» para ver qué filas no cargaron.»')
+
+G = 'Listado de la agencia, los nuevos (T-122, T-127 y T-147)'
+m(G, F_ELI, "'No se puede importar: '", 'No se puede importar: {conflictos de equivalencias}.', 'rechazo',
+  accion='impl.',
+  arreglo='La acción viene en cada conflicto («corrige uno con el lápiz o quita el «también llena» que sobra»); el '
+          'encabezado no dice qué hacer')
+m(G, F_EXC, "return '$code lo declaran ${names.length == 2 ? 'dos' : names.length} tipos: '",
+  '{código del plan} lo declaran {n} tipos: {cuáles}. Un código del plan lo llena un solo tipo: corrige uno con el '
+  'lápiz o quita el «también llena» que sobra.', 'validación')
+m(G, F_ELI, "'MARCHAMO una nota que no se reconoce: «${note.key}» '",
+  '{n fila(s)} traen en MARCHAMO una nota que no se reconoce: «{nota}» (OR {cuáles}). {Se carga. Si no se carga|Se '
+  'cargan. Si no se cargan} en este buque, pide a la agencia que diga CANCELADO y vuelve a importar el listado.',
+  'aviso de datos', parseo='Excel')
+m(G, F_ELI, "return 'En este dispositivo estaba guardada ${p.listCode} → $saved, y $why: '",
+  'En este dispositivo estaba guardada {código del listado} → {tipo}, y {el plan dice …|la revisión anterior de este '
+  'listado usa …|el plan no carga … en esta escala}: no se usó.', 'aviso de datos', accion='no',
+  arreglo=NO_HAY_ACCION)
+m(G, F_ELI, "'en el listado: el plan no carga ninguna'",
+  '{n} cancelada(s) en el listado: el plan no carga ninguna.', 'aviso de datos', accion='no', arreglo=NO_HAY_ACCION)
+m(G, F_ELI, "'en el listado que el plan todavía carga',",
+  'Canceladas en el listado que el plan todavía carga ({n}): {OR · contenedor · celda}… + «Cancela su embarque desde '
+  'el detalle de la celda o pide el plan corregido. Si alguna sube, el muelle la registra con motivo.»',
+  'aviso de datos')
+m(G, F_ELI, "? '1 contenedor ya cargado no está en el listado nuevo'",
+  '{n} contenedor(es) ya cargado(s) no están en el listado nuevo. + «Los movimientos registrados no se pierden ni '
+  'cambian: se vuelven a leer con el listado nuevo.»', 'aviso de datos', accion='no', arreglo=NO_HAY_ACCION)
+m(G, F_LOP, "return '$containerId no está en el plan de carga de ${plan.portOfCall}: '",
+  '{contenedor} no está en el plan de carga de {escala}: revisa el número o importa el listado.', 'rechazo')
+m(G, F_LOP, "ContainerStatus.empty => 'El vacío $containerId espera el listado de la '",
+  'El vacío {contenedor} espera el listado de la agencia: su fila trae la tara y el tipo exactos. Importa el listado '
+  'para cargarlo.', 'rechazo')
+m(G, F_LOP, "_ => '$containerId no declara lleno ni vacío en el plan: espera el '",
+  '{contenedor} no declara lleno ni vacío en el plan: espera el listado de la agencia. Importa el listado para '
+  'cargarlo.', 'rechazo')
+m(G, _P + 'widgets/loading_controls.dart', "'${container.containerId} espera el listado de la agencia.',",
+  '{contenedor} espera el listado de la agencia.', 'rechazo', accion='impl.',
+  arreglo='Es la versión sin motivo (cuando el plan no dice por qué): falta la acción «…de la agencia: impórtalo '
+          'para cargarlo.»')
+m(G, F_LCK, "'el listado lo marca cancelado («$note»). Si sube a bordo, escribe '",
+  'Pide motivo: {OR n} · {contenedor}[; el listado lo marca cancelado («{nota}»). Si sube a bordo, escribe el '
+  'motivo: la oficina lo verá como conflicto]. Para cargarlo ahí, escribe el motivo; si no, usa la celda '
+  'planificada.', 'aviso de datos')
+m(G, F_OSD, "'${_capital(_shown(container, order: m.payload['order'] as int?))} se '",
+  '{Contenedor} se cargó y el listado lo marca cancelado («{nota}»). Si el registro fue un error, deshazlo desde el '
+  'detalle de la celda.', 'conflicto')
+
+G = 'La operación cerrada (T-143 y T-147)'
+m(G, F_OTX, "'La operación está cerrada y es solo de consulta: '",
+  'La operación está cerrada y es solo de consulta: no se pueden registrar ni deshacer movimientos. (corto: '
+  '«Operación cerrada: solo consulta.»; en carga, descarga y deshacer)', 'rechazo')
+m(G, F_CIE, "'La oficina cerró la operación de $port. Lo que registres desde ahora se '",
+  'La oficina cerró la operación de {puerto}. Lo que registres desde ahora se rechazará.', 'rechazo', accion='no',
+  arreglo=NO_HAY_ACCION)
+m(G, _P + 'widgets/sync_status_chip.dart', "'${_count(status.rejected, 'rechazado', 'rechazados')}: la operación ya '",
+  '{n} rechazado(s): la operación ya estaba cerrada · operación cerrada', 'estado de error', accion='no',
+  arreglo=NO_HAY_ACCION)
+
 # Envolturas: muestran un mensaje de la tabla sin cambiarlo o con un prefijo
 # que no agrega causa ni acción. No suman filas.
 ENVOLTURAS = [
     (F_OVR, "'Error al procesar archivo'", 'título del estado de error + vesselErrorMessage y botón «Intentar de nuevo»'),
     (F_OVR, 'result.errorMessage ?? unexpectedErrorMessage', 'SnackBar con el LoadFileResult.error'),
     (F_OVR, "'aplicar la plantilla del buque'", 'plantilla del buque: vesselErrorMessage'),
-    (F_OVR, 'content: Text(error),', 'error de confirmGeometry (vessel_providers)'),
+    # T-152: los avisos pasaron por avisoDelViaje, con su versión corta.
+    (F_OVR, 'texto: error,', 'error de confirmGeometry (vessel_providers), con «No se guardaron los parámetros.» de versión corta'),
     (F_VPR, "'Archivo «${file.name}»: $notBaplieFileMessage'", 'prefijo con el nombre del archivo'),
     (F_VPR, "'Archivo «$fileName»: ${vesselFailureMessage(failure)}'", 'prefijo con el nombre del archivo'),
     (_P + 'pages/recent_voyages_page.dart', "'leer los viajes recientes'", 'estado de error + «Reintentar»'),
     (_P + 'pages/vessel_profiles_page.dart', "'leer los perfiles guardados'", 'estado de error + «Reintentar»'),
-    (_P + 'pages/vessel_profiles_page.dart', "content: Text(error ?? 'Perfil guardado'),", 'error de saveEditedProfile'),
-    (_P + 'pages/recent_voyages_page.dart', '.showSnackBar(SnackBar(content: Text(error)));', 'error de openRecentVoyage'),
+    (_P + 'pages/vessel_profiles_page.dart', "texto: error ?? 'Perfil guardado',", 'error de saveEditedProfile, con «No se guardó el perfil.» de versión corta'),
+    (_P + 'pages/recent_voyages_page.dart', "avisoDelViaje(texto: error, corto: 'No se abrió el viaje.'));", 'error de openRecentVoyage'),
     (_P + 'widgets/discharge_controls.dart', "'No se quitó la tapa: ${first.error}'", 'prefijo + error del registro'),
     (_P + 'widgets/discharge_controls.dart', "'No se registró: ${result.error}'", 'prefijo + error del registro'),
     (_P + 'widgets/discharge_controls.dart', "'No se deshizo: $error'", 'prefijo + error del registro (dos sitios)'),
     (_P + 'widgets/hatch_operation_controls.dart', '_error = result.error;', 'error del registro de tapa'),
-    (_P + 'widgets/loading_controls.dart', 'messenger.showSnackBar(SnackBar(content: Text(error)));', 'error de Deshacer'),
+    (_P + 'widgets/loading_controls.dart', "texto: 'No se deshizo: $error',", 'error de Deshacer (dos sitios), con «No se deshizo.» de versión corta'),
     (F_GEO, "if (error != null) return 'Bahía ${entry.key}: $error';", 'prefijo con la bahía + validación de tapas'),
     (_P + 'pages/hatch_covers_page.dart', "_error = 'Bahía $target: $error'", 'prefijo con la bahía + validación de tapas'),
     (_D + 'entities/vessel_profile.dart', "if (error != null) return 'Bahía ${entry.key}: $error';", 'prefijo con la bahía'),
     (_P + 'pages/voyage_comparison_page.dart', "notice('Archivo «${file.name}»: $notBaplieFileMessage');", 'prefijo con el nombre del archivo'),
     (_P + 'pages/voyage_comparison_page.dart', "vesselFailureMessage(failure, 'leer el archivo')", 'prefijo con el nombre del archivo'),
     (_P + 'pages/voyage_comparison_page.dart', "'comparar los dos archivos'", 'vesselErrorMessage'),
-    (F_DBP, "_notice(error is StateError", 'StateError del escritor o vesselErrorMessage'),
+    (F_DBP, 'error is StateError', 'StateError del escritor (tal cual) o vesselErrorMessage, con «No se generó el BAPLIE.» de versión corta'),
+    (F_DBP, "return Text(error.message, key: const ValueKey('departure-error'));", 'StateError del escritor en la vista previa, tal cual'),
     (F_DBP, "'comparar la salida con la llegada'", 'vesselFailureMessage'),
     (F_CLD, 'error = vesselErrorMessage(failure, stack, operation);', '_run: vesselErrorMessage con la operación'),
     (F_CLD, 'rejectionText(error)', '_run: el texto de la falla sin puntos repetidos'),
     (F_ELP, 'error: e.failure.message', 'mensaje de la lectura del listado'),
     (_P + 'pages/change_requests_page.dart', 'const ChangeRequests().review(data, batch)!', 'error de la revisión del cambio'),
-    (_P + 'widgets/plan_drag_confirmation.dart', '.showSnackBar(SnackBar(content: Text(result.error!)));', 'error de la revisión del arrastre'),
+    (_P + 'widgets/plan_drag_confirmation.dart', 'texto: result.error!,', 'error de la revisión del arrastre, con «Ese cambio no se puede hacer.» de versión corta'),
     (_P + 'widgets/loading_controls.dart', "issue.blocks ? 'No se registra' : 'Pide motivo'", 'prefijo de la revisión de carga'),
+    # T-152: las envolturas de los mensajes nuevos desde T-117.
+    (F_ADP, 'texto: error!,', 'error del repositorio de cuentas (Failure), con «No se guardó el cambio.» de versión corta'),
+    (F_ADP, '? error.message', 'error de la lista de cuentas (Failure), tal cual; con «Reintentar»'),
+    (F_PCS, 'texto: error!,', 'error del repositorio de colores de puerto, con «No se guardó el color.» de versión corta'),
+    (F_OVR, 'texto: textoDeLaBusqueda(lookup,', 'lo que dice la búsqueda de la oficina, con «No se publicó el plano.» de versión corta'),
+    (_P + 'widgets/loading_controls.dart', 'texto: closedOperationReadOnlyMessage,', 'mensaje único de solo consulta, con «Operación cerrada: solo consulta.» de versión corta (dos sitios)'),
+    (_P + 'widgets/discharge_controls.dart', 'texto: closedOperationReadOnlyMessage,', 'ídem, en descarga'),
+    (_P + 'widgets/loading_controls.dart', 'texto: data.needsRow(container.containerId) ??', 'por qué espera el listado (needsRow) o la versión sin acción'),
+    (F_ELI, "${state.conflicts.map((c) => c.message).join(' ')}", 'prefijo «No se puede importar:» + los conflictos de equivalencias'),
+    (F_DBW, "? errors.join('\\n')", 'al guardar con errores, el StateError lleva los errores de la tabla, unidos por salto de línea'),
 ]
