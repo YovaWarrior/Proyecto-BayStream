@@ -1,23 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/repositories/local_vessel_repository_factory.dart';
-import '../../domain/repositories/movement_log_repository.dart';
-
-/// Almacén de T-72 compartido por las fuentes, el listado y el plano.
-final movementLogRepositoryProvider =
-    FutureProvider<MovementLogRepository>((ref) async {
-  var disposed = false;
-  MovementLogRepository? repository;
-  ref.onDispose(() {
-    disposed = true;
-    if (repository != null) unawaited(repository.close());
-  });
-  repository = await openMovementLogRepository();
-  if (disposed) await repository.close();
-  return repository;
-});
+// T-152 (RNF-005) · El almacén de la bitácora se construye en
+// di/composicion.dart y se reexporta con su nombre y su ruta de siempre.
+export '../../di/composicion.dart' show movementLogRepositoryProvider;
 
 final operationSourcesRevisionProvider =
     NotifierProvider<OperationSourcesRevision, int>(

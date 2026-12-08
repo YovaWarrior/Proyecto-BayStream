@@ -1,9 +1,12 @@
 // T-99 · RNF-005, separación de capas (T-63, 5.2 «Capas»; umbral: 0).
 //
-// Cuenta las violaciones de las dos reglas de AGENTS.md:
+// Cuenta las violaciones de las dos reglas de AGENTS.md y la que agrega T-152:
 //   1. ningún archivo de dominio importa Flutter, la capa de datos ni la de
 //      presentación;
-//   2. la presentación no importa la capa de datos.
+//   2. la presentación no importa la capa de datos;
+//   3. la composición (`lib/features/<función>/di/`), que es el único sitio
+//      fuera de `data/` que construye implementaciones, nunca importa la
+//      presentación.
 // Cuenta `import` y `export`, con sus URI condicionales. Informa aparte, sin
 // dictamen, lo que el dominio importa de Hive o Firebase (Definición de
 // Terminado, 7). Solo lee: no toca el código.
@@ -14,16 +17,18 @@ import 'dart:io';
 import 't99_comun.dart';
 import 't99_fuente.dart';
 
-enum Capa { dominio, datos, presentacion, otra }
+enum Capa { dominio, datos, presentacion, di, otra }
 
 /// La capa por la ruta: `lib/features/<función>/<capa>/...`.
 Capa capaDe(String ruta) {
   final r = ruta.replaceAll('\\', '/');
-  final m = RegExp(r'^lib/features/[^/]+/(domain|data|presentation)/').firstMatch(r);
+  final m = RegExp(r'^lib/features/[^/]+/(domain|data|presentation|di)/')
+      .firstMatch(r);
   return switch (m?.group(1)) {
     'domain' => Capa.dominio,
     'data' => Capa.datos,
     'presentation' => Capa.presentacion,
+    'di' => Capa.di,
     _ => Capa.otra,
   };
 }
@@ -54,7 +59,9 @@ bool _esHiveOFirebase(String uri) => RegExp(
   for (final entrada in fuentes.entries) {
     final archivo = entrada.key.replaceAll('\\', '/');
     final capa = capaDe(archivo);
-    if (capa != Capa.dominio && capa != Capa.presentacion) continue;
+    if (capa != Capa.dominio && capa != Capa.presentacion && capa != Capa.di) {
+      continue;
+    }
     for (final d in directivasDart(entrada.value)) {
       for (final uri in d.todasLasUri) {
         final destino = resolverUri(archivo, uri, paquete);
@@ -70,6 +77,11 @@ bool _esHiveOFirebase(String uri) => RegExp(
           } else if (_esHiveOFirebase(uri)) {
             informativas.add(
                 Violacion(archivo, d.linea + 1, 'informativa · dominio → Hive/Firebase', uri));
+          }
+        } else if (capa == Capa.di) {
+          if (capaDestino == Capa.presentacion) {
+            violaciones.add(
+                Violacion(archivo, d.linea + 1, '3 · di → presentación', uri));
           }
         } else if (capaDestino == Capa.datos) {
           violaciones.add(

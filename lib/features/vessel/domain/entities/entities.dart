@@ -15,3 +15,4 @@ export 'operation.dart';
 export 'export_list.dart';
 export 'port_color_assignments.dart';
 export 'authorized_account.dart';
+export 'voyage_export_format.dart';

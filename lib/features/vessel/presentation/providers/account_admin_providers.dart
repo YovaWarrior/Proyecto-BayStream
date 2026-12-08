@@ -1,27 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/repositories/firestore_account_admin_repository.dart';
-import '../../data/repositories/operation_sync_factory.dart';
+import '../../di/composicion.dart' show accountAdminRepositoryProvider;
+export '../../di/composicion.dart' show accountAdminRepositoryProvider;
 import '../../domain/entities/authorized_account.dart';
-import '../../domain/repositories/account_admin_repository.dart';
 import 'sync_providers.dart';
-
-/// T-149 · Repositorio de la lista de autorizados (`authorized/`).
-///
-/// Comprueba primero si la nube y las cuentas están activas antes de abrir
-/// nada, como los colores de puerto (guardia b de `10.181`): en una
-/// compilación sin Firebase la lista está vacía y las escrituras se rechazan.
-final accountAdminRepositoryProvider =
-    FutureProvider<AccountAdminRepository>((ref) async {
-  if (!cloudAvailable) return const LocalOnlyAccountAdminRepository();
-  final session = await ref.watch(sessionRepositoryProvider.future);
-  if (!session.supportsAccounts) return const LocalOnlyAccountAdminRepository();
-  final repo = openAccountAdminRepository(session);
-  ref.onDispose(() => unawaited(repo.dispose()));
-  return repo;
-});
 
 /// T-149 · La lista de cuentas en vivo. Se suelta al salir de la pantalla y
 /// la escucha de la nube con ella: nadie lee `authorized/` de más.

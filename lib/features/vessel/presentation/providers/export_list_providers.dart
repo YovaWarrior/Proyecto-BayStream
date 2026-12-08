@@ -4,9 +4,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/failures.dart';
-import '../../data/repositories/export_list_repository_impl.dart';
+import '../../di/composicion.dart' show exportListRepositoryProvider;
+export '../../di/composicion.dart' show exportListRepositoryProvider;
 import '../../domain/entities/entities.dart';
-import '../../domain/repositories/export_list_repository.dart';
 import '../../domain/repositories/movement_log_repository.dart';
 import '../../domain/services/export_list_cross_checker.dart';
 import '../../domain/services/operation_sources.dart';
@@ -17,8 +17,9 @@ import '../formatters/vessel_error_message.dart';
 import 'sync_providers.dart' show operationSyncProvider;
 import 'vessel_providers.dart';
 
-final exportListRepositoryProvider =
-    Provider<ExportListRepository>((ref) => const ExportListRepositoryImpl());
+// T-152 (RNF-005) · `exportListRepositoryProvider` se construye en
+// di/composicion.dart y se reexporta arriba con su nombre y su ruta de
+// siempre.
 
 /// Lo que la pantalla de importación muestra.
 class ExportListImportState {

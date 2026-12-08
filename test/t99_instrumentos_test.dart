@@ -45,6 +45,30 @@ void main() {
       ]);
       expect(r.informativas, hasLength(1));
     });
+
+    test('la composición (di) cablea datos y nunca importa presentación', () {
+      // T-152: la presentación puede leer de di/ y di/ puede leer de data/ y
+      // de domain/. Nada de eso es una violación.
+      final buena = revisarCapas({
+        'lib/features/v/di/composicion.dart':
+            "import '../data/repositories/r.dart';\nimport '../domain/a.dart';\n",
+        'lib/features/v/presentation/p.dart':
+            "import '../di/composicion.dart' show xProvider;\n"
+                "export '../di/composicion.dart' show xProvider;\n"
+                "import '../domain/a.dart';\n",
+      }, 'baystream');
+      expect(buena.violaciones, isEmpty);
+
+      // Regla 3: la composición no conoce la presentación, ni por import ni
+      // por export.
+      final mala = revisarCapas({
+        'lib/features/v/di/composicion.dart':
+            "import '../presentation/providers/p.dart';\nexport '../presentation/p.dart';\n",
+      }, 'baystream');
+      expect(mala.violaciones.map((v) => v.regla),
+          ['3 · di → presentación', '3 · di → presentación']);
+      expect(mala.violaciones.map((v) => v.linea), [1, 2]);
+    });
   });
 
   group('T99 código compartido', () {

@@ -5,8 +5,9 @@ import '../../../../core/errors/failures.dart';
 import '../formatters/consulta_de_busqueda.dart' show CargaEspecial;
 import '../formatters/vessel_error_message.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/repositories/vessel_repository_impl.dart';
-import '../../data/services/baplie_parser_service.dart';
+import '../../di/composicion.dart' show localVesselRepositoryProvider, vesselRepositoryProvider;
+export '../../di/composicion.dart'
+    show baplieParserServiceProvider, localVesselRepositoryProvider, vesselRepositoryProvider;
 import '../../domain/entities/entities.dart';
 import '../../domain/services/current_profile_parameters.dart';
 import '../../domain/repositories/operation_sync_repository.dart'
@@ -16,23 +17,12 @@ import 'movement_log_provider.dart';
 import 'plan_attach_provider.dart';
 import 'sync_providers.dart' show operationSyncProvider, operatorProvider;
 import 'voyage_ui_state.dart' show PreviewReason;
-import '../../domain/repositories/vessel_repository.dart';
-import '../../domain/repositories/local_vessel_repository.dart';
-import '../../data/repositories/local_vessel_repository_factory.dart';
 
-/// Una instancia compartida por la aplicación. La presentación usa el contrato.
-final localVesselRepositoryProvider =
-    FutureProvider<LocalVesselRepository>((ref) async {
-  var disposed = false;
-  LocalVesselRepository? repository;
-  ref.onDispose(() {
-    disposed = true;
-    if (repository != null) unawaited(repository.close());
-  });
-  repository = await openLocalVesselRepository();
-  if (disposed) await repository.close();
-  return repository;
-});
+// T-152 (RNF-005) · El almacén local (`localVesselRepositoryProvider`), el
+// lector BAPLIE (`baplieParserServiceProvider`) y el repositorio de buques
+// (`vesselRepositoryProvider`) se construyen en di/composicion.dart y se
+// reexportan arriba con su nombre y su ruta de siempre. Lo que sigue solo
+// lee sus contratos.
 
 final savedVesselProfilesProvider =
     FutureProvider<List<VesselProfile>>((ref) async {
@@ -46,17 +36,6 @@ final recentVoyagesProvider = FutureProvider<List<VesselVoyage>>((ref) async {
   final local = await ref.watch(localVesselRepositoryProvider.future);
   return (await local.getAllVoyages()).fold(
       (failure) => throw VesselOperationFailure(failure), (voyages) => voyages);
-});
-
-/// Provider del servicio de parsing BAPLIE
-final baplieParserServiceProvider = Provider<BaplieParserService>((ref) {
-  return BaplieParserService();
-});
-
-/// Provider del repositorio de buques
-final vesselRepositoryProvider = Provider<VesselRepository>((ref) {
-  final parserService = ref.watch(baplieParserServiceProvider);
-  return VesselRepositoryImpl(parserService: parserService);
 });
 
 /// Provider del viaje actual - maneja estado async manualmente

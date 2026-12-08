@@ -9,8 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/design/design.dart';
 import '../../../../core/utils/iso_coordinate_parser.dart';
 import '../../../../core/utils/voyage_number.dart';
-import '../../data/services/export_service.dart';
-import '../../data/services/pdf_report_service.dart';
+import '../../di/composicion.dart' show exportServiceProvider, pdfReportServiceProvider;
 import '../../domain/entities/entities.dart';
 import '../../domain/repositories/operation_sync_repository.dart';
 import '../../domain/services/discharge_sequence.dart';
@@ -825,13 +824,13 @@ class _VesselOverviewPageState extends ConsumerState<VesselOverviewPage> {
         ));
         // Deja que el aviso se dibuje antes de generar el PDF.
         await WidgetsBinding.instance.endOfFrame;
-        pdfBytes = await const PdfReportService().generate(
+        pdfBytes = await ref.read(pdfReportServiceProvider).generate(
           voyage,
           geometry: voyage.geometry!,
         );
       }
 
-      final path = await const ExportService().saveVoyage(
+      final path = await ref.read(exportServiceProvider).saveVoyage(
         voyage,
         format,
         pdfBytes: pdfBytes,

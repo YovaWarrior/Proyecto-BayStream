@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/design/design.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/repositories/departure_export_repository_impl.dart';
+import '../../di/composicion.dart' show departureExportRepositoryProvider;
+export '../../di/composicion.dart' show departureExportRepositoryProvider;
 import '../../domain/entities/entities.dart';
-import '../../domain/repositories/departure_export_repository.dart';
 import '../../domain/repositories/session_repository.dart';
 import '../../domain/services/departure_baplie_writer.dart';
 import '../../domain/services/departure_baplie_review.dart';
@@ -19,8 +19,9 @@ import 'voyage_comparison_page.dart';
 import '../widgets/avisos_del_viaje.dart';
 import '../../../../core/utils/voyage_number.dart';
 
-final departureExportRepositoryProvider = Provider<DepartureExportRepository>(
-    (ref) => const DepartureExportRepositoryImpl());
+// T-152 (RNF-005) · `departureExportRepositoryProvider` se construye en
+// di/composicion.dart y se reexporta arriba con su nombre y su ruta de
+// siempre, porque esta página era su casa.
 
 bool _allowed(AsyncValue<Operator?> actor) =>
     actor.hasValue &&

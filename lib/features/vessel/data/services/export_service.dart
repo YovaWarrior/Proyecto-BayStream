@@ -6,18 +6,8 @@ import 'package:file_picker/file_picker.dart';
 import '../../domain/entities/dangerous_goods.dart';
 import '../../domain/entities/entities.dart';
 
-/// Formatos disponibles desde el único punto de exportación del viaje.
-enum VoyageExportFormat { pdf, csv, json }
-
-extension VoyageExportFormatX on VoyageExportFormat {
-  String get label => switch (this) {
-        VoyageExportFormat.pdf => 'PDF',
-        VoyageExportFormat.csv => 'CSV',
-        VoyageExportFormat.json => 'JSON',
-      };
-
-  String get extension => name;
-}
+// T-152 (RNF-005): `VoyageExportFormat` y su extensión viven desde esta tarea
+// en domain/entities/voyage_export_format.dart, dentro del barrel de arriba.
 
 /// Serializa y guarda viajes en formatos interoperables.
 class ExportService {
@@ -128,6 +118,12 @@ class ExportService {
     return const JsonEncoder.withIndent('  ').convert(voyage.toJson());
   }
 
+  /// Devuelve el contenido del viaje en el formato pedido, como bytes UTF-8.
+  ///
+  /// Con `csv` es el CSV con BOM y con `json` el JSON con sangría de dos
+  /// espacios, con las bahías incluidas. Con `pdf` lanza `UnsupportedError`:
+  /// esos bytes los genera `PdfReportService` y `saveVoyage` los recibe ya
+  /// hechos en `pdfBytes`.
   Uint8List bytesFor(VesselVoyage voyage, VoyageExportFormat format) {
     final content = switch (format) {
       VoyageExportFormat.csv => serializeCsv(voyage),
@@ -164,6 +160,12 @@ class ExportService {
     );
   }
 
+  /// Construye el nombre del archivo de exportación:
+  /// `BayStream_<buque>_<viaje>.<extensión>`.
+  ///
+  /// El buque y el viaje van recortados y con `_` en lugar de los caracteres
+  /// `<>:"/\|?*`; si alguno queda vacío, `sin_dato`. La extensión es el
+  /// nombre interno del formato.
   String buildFileName(VesselVoyage voyage, VoyageExportFormat format) {
     final vesselName = _safeFileNamePart(voyage.vessel.name);
     final voyageNumber = _safeFileNamePart(voyage.voyageNumber);

@@ -1,8 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/repositories/operation_sync_factory.dart';
+import '../../di/composicion.dart'
+    show cloudAvailableProvider, operationSyncProvider, sessionRepositoryProvider;
+export '../../di/composicion.dart' show operationSyncProvider, sessionRepositoryProvider;
 import '../../domain/entities/entities.dart';
 import '../../domain/repositories/operation_sync_repository.dart';
 import '../../domain/repositories/session_repository.dart';
@@ -12,13 +12,10 @@ import 'discharge_provider.dart' show dockOperator;
 import 'movement_log_provider.dart';
 import 'vessel_providers.dart';
 
-/// T-79 · La sesión y la sincronización, por sus contratos (T-79a 3.3). Sin
-/// Firebase inicializado no abren nada: la app sigue en un solo dispositivo.
-final sessionRepositoryProvider = FutureProvider<SessionRepository>((ref) async {
-  final session = await openSessionRepository();
-  ref.onDispose(() => unawaited(session.dispose()));
-  return session;
-});
+// T-152 (RNF-005) · La sesión (`sessionRepositoryProvider`) y el motor de
+// sincronización (`operationSyncProvider`) se construyen en
+// di/composicion.dart y se reexportan arriba con su nombre y su ruta de
+// siempre. Lo que sigue solo lee sus contratos.
 
 final operatorProvider = StreamProvider<Operator?>((ref) async* {
   final session = await ref.watch(sessionRepositoryProvider.future);
@@ -40,14 +37,6 @@ final movementAuthorProvider = Provider<MovementAuthor>(
 final rolDelDistintivoProvider = Provider<OperatorRole?>((ref) {
   final operador = ref.watch(operatorProvider).value;
   return operador == null || !operador.authorized ? null : operador.role;
-});
-
-final operationSyncProvider = FutureProvider<OperationSyncRepository>((ref) async {
-  final log = await ref.watch(movementLogRepositoryProvider.future);
-  final session = await ref.watch(sessionRepositoryProvider.future);
-  final sync = openOperationSync(log, session);
-  ref.onDispose(() => unawaited(sync.dispose()));
-  return sync;
 });
 
 /// La operación de la escala que se ve, si existe en este dispositivo.
@@ -99,7 +88,7 @@ final publishRefusalProvider = FutureProvider.autoDispose<String?>((ref) async {
 /// Estado de envío de la operación que se ve. No se descarta al salir de la
 /// pantalla: mientras la escala esté abierta, el motor sigue enviando.
 final syncStatusProvider = StreamProvider<SyncStatus>((ref) async* {
-  if (!cloudAvailable) {
+  if (!ref.watch(cloudAvailableProvider)) {
     yield SyncStatus.local;
     return;
   }
