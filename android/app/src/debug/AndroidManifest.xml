@@ -4,4 +4,12 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- T-152 (O-134-2): solo en debug. El banco de pruebas habla por HTTP sin
+         cifrar con los emuladores de Firebase que corren en la máquina
+         anfitriona. La lista cerrada de hosts está en
+         res/xml/network_security_config.xml, que solo existe en esta carpeta
+         (src/debug): release y profile no la heredan y conservan la política
+         por omisión de Android, que con targetSdk 36 solo permite HTTPS.
+    -->
+    <application android:networkSecurityConfig="@xml/network_security_config"/>
 </manifest>
