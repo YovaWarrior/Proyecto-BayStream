@@ -5881,3 +5881,13 @@ etwork_security_config.xml solo en ndroid/app/src/debug/ (10.0.2.2 y 127.0.0.1)
 **Lo que sigue:** GLM ejecuta **T-152 Fase 2 bis** en C:\Proyectos\baystream-rediseno. Al cerrar en verde: commit, prueba corta de Carlos en el emulador Android (sección 11.4) y aceptación independiente en C:\Proyectos\baystream-qa-r4.
 
 La siguiente decisión es la **10.196**.
+### 10.196 · T-152 Fase 2 bis entregada y revisada ($cCodigo); censo T-112 en c 0 y pase a aceptación independiente en aystream-qa-r4 (7-dic)
+
+**GLM cerró la Fase 2 bis de T-152** ($cCodigo, docs/T152-RESULTADOS.md secciones 17–25) con 17 rutas exactas (11 en lib/, 3 en 	est/, 2 en 	ool/ y el informe):
+- **Censo T-112 en verde (c 0 sin -X utf8):** 326 de 326 mensajes cubiertos (318 con causa y acción explícitas —97.5 %— y 8 declarados con clase y motivo en el código),   cadenas sin decisión,   claves muertas, idioma (a) 100 % y Material 3 limpio (  colores fijos,   controles sin pantalla).
+- **Redacción y pruebas:** 15 mensajes del grupo A reescritos según 10.5 (en M276 la regla queda expresada como acción; en M309 el singular concuerda con «que lo incluye») y 4 aserciones actualizadas en 3 pruebas sin perder fuerza.
+- **Validaciones:** dart tool/t99_capas.dart en   violaciones (225 archivos), lutter analyze --no-pub en **No issues found!**, suite en **+2724: All tests passed!** (  omitidas),   // ignore: ni SnackBar( nuevos, y protegidos intactos.
+
+**Lo que sigue:** aceptación independiente de **T-152 completa** (Fase 2 + Fase 2 bis) con GLM en un chat nuevo en C:\Proyectos\baystream-qa-r4, más la prueba corta de Carlos en el emulador Android (sección 11.4 del informe). El piso de sprint-4 sigue en 2722 hasta cerrar la aceptación.
+
+La siguiente decisión es la **10.197**.
