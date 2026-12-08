@@ -5891,3 +5891,17 @@ La siguiente decisión es la **10.196**.
 **Lo que sigue:** aceptación independiente de **T-152 completa** (Fase 2 + Fase 2 bis) con GLM en un chat nuevo en C:\Proyectos\baystream-qa-r4, más la prueba corta de Carlos en el emulador Android (sección 11.4 del informe). El piso de sprint-4 sigue en 2722 hasta cerrar la aceptación.
 
 La siguiente decisión es la **10.197**.
+### 10.197 · T-152 aceptada por GLM (PASA, 2 P3 informativos); piso sube a 2724 y queda listo el pase a T-153 (8-dic)
+
+**GLM completó la aceptación independiente de T-152** sobre 38d04db en C:\Proyectos\baystream-qa-r4 ($cAcc, docs/t152/aceptacion-glm.md), con dictamen **PASA** (  P1,   P2, 2 P3 informativos):
+- **Alcance y protegidos (c6f0ea..38d04db):** 7/7 archivos protegidos con SHA-256 idéntico (pubspec.yaml, pubspec.lock, lib/main.dart, lib/latency_test_screen.dart, lib/c3_reconciliation_screen.dart, nalysis_options.yaml, docs/T149-firestore.rules.propuesta);   // ignore: y   SnackBar( nuevos en lib/.
+- **Copia limpia de HEAD (git archive, sin uild/):** lutter analyze --no-pub en **No issues found!** y suite completa **+2724: All tests passed!** (  fallidas,   omitidas) en una sola corrida.
+- **RNF-005 · Capas y documentación:** 	ool/t99_capas.dart en **  violaciones** (225 archivos) con ambas pruebas negativas (presentation → data y di → presentation) bloqueadas por 	est/t152_capas_guard_test.dart; 	ool/t99_documentacion.dart en **92.84 %** (  pendientes en domain/, data/ y di/, y 15/15 comentarios /// muestreados con sustancia técnica).
+- **O-143-2 · Censo T-112:** c 0 sin -X utf8,   cadenas sin decisión,   claves muertas (248 vivas), idioma (a) 100 %, Material 3 limpio y mensajes 326/326 (318 con causa/acción + 8 declarados).
+- **O-134-2 · Android debug:** manifiestos y recursos mezclados por Gradle confirman que solo debug hereda 
+etworkSecurityConfig (10.0.2.2 y 127.0.0.1); profile y elease quedan limpios (	argetSdk=36).
+- **Dos P3 informativos (no bloqueantes):** validar (antes / 'lib').is_dir() al inicio de 	ool/t112_censos.py y mantener en observación los 16 controles con color_por_variable_sin_resolver en M3. **Pendiente de campo (D15):** prueba corta de Carlos en el emulador Android (sección 11.4 de docs/T152-RESULTADOS.md).
+
+**T-152 queda cerrada y el piso de sprint-4 sube a 2724.** Sigue el Corte 2 de Bloque 3: **T-153 · Rendimiento y escala (RNF-001 y RNF-007)**.
+
+La siguiente decisión es la **10.198**.
