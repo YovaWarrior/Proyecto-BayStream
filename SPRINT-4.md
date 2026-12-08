@@ -5864,3 +5864,20 @@ etwork_security_config.xml solo en ndroid/app/src/debug/ (10.0.2.2 y 127.0.0.1)
 **Lo que sigue:** GLM implementa la **Fase 2 de T-152** en C:\Proyectos\baystream-rediseno (piso 2722). Después: revisión de sustancia de comentarios, prueba de campo de Carlos en emulador Android y aceptación independiente en C:\Proyectos\baystream-qa-r4.
 
 La siguiente decisión es la **10.195**.
+### 10.195 · T-152 Fase 2 revisada y guardada ($headActual); se aprueba Fase 2 bis para cerrar los 23 mensajes del censo en c 0 (7-dic)
+
+**GLM entregó la Fase 2 de T-152** en los cuatro pasos de D16(a) (docs/T152-RESULTADOS.md, secciones 6–14), guardada en 5 commits en sprint-4 hasta $headActual:
+- **Capas:** 15 → 0 violaciones (lib/features/vessel/di/composicion.dart, VoyageExportFormat en dominio, regla di en 	ool/t99_capas.dart y prueba de guarda 	est/t152_capas_guard_test.dart sin tocar pruebas existentes).
+- **Documentación:** 70.39 % → 92.84 % (922 miembros, 66 sin documentar; domain/ y data/ al 100 %). Muestra de comentarios /// auditada por Yov con sustancia real (contratos, invariantes y compatibilidad).
+- **Censo T-112:** corre sin -X utf8,   cadenas sin decisión,   claves muertas (anclas por texto), idioma (a) 100 % y Material 3 limpio (  colores fijos,   controles sin pantalla). Mensajes: 303 de 326 (92.9 %, c 1 solo por 23 mensajes nuevos desde T-117).
+- **Android debug:** 
+etwork_security_config.xml solo en ndroid/app/src/debug/ (10.0.2.2 y 127.0.0.1), verificado en los tres APK con apt2 (profile y elease limpios).
+- **Validaciones:**   protegidos modificados,   // ignore: ni SnackBar( nuevos, lutter analyze --no-pub en **No issues found!** y suite en **+2724: All tests passed!** (  omitidas).
+
+**Carlos aprueba la Fase 2 bis de T-152 (sección 10.5):**
+1. Reescribir los **15 mensajes del grupo A** con el texto propuesto (causa y acción explícitas) y actualizar las pruebas afectadas.
+2. Declarar los **8 mensajes de los grupos B y C** (acción en otra parte de la misma pantalla o avisos de estado sin acción propia) en 	ool/t112_mensajes.py / 	ool/t112_censos.py para cerrar el censo con **c 0**.
+
+**Lo que sigue:** GLM ejecuta **T-152 Fase 2 bis** en C:\Proyectos\baystream-rediseno. Al cerrar en verde: commit, prueba corta de Carlos en el emulador Android (sección 11.4) y aceptación independiente en C:\Proyectos\baystream-qa-r4.
+
+La siguiente decisión es la **10.196**.
