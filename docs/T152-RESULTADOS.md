@@ -28,6 +28,8 @@ sin cifrar solo en debug de Android)
 - **Android.** Hoy el HTTP sin cifrar está bloqueado en las tres variantes. La configuración
   propuesta, ensayada en una copia, deja a `profile` y `release` **idénticos byte a byte**.
 - **Para decidir:** D1 a D17, en la sección 5. Cada una trae mi recomendación.
+- **Fase 2 (7-dic):** ya está hecha, con D1 a D17 tomadas en (a) (10.194). El resultado está en la
+  segunda parte, desde la sección 6. Esta primera parte queda como se escribió el 6-dic.
 
 ---
 
@@ -790,3 +792,689 @@ las que cambies.
 ---
 
 ALTO: Carlos elige.
+
+---
+
+# T-152 · Fase 2 · Lo que se hizo
+
+**RNF-005** (capas y documentación) · **O-143-2** (censo de T-112) · **O-134-2** (red sin cifrar en
+debug de Android)
+
+- **Fecha:** 7-dic de 2026. **Punta:** `72d7b20`, la decisión `10.194`, con D1 a D17 tomadas **con
+  recomendación**. No hay commits: los hace Carlos con el bloque de la sección 13.
+- **Qué es:** los cuatro pasos de la sección 4 en el orden de D16, cada uno con sus verificaciones.
+- **Qué no cambia:** `pubspec.yaml`, `pubspec.lock`, `lib/main.dart`,
+  `lib/latency_test_screen.dart`, `lib/c3_reconciliation_screen.dart`, `analysis_options.yaml`,
+  `docs/T149-firestore.rules.propuesta` ni `.claude/settings.local.json`. Huellas antes y después
+  de todo el día: `pubspec.lock` `b035f52c…`, `pubspec.yaml` `40ad8d61…`, idénticas.
+- **Cómo leerlo:** como la Fase 1 (medido, leído, deducido). Todo lo **medido** de esta fase está
+  en `%TEMP%\t152-f2\`; lo de la Fase 1 sigue en `%TEMP%\t152\`.
+
+**En seis líneas:**
+
+- **Capas:** de 15 violaciones a **0**, con un módulo de composición y una prueba de guarda.
+- **Documentación:** de 70.39 % a **92.84 %** (922 miembros, 66 sin documentar; dominio y datos en 0).
+- **Censo:** corre **sin `-X utf8`**. Idioma en **100 %**; Material 3 sin colores fijos ni controles
+  sin pantalla. Mensajes: **303 de 326 con causa y acción explícitas (92.9 %)**.
+- **Lo único que no cierra en verde:** **23 mensajes nuevos desde T-117** no dicen la causa o la
+  acción. Están en la tabla tal cual, con el texto que les falta. Cambiar un texto visible es
+  decisión de Carlos y Yov, no del censo (sección 10.5).
+- **Android:** `debug` permite HTTP sin cifrar **solo** hacia `10.0.2.2` y `127.0.0.1`; `profile` y
+  `release` no traen nada de eso, probado dentro de los tres APK.
+- **Validación final:** `flutter analyze --no-pub` limpio; `flutter test` **2724 passed, 0 failed,
+  0 skipped**, en una sola corrida.
+
+---
+
+## 6. Resultado, paso por paso
+
+| Paso | Antes (Fase 1) | Después | Verificación |
+|---|---|---|---|
+| 1 · Capas | 15 violaciones en 9 archivos, sobre 223 | **0 violaciones**, sobre 225 archivos | instrumento rc 0; analyze limpio; suite en verde; guarda positiva y negativa |
+| 2 · Documentación | 70.39 % (922, 273 sin documentar) | **92.84 %** (922, 66) | los cuatro pasos, rc 0, repetidos sobre el árbol final |
+| 3 · Censo | no producía nada: 662 sin decisión y se caía sin `-X utf8` | 7 archivos; 0 sin decisión; 0 claves muertas; (a) 100 %; 0 colores fijos; 0 controles sin pantalla | rc 1, **solo** por 23 mensajes sin causa o acción (10.5) |
+| 4 · Android | HTTP sin cifrar bloqueado en las tres variantes | `debug` con el atributo y el recurso; `profile` y `release` sin ninguno | 3 APK compilados e inspeccionados con `aapt2` |
+| — · Validación | piso 2722 | analyze limpio; 2724 passed | sección 12 |
+
+Ninguna cifra de «después» es ensayo: todas salieron del instrumento oficial, sobre el árbol final.
+
+---
+
+## 7. Cómo se trabajó
+
+- **Orden de D16.** Capas (6-dic, 18:17 a 18:23) → documentación (6-dic, 18:23 a 7-dic, 0:04) →
+  censo (7-dic, 0:09 a 12:17) → Android (12:19 a 12:24) → validación final (17:50 a 17:55).
+  Una repetición del censo a las 12:24 coincidió con las compilaciones de Android: no comparte
+  nada con ellas (Python contra Gradle), y no cambió nada después de Android.
+- **Semáforo.** Un solo comando de Dart o Flutter a la vez, cada uno anunciado. Los tres APK, uno
+  por uno. `pub get` no se corrió a mano en ningún momento.
+- **Git.** Solo consultas de lectura y con `GIT_OPTIONAL_LOCKS=0`: `git diff`, `git log`, `git show`,
+  `git archive` (para sacar a `%TEMP%` el `lib/` anterior a T-117) y `git ls-files`. La excepción
+  está en 14.1.
+- **Agentes.** Siete agentes auxiliares cayeron por el límite de uso de la cuenta; seguí a mano
+  (14.2).
+
+---
+
+## 8. Paso 1 · Capas
+
+**Qué se hizo (leído en el diff):**
+
+1. **Nuevo `lib/features/vessel/di/composicion.dart`** (164 líneas): el único sitio fuera de
+   `data/` que construye implementaciones. Importa dominio y datos, nunca presentación. Tiene los
+   **11 proveedores** mudados sin tocar una línea de su cuerpo
+   (`localVesselRepositoryProvider`, `baplieParserServiceProvider`, `vesselRepositoryProvider`,
+   `movementLogRepositoryProvider`, `sessionRepositoryProvider`, `operationSyncProvider`,
+   `accountAdminRepositoryProvider`, `portColorsRepositoryProvider`, `exportListRepositoryProvider`,
+   `departureExportRepositoryProvider`, `voiceRecognizerProvider`) y **3 nuevos**:
+   `cloudAvailableProvider`, `exportServiceProvider` y `pdfReportServiceProvider`.
+2. **Los nueve archivos de presentación los reexportan por su nombre** con
+   `export '…/di/composicion.dart' show …`. Las rutas de importación no cambian y ninguna prueba
+   existente se toca.
+3. **Las dos construcciones directas** de `vessel_overview_page.dart` (`ExportService()` y
+   `PdfReportService()`) leen ahora los proveedores nuevos con `ref.read(...)`.
+4. **`VoyageExportFormat` se muda al dominio** (`domain/entities/voyage_export_format.dart`,
+   dentro del barrel `entities.dart`): la pantalla lo nombra para el menú «Exportar» y era un tipo
+   de `data/`. Por eso `export_service.dart` pierde los 12 renglones de la enumeración y gana dos
+   de comentario.
+5. **`tool/t99_capas.dart`** aprende la capa `di` con su propia regla (regla 3: cablea dominio y
+   datos, nunca importa presentación), con su prueba en `test/t99_instrumentos_test.dart`. Es la
+   opción (a) de D3.
+6. **Nuevo `test/t152_capas_guard_test.dart`:** corre el instrumento sobre el `lib/` real y frena la
+   suite en cuanto aparece una violación. La comprobé en negativo una vez, con un import falso de
+   `data/` desde `presentation/`: falla como debe (`test-guarda-negativa.txt`) y el import se quitó.
+
+**Medido:**
+
+```
+Capas: 225 archivos de lib/ (otra 55, datos 31, di 1, dominio 56, presentacion 82).
+Violaciones: 0 (); informativas Hive/Firebase en dominio: 0.
+```
+
+- Un conteo independiente por `grep` de `^import .*/data/` en `lib/features/*/presentation` da
+  **0**.
+- **Excepción conocida (D4, opción a):** `lib/c3_reconciliation_screen.dart` (congelada) sigue
+  importando `vessel_repository_impl.dart` (:8) y construyendo `VesselRepositoryImpl()` (:21). El
+  instrumento no la ve porque solo revisa `lib/features/<función>/(domain|data|presentation)/`. No
+  se tocó.
+- La suite pasó con **2724**: el piso 2722 más la prueba de guarda y la de la regla `di`.
+
+---
+
+## 9. Paso 2 · Documentación
+
+**Qué se hizo:** comentarios `///` con sustancia en los 207 miembros públicos que faltaban del
+dominio y de los datos: 42 archivos de `domain/` y 13 de `data/`. Cada uno dice algo que la firma
+no dice: unidades, qué significa `null`, qué lanza, qué queda guardado y con qué claves, quién lo
+llama. En `toJson` y `copyWith`, el contrato de compatibilidad.
+
+- **944 líneas `///`** en 55 archivos. En el diff del dominio y los datos hay 947 líneas agregadas:
+  las otras 3 son del paso de capas (2 de comentario en `export_service.dart` y el `export` del
+  barrel). **0 líneas de más de 80 columnas, 0 con espacio al final.** No se cambió ninguna línea
+  de código.
+- **Un hallazgo documentado, no arreglado:** `ContainerSlot.copyWith(container: null)` conserva el
+  contenedor (así funciona `copyWith` cuando el campo acepta nulo). Está dicho en su documentación.
+- **Las dos pantallas congeladas de H5** quedan sin documentar (D6, opción a).
+
+**Medido, antes y después (los cuatro pasos del instrumento, repetidos sobre el árbol final):**
+
+```
+Señaladas: 3493 sin documentación posible, 1198 con la documentación actual (0 fuera del denominador).
+Clases y métodos (5.1 a): 922, sin documentar 66, cobertura 92.84 %.
+```
+
+| Clase de declaración | En el denominador | Sin documentar antes | Sin documentar después |
+|---|---:|---:|---:|
+| clase | 356 | 57 | 29 |
+| método | 495 | 197 | 37 |
+| enumeración | 70 | 18 | 0 |
+| extensión | 1 | 1 | 0 |
+| **Total 5.1 (a)** | **922** | **273** | **66** |
+
+Las señales con documentación bajan de 1405 a 1198. Las sin documentación pasaron de 3490 (Fase 1)
+a 3493 con el paso de capas, y no se movieron con la documentación: la enumeración mudada ocupa
+tres señales más en su archivo nuevo que en el viejo. Fuera del denominador, y solo como dato:
+constructores 255, getters 112, funciones 19, campos 535, variables 17 y constantes de enumeración
+194 siguen sin documentar, como en T-99.
+
+**Los 66 que quedan (medido):** presentación 61, raíz de `lib/` (las dos de H5) 2, `lib/core` 2 y
+`lib/core/design` 1. **Dominio 0, datos 0.**
+
+---
+
+## 10. Paso 3 · Censo
+
+### 10.1 Qué cambió en el instrumento (D8)
+
+Solo cambian `tool/t112_censos.py` y `tool/t112_mensajes.py`. Los módulos de T-98 (`t98c_*`) no se
+tocan, igual que en T-112.
+
+1. **Anclas por texto.** Una decisión se amarra al archivo y al inicio del texto de la cadena, o a
+   su texto exacto (`Exacta('…')`), y el script la resuelve al correr. Las **174 claves por línea
+   de T-98** se leen en la referencia de `--antes` (`5406e20`) y quedan en **155 anclas por texto**;
+   sus **99 decisiones por archivo** se conservan tal cual. Cuatro de esos textos se reanclan a
+   donde viven hoy, y quedan 151: `PDF`, `CSV` y `JSON` (el paso de capas los llevó al dominio) y
+   `CODIGO` (el lector ya no compara con ese literal; se declara).
+2. **Las 36 claves por línea de T-112 y T-114** se reanclaron por texto, recuperándolo del
+   historial con `git show <commit>:<ruta>` (solo lectura). Eran las que se habían vencido: 27 no
+   caían sobre ninguna cadena y 1 dañaba (`baplie_parser_service.dart`, que hacía contar
+   `SMDG20`, `SMDG21` y `SMDG22` como texto visible).
+3. **Para si una clave queda muerta.** Tras preparar las tablas, el censo comprueba que cada ancla
+   cae sobre al menos una cadena y, si no, escribe `CLAVE MUERTA` y sale. Me sirvió en el camino:
+   pilló dos errores míos (un ancla escrita en la carpeta equivocada y otra a la que le faltaba un
+   signo).
+4. **Salida UTF-8.** El script reconfigura su salida al arrancar: la invocación documentada ya no
+   necesita `-X utf8`.
+5. **Los archivos se escriben siempre.** Antes, si algo estaba en rojo no quedaba nada que mirar.
+   Ahora escribe los 7 archivos y sale con código 1 si algo no cierra en verde, con la lista.
+6. **Identificadores estables.** `M001…M218` son los de T-112 y no se corren aunque un mensaje se
+   retire.
+
+### 10.2 Idioma
+
+**Las 661 cadenas sin decisión** (662 en la Fase 1; en el árbol con capas y documentación ya
+puestas eran 661, y entre ellas una cadena nueva de `di/composicion.dart`) quedaron así (medido
+sobre `idioma.csv`):
+
+| Quedan | Cuántas |
+|---|---:|
+| Visibles, en español | 280 |
+| Visibles, sin idioma (siglas, nombres o unidades) | 7 |
+| No visibles: datos (255 de `un_locode.dart`, código ISO de país) | 316 |
+| No visibles: valores guardados (campos de Firestore, preferencias) | 20 |
+| No visibles: códigos y nombres de campo | 19 |
+| No visibles: claves internas de revisión y de filtro | 13 |
+| No visibles: medición, depuración y ramas que no se ejecutan | 6 |
+
+Ninguna es un texto mal traducido. «reefer» entra como término de búsqueda admitido y cuenta como
+sin idioma (D11, opción a).
+
+**Medido, sobre el árbol final:**
+
+```
+cadenas: 8476 · visibles: 2646 (español 2517, sin idioma 129, inglés o mixto 0)
+anclas: 248 vivas, 0 muertas · cadenas sin decisión: 0
+```
+
+| Alcance | Español (con Flutter) | Sin idioma | Inglés o mixto | (a) | (b) |
+|---|---:|---:|---:|---:|---:|
+| Interfaz (pantalla, accesibilidad y diálogos del sistema) | 2441 | 109 | 0 | 100.0 % | 100.0 % |
+| Todo lo visible, también el PDF y el CSV | 2517 | 129 | 0 | 100.0 % | 100.0 % |
+
+Las 24 cadenas mal decididas de la sección 2.3 tienen hoy su decisión correcta. Corregí además
+ocho cadenas (cinco textos) que el vocabulario leía como español visible sin serlo: `'crane'` y
+`'automatic'` (valores ocultos de un desplegable), `'closed_operation'` y `'order-sin-listado'`
+(código y clave) y `'permission-denied'` (cuatro sitios de `firestore_operation_sync.dart`). Por
+eso los visibles bajan de 2653 a 2646 respecto de la corrida anterior.
+
+### 10.3 Material 3
+
+- **S20 «Administrar cuentas» (`AccountAdminPage`)** queda dada de alta, y con ella **11 archivos
+  sin pantalla** (D9, opción a): `account_admin_page.dart` (S20),
+  `port_colors_section.dart` (S07), `filtros_de_la_lista.dart` (S01), `dialogo_agregar_plan.dart`
+  (S01), `bs_distintivo_de_rol.dart` (S01), `bs_selector_de_modo.dart` (S02),
+  `franjas_del_plano.dart` (S02), `puente_del_plano.dart` (S02), `avisos_del_viaje.dart` (S01 y
+  S02), `bs_barra_de_magnitud.dart` (S03) y `bs_buque_en_corte.dart` (S03).
+- **Los dos bordes de redimensionado** (`vessel_overview_page.dart`, `puente_del_plano.dart`) se
+  excluyen declarándolos (D10, opción a): son `GestureDetector` con `excludeFromSemantics`, sin
+  componente Material.
+- **Las once claves por línea de T-98 que cayeron fuera de su control** quedan reancladas o
+  retiradas con su motivo (4 retiros: las celdas antiguas de `bay_plan_view.dart` y
+  `loading_controls.dart`, los tres `ListTile` del antiguo menú «Más», una observación y un color
+  resuelto que ya no tienen control).
+
+**Medido, sobre el árbol final:**
+
+| Medida | Último censo oficial | Ensayo de la Fase 1 | Hoy |
+|---|---:|---:|---:|
+| Controles incluidos | 250 | 310 | 303 |
+| Excluidos, todos declarados | 7 | 11 | 18 |
+| Excepciones | 3 | 5 | 0 |
+| Colores fijos (`Colors.*`) | 0 | 0 | **0** |
+| Controles incluidos sin pantalla | 0 | **45** | **0** |
+| Color tomado de una variable | — | — | 16 |
+
+- **Por qué las excepciones bajan a 0:** los cinco widgets de gesto (las tres celdas de `PlanDragCell`
+  y los dos bordes) son exclusiones **declaradas**: la regla de la rejilla de T-98 ya los trataba
+  así. En el ensayo salían como excepciones solo porque las claves viejas ya no caían sobre ellos.
+- **Los 18 excluidos:** 11 fábricas de estilo (`*.styleFrom`, que el patrón cuenta sin ser
+  controles), 3 celdas de la rejilla, 2 `ListTile` sin `onTap`, 2 bordes.
+- **Los 16 colores por variable:** el instrumento solo ve el tramo del constructor, y ahí el color
+  es una variable. Leídos: salen del esquema (`Theme.of(context).colorScheme`) o de las paletas del
+  sistema de diseño de T-114 (`BsColoresSemanticos`, `BsPaleta`, elegida por el brillo del tema).
+  Heredado de T-114; ninguno es fijo.
+- **Los únicos `Colors.*` de `lib/`** están en las dos pantallas congeladas de H5, fuera del censo
+  desde T-98.
+
+### 10.4 Mensajes
+
+**Los 9 que faltaban y las 6 envolturas.** De los nueve que faltaban (M025, M057, M117, M119,
+M143, M144, M147, M148 y M150), **ocho se reubicaron** con el texto que tienen hoy y **uno se
+retiró con su motivo**: M117, porque T-122 hizo que un lleno del plan sin fila en el listado ya se
+cargue por su número de contenedor, y ese aviso dejó de existir. Además **M007**, que T-114 había
+retirado en silencio, recupera a su sucesor: el aviso de la preferencia del panel lateral, en
+`parameters_page.dart`. Las seis envolturas se reanclaron a su forma de hoy, que es
+`avisoDelViaje(...)` con su versión corta, y hay diez envolturas nuevas para los mensajes nuevos.
+
+**El inventario desde T-117 (D12).** Busqué con tres barridos distintos (sitios de excepción y de
+aviso; frases con vocabulario de mensaje; todo texto nuevo con punto final) y leí los 186
+candidatos contra el código. Entraron **109 mensajes nuevos** (M219 a M327), de T-115, T-117, T-122,
+T-127, T-130, T-132, T-143, T-144, T-147 y T-149:
+
+| Grupo | Mensajes | Con causa y acción explícitas |
+|---|---:|---:|
+| Administrar cuentas: la nube (T-149) | 14 | 13 |
+| Administrar cuentas: la pantalla y el aviso de la cuenta | 7 | 4 |
+| Cuentas autorizadas: el formulario | 6 | 5 |
+| Colores de puerto (T-115 y T-144) | 18 | 17 |
+| Publicar, reemplazar y agregar: la nube (T-127 y T-130) | 12 | 12 |
+| Publicar, reemplazar y agregar: lo que decide este equipo | 8 | 7 |
+| Agregar un plan: la banda y el diálogo (T-130) | 5 | 4 |
+| Matrícula repetida en más de una celda (T-147) | 4 | 4 |
+| Avisos de lectura del BAPLIE, los nuevos (T-144 y T-147) | 4 | 3 |
+| BAPLIE de salida, los nuevos (T-132 y T-147) | 15 | 8 |
+| Listado de la agencia, los nuevos (T-122, T-127 y T-147) | 13 | 8 |
+| La operación cerrada (T-143 y T-147) | 3 | 1 |
+| **Total nuevos** | **109** | **86 (78.9 %)** |
+
+No entraron, porque no son mensajes de RNF-006: rótulos, ayudas (`Tooltip`), títulos y cuerpos de
+los diálogos de confirmación, avisos de éxito («UID copiado», «Exportación BAPLIE completada») y
+textos de estado vacío.
+
+**Medido, sobre el árbol final:**
+
+| Medida | Antes | Hoy |
+|---|---|---|
+| Mensajes en la tabla | 217 | 326 (217 de T-112 y 109 nuevos; M117 retirado) |
+| Ubicados | 208 | 326 de 326 |
+| Envolturas | 29, 6 sin ubicar | 39, todas ubicadas |
+| Dicen la causa | sin medir | 324 de 326 (99.4 %) |
+| Dicen la acción | sin medir | 304 de 326 (93.3 %) |
+| **Causa y acción explícitas** | «217 de 217» | **303 de 326 (92.9 %)** |
+| De lectura de un BAPLIE que nombran el segmento | — | 17 de 17 |
+
+Los 217 de T-112 siguen en **217 de 217**. Lo que baja la cifra es lo nuevo: 86 de 109.
+
+### 10.5 Lo que no cierra en verde: 23 mensajes
+
+El censo sale con **código 1** por esto y solo por esto. No cambié ningún texto de la app: son
+textos visibles aceptados en T-130, T-132, T-143, T-147 y T-149, y su redacción es de Carlos y Yov.
+La tabla T8 de `tablas.md` los trae completos, con el texto que falta en la columna `arreglo`.
+
+**A. Con arreglo de una frase (15).**
+
+| # | Dónde | Lo que dice hoy | Lo que falta | Texto propuesto |
+|---|---|---|---|---|
+| M225 | `firestore_account_admin_repository.dart:344` | La cuenta no tiene UID con qué guardarla. | acción | Guardia de un estado que la pantalla no produce. «…: es un error interno de la aplicación. Inténtalo de nuevo y, si se repite, reinicia la aplicación.» |
+| M235 | `account_admin_page.dart:277` | Tu cuenta está desactivada. Se cerró la administración de cuentas: lo que registres se queda solo en este equipo hasta que el responsable la reactive. | acción (se deduce) | «… Pídele al responsable que la reactive.» |
+| M236 | `account_admin_page.dart:280` | Esta cuenta ya no es administradora: otro administrador le quitó el rol. Se cerró la administración de cuentas. | acción | «…; para recuperarlo, pídeselo a otro administrador.» |
+| M239 | `aviso_de_la_desactivacion.dart:11` | Tu cuenta fue desactivada: lo que registres se queda solo en este equipo hasta que el responsable la reactive. | acción (se deduce) | «… Pídele al responsable que la reactive.» |
+| M243 | `authorized_account.dart:110` | Falta el nombre: es lo que lee quien revisa quién registró cada movimiento. | acción (se deduce) | «… Escríbelo.» |
+| M263 | `port_colors_section.dart:163` | No se pudieron leer los colores compartidos: se usa la tabla local hasta recuperar la conexión. | causa y acción | La lectura también falla por permiso. «…: se usa la tabla local. Si tienes red, revisa que tu cuenta sea de oficina autorizada e inténtalo de nuevo.» |
+| M276 | `operation_sources.dart:157` | La operación de esta escala sigue abierta: solo se empieza otra cuando la oficina la cierra. | acción (se deduce) | «… Espera a que la oficina la cierre para empezar otra.» |
+| M288 | `dialogo_agregar_plan.dart:58` | «{archivo}» declara el viaje {n}. La operación publicada es el viaje {m}. | acción (está en los botones) | «… Confirma solo si es la escala y el viaje correctos.» |
+| M295 | `voyage_summary_card.dart:331` | Celdas sin matrícula en EQD: … el vacío de cada una se asigna al cargar. | acción (se deduce) | «… Revisa esas celdas con quien hizo el plan.» |
+| M298 | `departure_baplie_writer.dart:247` | Elige el dato válido en cada discrepancia antes de guardar el BAPLIE de salida. | causa (se deduce) | «Hay discrepancias sin resolver. Elige el dato válido…» |
+| M301 | `departure_baplie_writer.dart:489` | … el POD «{pod}» del listado no tiene forma de UN/LOCODE; el destino final no se escribió. | acción | «… Corrige el POD en el listado y vuelve a importarlo.» |
+| M304 | `departure_baplie_writer.dart:587` | … el plan declara mercancías peligrosas y el listado no las declara. Se conserva el DGS completo del plan. | acción (se deduce) | «…; verifica la declaración de peligrosas con la agencia.» |
+| M309 | `departure_baplie_page.dart:153` | … llenos van con los datos del plan de carga porque no tienen fila en el listado: {cuáles}. | acción | «… Importa el listado de la agencia que los incluye.» |
+| M311 | `departure_baplie_page.dart:211` | La operación no tiene un listado de la agencia. | acción | «…: impórtalo desde «Listado de la agencia» para ver qué filas no cargaron.» |
+| M322 | `loading_controls.dart:53` | {contenedor} espera el listado de la agencia. | acción (se deduce) | «…: impórtalo para cargarlo.» |
+
+**B. Con la acción en otra parte de la misma pantalla (2).** No propongo texto: repetiría lo que
+ya se lee al lado.
+
+| # | Dónde | Lo que dice hoy | Dónde está la acción |
+|---|---|---|---|
+| M306 | `departure_baplie_writer.dart:562, 565, 663` | El plan dice {a}; el listado, {b}. (temperatura y mercancías peligrosas) | Encabezado de la lista: «Elige el dato válido para cada contenedor. No se puede guardar hasta resolver todas las discrepancias.» |
+| M312 | `export_list_import_page.dart:122` | No se puede importar: {conflictos}. | En cada conflicto: «…corrige uno con el lápiz o quita el «también llena» que sobra.» |
+
+**C. Avisos de estado: dicen lo que pasó o lo que la app hizo, no qué hacer (6).**
+
+| # | Dónde | Lo que dice hoy |
+|---|---|---|
+| M302 | `departure_baplie_writer.dart:502` | … destino final {pod}, del listado; el plan decía {código}. |
+| M315 | `export_list_import_page.dart:436` | En este dispositivo estaba guardada {código} → {tipo}, y {por qué}: no se usó. |
+| M316 | `export_list_import_page.dart:853` | {n} cancelada(s) en el listado: el plan no carga ninguna. |
+| M318 | `export_list_import_page.dart:960` | {n} contenedor(es) ya cargado(s) no están en el listado nuevo. + «Los movimientos registrados no se pierden ni cambian…» |
+| M326 | `aviso_del_cierre.dart:12` | La oficina cerró la operación de {puerto}. Lo que registres desde ahora se rechazará. |
+| M327 | `sync_status_chip.dart:42` | {n} rechazado(s): la operación ya estaba cerrada |
+
+**Para decidir.** Recomiendo: reescribir los 15 de A con el texto propuesto, en un paso aparte y
+con sus pruebas (toca textos visibles); y declarar los 8 de B y C como avisos sin acción propia,
+dejándolos escritos. Si se declara, añado al censo la lista de declarados, como las exclusiones de
+Material 3, y el código de salida vuelve a 0. Si se prefieren otras palabras, las cambio.
+
+### 10.6 Lo que el censo todavía decide mal o no ve
+
+Para que nadie lea más de lo que hay:
+
+- **Al menos 24 claves de `ValueKey` de archivos antiguos siguen contándose como texto visible**
+  (por ejemplo `'mas-alertas'`, `'socket-range-bays'`, `'merged-covers'`). La regla que las decide
+  es la misma que en los censos anteriores; no cambia la métrica (a) porque se leen como «español»
+  neutral. No las toqué: son decisiones anteriores a T-117.
+- **El vocabulario.** Una palabra inglesa que no esté en el vocabulario se lee como español. Por
+  eso pasé aparte una lista de palabras inglesas sobre las 2646 visibles: 244 apariciones, y todas
+  dentro de `{…}` (identificadores de interpolación), abreviaturas o claves.
+- **Mensajes.** El censo mide la tabla, y la tabla se alimenta a mano. Los tres barridos cubren
+  las formas habituales; un mensaje con una forma distinta podría quedar fuera.
+- **Antes de T-117.** El último censo oficial de mensajes es anterior a T-122. Lo que entró entre
+  T-122 y T-116 no lo inventarié: solo entra lo que comparte fila con algo nuevo (dos avisos de
+  mercancías peligrosas de T-132, en M306).
+- **Textos viejos contra el código de hoy.** Comparé las palabras del texto anotado con el literal
+  que el fragmento ubica, para los 326: los 218 de T-112 coinciden en su frase central.
+
+---
+
+## 11. Paso 4 · Android
+
+### 11.1 Los dos archivos
+
+Solo en `android/app/src/debug/`, con finales de línea CRLF como sus vecinos. El contenido es el
+de la sección 3.2, sin cambios.
+
+- **Nuevo `android/app/src/debug/res/xml/network_security_config.xml`** (sha256
+  `71A65343A9D19664AD6E74D3A9B5BFADF09C82584F33E89A77B264608EA3C51C`; el de la Fase 1 era el
+  mismo texto en LF).
+- **`android/app/src/debug/AndroidManifest.xml`**: se agrega el comentario y
+  `<application android:networkSecurityConfig="@xml/network_security_config"/>`. Lo demás queda
+  igual.
+
+`android/app/src/main/`, `src/profile/`, `build.gradle.kts` y `firebase.json` no se tocan.
+
+### 11.2 Los tres APK
+
+Compilados el 7-dic, de 12:19 a 12:24, uno a la vez, para `android-arm64`:
+
+| Variante | Comando | Gradle | Tamaño | sha256 |
+|---|---|---:|---:|---|
+| debug | `flutter build apk --debug --target-platform android-arm64 --no-pub` | 72.7 s | 97,647,626 | `49d2590f…6d8162` |
+| profile | `flutter build apk --profile --target-platform android-arm64 --no-pub` | 53.1 s | 41,340,906 | `53534d59…410d066` |
+| release | `flutter build apk --release --target-platform android-arm64` | 38.1 s | 26,255,451 | `401fa56e…f396b3` |
+
+**Medido dentro de cada APK, con `aapt2 dump` del SDK (build-tools 36.1.0):**
+
+| Lo que se busca | debug | profile | release |
+|---|---|---|---|
+| `android:networkSecurityConfig` en `<application>` | **sí**: `@0x7f0f0002` | no | no |
+| `android:usesCleartextTraffic` | no | no | no |
+| `xml/network_security_config` en la tabla de recursos | **sí** | no | no |
+| Algún XML con `cleartextTrafficPermitted` | **sí**, uno | ninguno | ninguno |
+| Algún XML que declare `10.0.2.2` o `127.0.0.1` | **sí**, el mismo | ninguno | ninguno |
+| `minSdkVersion` / `targetSdkVersion` | 24 / 36 | 24 / 36 | 24 / 36 |
+
+**Los manifiestos mezclados del árbol real** (`build/app/intermediates/merged_manifests/`): el de
+`debug` se diferencia del de `profile` únicamente por el atributo `networkSecurityConfig` y el
+comentario que lo explica; el de `release` se diferencia del de `profile` por el permiso
+`INTERNET` y `android:debuggable`. Ninguno de los dos trae atributos de red.
+
+Tres cosas que debes saber de estos APK:
+
+- **El `release` está firmado con la clave de depuración** (`CN=Android Debug`): en el árbol no hay
+  `android/key.properties`. Sirve como evidencia; no es para distribuir.
+- **El primer intento de `release` falló** con `--no-pub`: `GeneratedPluginRegistrant.java` (archivo
+  ignorado, generado el 11-nov en modo depuración) registraba `integration_test`, que no entra en
+  release. No tiene que ver con este cambio. Se compiló sin `--no-pub`, que regenera ese archivo;
+  `pubspec.lock` y `pubspec.yaml` quedaron idénticos byte a byte (sección 14.4).
+- **`build/app/outputs/flutter-apk/app-debug.apk`** del 27-oct quedó reemplazado por el de hoy: es
+  la carpeta de salida de Flutter. Las carpetas `build/candidata-1.0.5` y
+  `build/publicacion-1.0.5` no se tocaron. Los tres APK de hoy están copiados en
+  `%TEMP%\t152-f2\android\`.
+
+### 11.3 Lo que esto no demuestra
+
+- Que desde el emulador de Android se llegue al emulador de Firebase por `10.0.2.2`. Eso es la prueba
+  de campo (11.4). `10.0.2.2` es el uso que el proyecto ya le da (`SPRINT-4.md`, 10.96:
+  `T130_HOST=10.0.2.2`); la página de Android no se dejó leer completa, se corta antes de esa
+  sección.
+- Nada sobre la app instalada: no se tocó el Honor ni ningún emulador (D15, opción a).
+
+### 11.4 Guía para la prueba de campo en el emulador (D15)
+
+**Qué necesitas:**
+
+1. Los emuladores de Firebase en tu máquina: Auth en **9199** y Firestore en **8181**, bajo el
+   proyecto `demo-t79`, como en T-79 (`docs/T79-RESULTADOS.md`, 6.1). `firebase.json` no tiene
+   sección de emuladores, así que se arrancan con las opciones de entonces.
+2. La **compilación privada del banco**, con el corpus en `assets/t77-corpus/`: el corpus no está en
+   el repositorio.
+3. Un **dispositivo virtual de Android** (AVD) arrancado, con API 24 o mayor.
+4. Una **cuenta del emulador** (correo y contraseña), que no entra al repositorio.
+
+**Pasos:**
+
+1. Arranca los emuladores de Firebase y el AVD. Comprueba el AVD con `flutter devices`.
+2. Instala y corre el banco **en debug** (es la única variante con la configuración) y sin
+   `adb reverse`. En una sola línea, para PowerShell:
+
+   ```
+   flutter run -t tool/t79_replay_main.dart -d <id del AVD> --dart-define=T79_PROJECT=demo-t79 --dart-define=T79_HOST=10.0.2.2 --dart-define=T79_NS=t79emu3 --dart-define=T79_EMAIL=<correo del emulador> --dart-define=T79_PASSWORD=<contraseña del emulador>
+   ```
+
+   - `T79_NS` es el almacén local del banco: usa un nombre nuevo para no mezclar con corridas
+     anteriores.
+   - Los puertos se pueden cambiar con `T79_AUTH_PORT` y `T79_FIRESTORE_PORT` (9199 y 8181 por
+     omisión).
+   - La otra forma de D14 sigue valiendo: sin `T79_HOST`, con
+     `adb reverse tcp:9199 tcp:9199` y `adb reverse tcp:8181 tcp:8181`.
+3. Pulsa **«Entrar»** en la barra del banco.
+4. **Tiene que pasar:** la barra dice `Sesión: <nombre> · <rol>`, y en `adb logcat` no aparece
+   `Cleartext HTTP traffic`.
+5. **Control en negativo (deducido, no lo corrí):** el mismo banco con `--profile` no tiene la
+   configuración y ahí sí debe salir «Cleartext HTTP traffic … not permitted».
+6. Si quieres seguir el caso de T-79 (Preparar oficina, Aprobar solicitudes, Reproducir 177), es el
+   mismo banco; esta prueba solo necesita el paso 4.
+7. Al terminar: desinstala del AVD (`adb uninstall gt.cmartinez.baystream`) y detén los emuladores.
+
+**Qué anotar:** la línea de `Sesión:` (captura), el AVD y su API, y que `logcat` no tuvo el aviso.
+
+---
+
+## 12. Validación final
+
+Todo bajo semáforo, un comando a la vez, sobre el árbol final (7-dic, 17:50 a 17:55). Evidencia en
+`%TEMP%\t152-f2\validacion\`.
+
+| Verificación | Resultado |
+|---|---|
+| `flutter analyze --no-pub` | `No issues found! (ran in 42.1s)`, rc 0 |
+| `flutter test` (una sola corrida) | **2724 passed, 0 failed, 0 skipped**, `All tests passed!`, 2:21, rc 0 |
+| `dart tool/t99_capas.dart . …` | 225 archivos, **0 violaciones**, rc 0 |
+| Los cuatro pasos de `tool/t99_documentacion.dart` | 922, 66 sin documentar, **92.84 %**, rc 0 |
+| `python -I tool/t112_censos.py . … --antes …` (sin `-X utf8`) | 7 archivos; todo en verde salvo **23 mensajes**; rc 1 |
+| `// ignore:` nuevos en el diff de `lib`, `test` y `tool` | 0 |
+| `SnackBar(` nuevos en el diff de `lib` | 0 |
+| `pubspec.lock` y `pubspec.yaml` | idénticos (huellas de la cabecera) |
+
+Ninguna prueba existente cambió. Las dos nuevas son la guarda de capas y la regla `di` en la
+autoprueba del instrumento.
+
+---
+
+## 13. Archivos y bloque de Git
+
+**75 rutas**, en cinco commits. `pubspec.yaml` y `pubspec.lock` no cambian.
+
+| Commit | Rutas | Nuevos | Modificados |
+|---|---:|---|---|
+| 1 · Capas | 16 | `lib/features/vessel/di/composicion.dart`, `lib/features/vessel/domain/entities/voyage_export_format.dart`, `test/t152_capas_guard_test.dart` | 9 archivos de `presentation/`, `domain/entities/entities.dart`, `data/services/export_service.dart`, `tool/t99_capas.dart`, `test/t99_instrumentos_test.dart` |
+| 2 · Documentación | 54 | — | 42 de `domain/` y 12 de `data/` |
+| 3 · Censo | 2 | — | `tool/t112_censos.py`, `tool/t112_mensajes.py` |
+| 4 · Android | 2 | `android/app/src/debug/res/xml/network_security_config.xml` | `android/app/src/debug/AndroidManifest.xml` |
+| 5 · Informe | 1 | — | `docs/T152-RESULTADOS.md` |
+
+`export_service.dart` va en el commit de capas y lleva consigo sus dos comentarios de
+documentación: `git add` es por archivo y no se puede partir.
+
+**No entran en ningún commit**, aunque `git` los muestre: `docs/entrega-7nov/**` y `docs/t117/**`
+(material tuyo que no toqué) ni los archivos ignorados que Flutter regenera.
+
+```bash
+# capas: modulo de composicion en di y prueba de guarda
+git add -- lib/features/vessel/di/composicion.dart
+git add -- lib/features/vessel/domain/entities/voyage_export_format.dart
+git add -- test/t152_capas_guard_test.dart
+git add -- lib/features/vessel/presentation/pages/departure_baplie_page.dart
+git add -- lib/features/vessel/presentation/pages/vessel_overview_page.dart
+git add -- lib/features/vessel/presentation/providers/account_admin_providers.dart
+git add -- lib/features/vessel/presentation/providers/export_list_providers.dart
+git add -- lib/features/vessel/presentation/providers/movement_log_provider.dart
+git add -- lib/features/vessel/presentation/providers/port_colors_providers.dart
+git add -- lib/features/vessel/presentation/providers/sync_providers.dart
+git add -- lib/features/vessel/presentation/providers/vessel_providers.dart
+git add -- lib/features/vessel/presentation/providers/voice_recognizer_provider.dart
+git add -- lib/features/vessel/domain/entities/entities.dart
+git add -- lib/features/vessel/data/services/export_service.dart
+git add -- tool/t99_capas.dart
+git add -- test/t99_instrumentos_test.dart
+git commit -m "Sprint 4: T-152 fase 2, capas: modulo de composicion en di y prueba de guarda"
+
+# documentacion del dominio y los datos al 92.84 por ciento
+git add -- lib/features/vessel/data/datasources/hive_movement_data_source.dart
+git add -- lib/features/vessel/data/datasources/hive_vessel_data_source.dart
+git add -- lib/features/vessel/data/datasources/local_vessel_codec.dart
+git add -- lib/features/vessel/data/repositories/departure_export_repository_impl.dart
+git add -- lib/features/vessel/data/repositories/export_list_repository_impl.dart
+git add -- lib/features/vessel/data/repositories/firebase_session_repository.dart
+git add -- lib/features/vessel/data/repositories/firestore_operation_sync.dart
+git add -- lib/features/vessel/data/repositories/local_vessel_repository_impl.dart
+git add -- lib/features/vessel/data/repositories/movement_log_repository_impl.dart
+git add -- lib/features/vessel/data/repositories/source_revisions.dart
+git add -- lib/features/vessel/data/repositories/sync_engine.dart
+git add -- lib/features/vessel/data/services/pdf_report_service.dart
+git add -- lib/features/vessel/domain/entities/bay.dart
+git add -- lib/features/vessel/domain/entities/container_slot.dart
+git add -- lib/features/vessel/domain/entities/container_unit.dart
+git add -- lib/features/vessel/domain/entities/dangerous_goods.dart
+git add -- lib/features/vessel/domain/entities/export_list.dart
+git add -- lib/features/vessel/domain/entities/hatch_covers.dart
+git add -- lib/features/vessel/domain/entities/movement.dart
+git add -- lib/features/vessel/domain/entities/operation.dart
+git add -- lib/features/vessel/domain/entities/port_color_assignments.dart
+git add -- lib/features/vessel/domain/entities/reserved_slot.dart
+git add -- lib/features/vessel/domain/entities/stowage_validation_result.dart
+git add -- lib/features/vessel/domain/entities/vessel.dart
+git add -- lib/features/vessel/domain/entities/vessel_geometry.dart
+git add -- lib/features/vessel/domain/entities/vessel_profile.dart
+git add -- lib/features/vessel/domain/entities/vessel_voyage.dart
+git add -- lib/features/vessel/domain/repositories/account_admin_repository.dart
+git add -- lib/features/vessel/domain/repositories/departure_export_repository.dart
+git add -- lib/features/vessel/domain/repositories/local_vessel_repository.dart
+git add -- lib/features/vessel/domain/repositories/movement_log_repository.dart
+git add -- lib/features/vessel/domain/repositories/operation_sync_repository.dart
+git add -- lib/features/vessel/domain/repositories/port_colors_repository.dart
+git add -- lib/features/vessel/domain/repositories/session_repository.dart
+git add -- lib/features/vessel/domain/repositories/voice_recognizer.dart
+git add -- lib/features/vessel/domain/services/change_requests.dart
+git add -- lib/features/vessel/domain/services/container_stacking_validator.dart
+git add -- lib/features/vessel/domain/services/dangerous_goods_validator.dart
+git add -- lib/features/vessel/domain/services/departure_baplie_review.dart
+git add -- lib/features/vessel/domain/services/departure_baplie_writer.dart
+git add -- lib/features/vessel/domain/services/discharge_progress.dart
+git add -- lib/features/vessel/domain/services/discharge_sequence.dart
+git add -- lib/features/vessel/domain/services/imdg_42_24_data.dart
+git add -- lib/features/vessel/domain/services/load_check.dart
+git add -- lib/features/vessel/domain/services/loading_operation.dart
+git add -- lib/features/vessel/domain/services/loading_plan_progress.dart
+git add -- lib/features/vessel/domain/services/operation_progress.dart
+git add -- lib/features/vessel/domain/services/operation_sources.dart
+git add -- lib/features/vessel/domain/services/operation_state_deriver.dart
+git add -- lib/features/vessel/domain/services/reefer_socket_validator.dart
+git add -- lib/features/vessel/domain/services/repeated_containers.dart
+git add -- lib/features/vessel/domain/services/segregation_rules.dart
+git add -- lib/features/vessel/domain/services/stack_weight_validator.dart
+git add -- lib/features/vessel/domain/services/voyage_comparison.dart
+git commit -m "Sprint 4: T-152 fase 2, documentacion del dominio y los datos al 92.84 por ciento"
+
+# censo de T-112 con anclas por texto e inventario de mensajes desde T-117
+git add -- tool/t112_censos.py
+git add -- tool/t112_mensajes.py
+git commit -m "Sprint 4: T-152 fase 2, censo de T-112 con anclas por texto e inventario de mensajes desde T-117"
+
+# Android: red sin cifrar solo en debug, hacia los emuladores
+git add -- android/app/src/debug/res/xml/network_security_config.xml
+git add -- android/app/src/debug/AndroidManifest.xml
+git commit -m "Sprint 4: T-152 fase 2, Android: red sin cifrar solo en debug, hacia los emuladores"
+
+# informe de resultados
+git add -- docs/T152-RESULTADOS.md
+git commit -m "Sprint 4: T-152 fase 2, informe de resultados"
+
+git push
+```
+
+---
+
+## 14. Incidencias y avisos
+
+1. **Un `git status` que no debí correr.** En el paso de capas ejecuté una vez
+   `git status --porcelain`, contra la regla de `AGENTS.md`. Comprobé entonces que no dejó
+   `index.lock`. Desde ahí solo hubo consultas de lectura con `GIT_OPTIONAL_LOCKS=0`.
+2. **Siete agentes auxiliares cayeron** por el límite de uso de la cuenta, a mitad de la
+   documentación. Uno había escrito 10 comentarios antes de caer: los revisé contra el código y
+   siguieron valiendo. El resto lo escribí a mano.
+3. **Errores míos que el instrumento pilló antes de medir:** un ancla escrita en la carpeta
+   equivocada, otra a la que le faltaba un signo, dos decisiones por archivo de T-114 que había
+   omitido y una errata («ambiguëdad»). Todos corregidos antes de la primera cifra.
+4. **`pub get` corrió una vez**, dentro de la compilación de `release` sin `--no-pub` (11.2).
+   Regeneró `android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java`
+   (ignorado) sin `integration_test`. `pubspec.lock` y `pubspec.yaml`: idénticos. Ningún archivo
+   rastreado cambió por fuera de los 75.
+5. **Finales de línea.** Git avisa que varios archivos que tocé están en LF y pasarán a CRLF la
+   próxima vez que los toque. Es el comportamiento normal de `core.autocrlf`; el diff solo muestra
+   contenido.
+6. **El censo sale con código 1** hasta que se decida lo de los 23 mensajes (10.5). No es un fallo
+   del instrumento: los 7 archivos quedan escritos.
+
+---
+
+## 15. Lo que queda abierto
+
+| # | Qué | De quién |
+|---|---|---|
+| 1 | Decidir sobre los 23 mensajes sin causa o acción explícita (10.5) | Carlos y Yov |
+| 2 | Prueba de campo: el banco en el emulador con `T79_HOST=10.0.2.2` (11.4) | Carlos |
+| 3 | Revisión de sustancia de una muestra de 40 comentarios de la documentación (sección 4.3) | Yov |
+| 4 | Regla de proceso: repetir los instrumentos en cada aceptación que toque `lib/` (D7) | Yov |
+| 5 | Versión y número de la candidata que lleva todo T-152 (D17) | Yov |
+| 6 | `lib/c3_reconciliation_screen.dart`: excepción conocida (D4) | anotada |
+| 7 | 16 controles con color por variable, heredados de T-114 (10.3) | anotado |
+| 8 | Al menos 24 claves de `ValueKey` contadas como visibles desde antes de T-117 (10.6) | anotado |
+
+---
+
+## 16. Mensaje para Yov
+
+```text
+Yov: T-152 Fase 2 quedó implementada y verificada en el orden de D16 (Capas → Documentación → Censo
+→ Android), con D1 a D17 en (a). Sin commits: el bloque para Carlos está en
+docs/T152-RESULTADOS.md, sección 13.
+
+- **Capas:** de 15 a 0 violaciones. Nuevo `lib/features/vessel/di/composicion.dart` (11 proveedores
+  mudados y 3 nuevos), `VoyageExportFormat` pasado al dominio, regla `di` en `tool/t99_capas.dart`
+  y prueba de guarda `test/t152_capas_guard_test.dart`. Ninguna prueba existente cambió.
+  `lib/c3_reconciliation_screen.dart` queda como excepción conocida (D4, opción a).
+- **Documentación:** de 70.39 % a 92.84 % (922 miembros, 66 sin documentar; dominio y datos en 0).
+  944 líneas `///` con contrato real en 55 archivos. Falta tu revisión de sustancia de una muestra
+  de 40 y la regla de proceso de D7.
+- **Censo:** corre sin `-X utf8` y escribe los 7 archivos. 0 cadenas sin decisión, 0 claves muertas
+  (anclas por texto), idioma (a) 100 %, S20 y 11 archivos con pantalla, 2 bordes excluidos,
+  Material 3 con 0 colores fijos y 0 controles sin pantalla.
+- **Mensajes:** tabla completa, 326 (217 de T-112 y 109 nuevos desde T-117; M117 retirado con su
+  motivo). 303 de 326 con causa y acción explícitas (92.9 %): los 217 de T-112 siguen al 100 %,
+  pero 23 mensajes nuevos de T-130, T-132, T-143, T-147 y T-149 no dicen la causa o la acción. Los
+  dejé tal cual, con el texto que les falta en la tabla T8. Decisión de ustedes: reescribir 15 con
+  el texto propuesto y declarar 8, u otra redacción. Hasta decidirlo, el censo sale con código 1
+  solo por eso.
+- **Android:** `network_security_config.xml` y el manifiesto, solo en `src/debug`. Tres APK
+  compilados e inspeccionados con `aapt2`: `debug` trae el atributo y el recurso; `profile` y
+  `release`, ninguno. Falta la prueba de campo de Carlos en el emulador (guía en 11.4).
+- **Validación final:** `flutter analyze --no-pub` limpio; `flutter test` 2724 passed, 0 failed,
+  0 skipped, en una sola corrida. `pubspec.yaml` y `pubspec.lock` sin cambio.
+
+Incidencias: corrí una vez `git status --porcelain` por error en el paso de capas (no dejó
+`index.lock`); siete agentes auxiliares cayeron por el límite de uso y seguí a mano; `pub get`
+corrió una vez dentro de la compilación de `release`, sin tocar `pubspec`. Detalles en la sección 14
+del informe.
+```
+
